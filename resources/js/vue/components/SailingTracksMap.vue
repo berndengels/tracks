@@ -555,15 +555,17 @@ const fetchApi = async () => {
 		feature.properties.points.forEach(p => {
 			const desc = p.desc ? p.desc + '<br>' : '';
 			const popupHtml = `
-			<div style="min-width: 195px; font-family: system-ui, sans-serif;">
-				<strong>${p.name} ID ${p.id}</strong><br>
-				${desc}
-				Lat: ${p.latlng.lat} Lng: ${p.latlng.lng}<br>
-				Distanz: ${p.distance} nm<br>
-				Distanz-Total: ${p.distanceTotal} nm<br>
-				Dauer: ${p.duration}<br>
-				Dauer-Total: ${p.durationTotal}<br>
-				EST: ${moment(p.eta).format('DD.MM.YYYY HH:MM')}
+			<div class="popup-card">
+				<div class="popup-card-body">
+	                <h4>${p.name} ID ${p.id}</h4><br>
+					${desc}
+					Lat: ${p.latlng.lat} Lng: ${p.latlng.lng}<br>
+					Distanz: ${p.distance} nm<br>
+					Distanz-Total: ${p.distanceTotal} nm<br>
+					Dauer: ${p.duration}<br>
+					Dauer-Total: ${p.durationTotal}<br>
+					EST: ${moment(p.eta).format('DD.MM.YYYY HH:MM')}
+                </div>
 			</div>`;
 
 			const marker = L.circleMarker(p.latlng, {
@@ -576,9 +578,13 @@ const fetchApi = async () => {
 				bubblingPointerEvents: true,
 				pane: trackPointPaneName,
 			});
-
 			marker
-				.bindPopup(popupHtml)
+				.bindPopup(popupHtml, {
+					className: 'dark-card-popup',
+//					maxWidth: 400,
+//					minWidth: 300,
+					width: 400,
+				})
 				.on('mouseover', (el) => {
 					el.sourceTarget
 						.setStyle({radius: 10, color: '#f00'})
@@ -1232,107 +1238,72 @@ aside {
 .media-close-btn:hover {
 	color: #cc0000;
 }
-/*
-#sailing-planner {
-    position: absolute;
-    top: 50px;
-    right: 10px;
-    border: 1px solid gray;
-    z-index: 10000;
-    border-radius: 8px;
-    background-color: transparent;
-
-    .sailing-planner {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-    .stats-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        background: #0f172a;
-        color: #f8fafc;
-        padding: 0.85rem 1.25rem;
-        border-radius: 8px;
-    }
-    .stat-item {
-        display: flex;
-        flex-direction: column;
-        gap: 0.15rem;
-    }
-    .stat-item .label {
-        font-size: 0.75rem;
-        color: #94a3b8;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-    }
-    .stat-item strong {
-        font-size: 1.15rem;
-        color: #38bdf8;
-    }
-    .speed-control {
-        flex-direction: row;
-        align-items: center;
-        gap: 0.5rem;
-        background: #1e293b;
-        padding: 0.4rem 0.75rem;
-        border-radius: 6px;
-    }
-    .speed-control input {
-        width: 60px;
-        padding: 0.25rem 0.4rem;
-        border-radius: 4px;
-        border: 1px solid #334155;
-        background: #0f172a;
-        color: #f8fafc;
-        font-weight: bold;
-        text-align: center;
-    }
-    .output-panel {
-        background: #f4f4f5;
-        padding: 1rem;
-        border-radius: 8px;
-        max-height: 200px;
-        overflow-y: auto;
-        font-size: 0.85rem;
-    }
-    :deep(.nautical-hover-tooltip) {
-        background: rgba(15, 23, 42, 0.92);
-        color: #f8fafc;
-        border: 1px solid #38bdf8;
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    }
-    :deep(.wp-badge) {
-        background: #0284c7;
-        color: #ffffff;
-        font-size: 10px;
-        font-weight: 700;
-        text-align: center;
-        padding: 1px 4px;
-        border-radius: 4px;
-        border: 1px solid #ffffff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-        white-space: nowrap;
-    }
+/* Standard-Padding entfernen, damit das Bild bündig abschließt */
+.dark-card-popup .leaflet-popup-content-wrapper {
+	min-width: 250px;
+	background: #0f172a;
+	color: #f1f5f9;
+	border-radius: 12px;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid #334155;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
-.drag-box {
-    padding: 0;
-    background: #42b883;
-    color: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+.dark-card-popup .leaflet-popup-content {
+	margin: 0;
+	width: 100% !important;
+	font-family: system-ui, -apple-system, sans-serif;
 }
-.drag-box:active {
-    cursor: grabbing;
+.dark-card-popup .leaflet-popup-tip {
+	background: #0f172a;
+	border: 1px solid #334155;
 }
-*/
-.btn-close-white {
-//	color: #fff;
+/* Schließen-Button über dem Bild gut sichtbar machen */
+.dark-card-popup .leaflet-popup-close-button {
+	color: #ffffff;
+	background: rgba(15, 23, 42, 0.65);
+	border-radius: 50%;
+	width: 24px;
+	height: 24px;
+	line-height: 22px;
+	text-align: center;
+	top: 8px;
+	right: 8px;
+	padding: 0;
+}
+.dark-card-popup .leaflet-popup-close-button:hover {
+	background: #0f172a;
+	color: #38bdf8;
+}
+/* Karten-Inhalt */
+.popup-card-img {
+	width: 100%;
+	height: 120px;
+	object-fit: cover;
+	display: block;
+}
+.popup-card-body {
+	padding: 14px 16px;
+}
+.popup-badge {
+	display: inline-block;
+	background: #0284c7;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 999px;
+	margin-bottom: 6px;
+}
+.popup-card-body h4 {
+	margin: 0 0 4px;
+	font-size: 16px;
+	color: #ffffff;
+}
+.popup-card-body p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.4;
+	color: #94a3b8;
 }
 </style>
