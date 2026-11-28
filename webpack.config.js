@@ -7,6 +7,15 @@ module.exports = {
         minimizer: [new TerserPlugin()],
     },
     module: {
+        rules: [
+            {
+                test: /\.scss$/,
+                loader: 'sass-loader',
+                options: {
+                    additionalData: `@use "include-media/dist/_include-media.scss" as *;`
+                }
+            }
+        ]
     },
     stats: {
         children: true,

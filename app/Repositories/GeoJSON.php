@@ -14,12 +14,13 @@ use function PHPUnit\Framework\isInstanceOf;
 
 class GeoJSON
 {
-    public static function getRoutePlannerlineFeatures(int $routePlannerId, $speed = 5.0, $statTime = null)
+    public static function getRoutePlannerlineFeatures($year, int $routePlannerId, $speed = 5.0, $statTime = null)
     {
 
 		$points = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]));
 
 		$data = RoutePlanner::with(['routePlannerData'])
+			->whereRaw('YEAR(created_at) = ?', [$year])
 			->orderBy('created_at')
 			->get()
 			->map(fn(RoutePlanner $t) => [
@@ -54,38 +55,7 @@ class GeoJSON
 						->map(fn (RoutePlannerData $p) => [(float) $p->lng,(float) $p->lat])
 				]
 			]);
-/*
-		$data = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]))
-			->map(fn(\stdClass $t) => [
-				'type'  => 'Feature',
-				'properties' => [
-					'id'    => $t->id,
-					'name'  => $t->name,
-					'desc'  => $t->desc,
-					'points' => $routePlannerData
-						->map(fn (RoutePlannerData $p) => [
-							'latlng'    => [
-								'lat'   => $p->lat,
-								'lng'   => $p->lng,
-							],
-							'id'  => $p->id,
-							'route_planner_id'  => $p->route_planner_id,
-							'name'  => $p->name,
-							'desc'  => $p->desc,
-							'distance' => $t->leg_nm,
-							'distanceTotal' => $t->total_nm,
-							'duration' => $t->leg_duration,
-							'durationTotal'	=> $t->total_duration,
-							'speed'	=> $t->used_speed_kn,
-							'eta'	=> $t->eta,
-						])
-				],
-				'geometry' => [
-					'type'  => 'LineString',
-					'coordinates'   => $routePlannerData->map(fn (RoutePlannerData $p) => [(float) $p->lng,(float) $p->lat])
-				]
-			]);;
-*/
+
 		return $data;
     }
 

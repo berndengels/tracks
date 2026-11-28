@@ -44,7 +44,15 @@ body {
 .bg-yellow { background-color: $yellow }
 .bg-orange { background-color: $orange }
 .bg-dark { background-color: $bgDark }
-
+.rem08{
+    font-size: 0.8rem;
+}
+.rem09{
+    font-size: 0.9rem;
+}
+.rem1{
+    font-size: 1rem;
+}
 #app {
     height: 100%;
 }

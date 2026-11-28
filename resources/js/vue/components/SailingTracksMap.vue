@@ -3,27 +3,33 @@
 		<div id="sailing-app" class="bg-dark text-light w-full">
 			<div v-if="featureCollectionName" class="collection-header row w-full">
 				<div class="col-9 float-start ms-0">
-					<div class="d-inline-block">
-						<select id="modus" v-model="selectedModus" class="form-select form-floating ms-3">
-							<option v-for="item in modusOptions" :key="item.val" v-html="item.label" :value="item.val"/>
-						</select>
-					</div>
-					<div class="d-inline-block">
-						<strong>{{ featureCollectionName }}</strong>
-						<button id="trackSelector"
-						        class="btn btn-outline-light"
-						        type="button"
-						        data-bs-toggle="offcanvas"
-						        data-bs-target="#offcanvasTracks"
-						        aria-controls="offcanvasTracks">Wähle {{ selectedModus }}
-						</button>
+					<div class="row">
+						<div class="col">
+							<div class="d-inline-block">
+								<select id="modus" v-model="selectedModus" class="form-select form-floating ms-3">
+									<option v-for="item in modusOptions" :key="item.val" v-html="item.label" :value="item.val"/>
+								</select>
+							</div>
+						</div>
+						<div class="col">
+							<div class="d-inline-block">
+								<strong class="d-none d-md-inline">{{ featureCollectionName }}</strong>
+								<button id="trackSelector"
+								        class="btn btn-sm btn-outline-light"
+								        type="button"
+								        data-bs-toggle="offcanvas"
+								        data-bs-target="#offcanvasTracks"
+								        aria-controls="offcanvasTracks"
+								>toggle Menu</button>
+							</div>
+						</div>
 					</div>
 				</div>
 				<div class="col-3 float-end">
 					<div class="stats-bar">
 					</div>
 					<div v-if="duration" class="text-end me-3">
-                        <span class="text-light align-middle fa-align-right ms-3 fs-6">Duration: {{
+                        <span class="text-light align-middle fa-align-right ms-3 rem08">Duration: {{
 		                        duration
 	                        }} sec</span>
 					</div>
@@ -49,67 +55,78 @@
 						<VueSpinnerHourglass color="red" size="50" margin="auto"/>
 					</div>
 				</div>
-				<aside v-else id="offcanvasTracks" ref="myOffcanvas" class="sidebar offcanvas offcanvas-start show text-bg-dark"
-				       data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1"
-				       aria-labelledby="offcanvasScrollingLabel">
-					<div class="offcanvas-header">
-						<button type="button" class="btn-close btn-close-white me-0" data-bs-dismiss="offcanvas"
-						        aria-label="Close"></button>
-					</div>
-					<div offcanvas-body>
-						<div class="filter-bar">
-							<label for="year-select"><strong>Segeljahr:</strong></label>
-							<select id="year-select" v-model="selectedYear">
-								<option v-for="option in yearOptions" :key="option.value" :value="option.value" v-html="option.label"/>
-							</select>
+				<aside v-else>
+					<div id="offcanvasTracks"
+					     ref="myOffcanvas"
+					     class="offcanvas offcanvas-start text-bg-dark"
+					     :data-bs-scroll="true"
+					     :data-bs-backdrop="false"
+					     tabindex="-1"
+					     aria-labelledby="offcanvasScrollingLabel"
+					>
+						<div class="offcanvas-header">
+							<button type="button"
+							        class="btn-close text-light btn-close-white me-0"
+							        data-bs-dismiss="offcanvas"
+							        data-bs-target="#offcanvasTracks"
+							        aria-label="Close">
+							</button>
 						</div>
+						<div offcanvas-body>
+							<div class="filter-bar">
+								<label for="year-select"><strong>Segeljahr:</strong></label>
+								<select id="year-select" v-model="selectedYear">
+									<option v-for="option in yearOptions" :key="option.value" :value="option.value" v-html="option.label"/>
+								</select>
+							</div>
 
-						<div v-if="'Track' === selectedModus">
-							<h3>Törns {{ selectedYear }} ({{ yearlyTracks.length }})</h3>
-							<ul class="track-list">
-								<li
-									v-for="{ feature, stats } in yearlyTracks"
-									:key="feature.properties.id"
-									:class="{
-                                    active: feature.properties.id === selectedTrackId,
-                                    hovered: feature.properties.id === hoveredTrackId
-                                }"
-									@click="selectTrack(feature.properties.id)"
-									@mouseenter="hoveredTrackId = feature.properties.id"
-									@mouseleave="hoveredTrackId = null"
-								>
-									<div class="track-title">{{ feature.properties.name }}
-										<span>({{ feature.properties.id }})</span></div>
-									<div class="track-meta">
-										{{ stats.nm.toFixed(1) }} sm ({{ stats.km.toFixed(1) }} km) • Ø
-										{{ stats.avgSpeedKn.toFixed(1) }} kn
-									</div>
-									<div class="track-date">Start: {{ (stats.start) }} Ende: {{ (stats.end) }}</div>
-								</li>
-							</ul>
-						</div>
+							<div v-if="'Track' === selectedModus">
+								<h3>Törns {{ selectedYear }} ({{ yearlyTracks.length }})</h3>
+								<ul class="track-list">
+									<li
+										v-for="{ feature, stats } in yearlyTracks"
+										:key="feature.properties.id"
+										:class="{
+		                                    active: feature.properties.id === selectedTrackId,
+		                                    hovered: feature.properties.id === hoveredTrackId
+		                                }"
+										@click="selectTrack(feature.properties.id)"
+										@mouseenter="hoveredTrackId = feature.properties.id"
+										@mouseleave="hoveredTrackId = null"
+									>
+										<div class="track-title">{{ feature.properties.name }}
+											<span>({{ feature.properties.id }})</span></div>
+										<div class="track-meta">
+											{{ stats.nm.toFixed(1) }} sm ({{ stats.km.toFixed(1) }} km) • Ø
+											{{ stats.avgSpeedKn.toFixed(1) }} kn
+										</div>
+										<div class="track-date">Start: {{ (stats.start) }} Ende: {{ (stats.end) }}</div>
+									</li>
+								</ul>
+							</div>
 
-						<div v-if="'Planung' === selectedModus">
-							<h3>Planung {{ selectedYear }} ({{ allPlannerFeatures.length }})</h3>
-							<ul class="track-list">
-								<li
-									v-for="feature in yearlyPlanners"
-									:key="feature.properties.id"
-									:class="{
-                                        active: feature.properties.id === selectedPlannerId,
-                                        hovered: feature.properties.id === selectedPlannerId
-                                    }"
-									@click="toggleGeoJsonPlannerLayer(feature)"
-									@mouseenter="hoveredPlannerId = feature.properties.id"
-									@mouseleave="hoveredPlannerId = null"
-								>
-									<div class="track-title">
-										<strong v-html="feature.properties.name"></strong>
-										<span v-if="feature.properties.points">(Points: {{ feature.properties.points.length }})</span>
-									</div>
-									<div class="track-meta" v-html="feature.properties.desc"></div>
-								</li>
-							</ul>
+							<div v-if="'Planung' === selectedModus">
+								<h3>Planung {{ selectedYear }} ({{ allPlannerFeatures.length }})</h3>
+								<ul class="track-list">
+									<li
+										v-for="feature in yearlyPlanners"
+										:key="feature.properties.id"
+										:class="{
+	                                        active: feature.properties.id === selectedPlannerId,
+	                                        hovered: feature.properties.id === selectedPlannerId
+	                                    }"
+										@click="toggleGeoJsonPlannerLayer(feature)"
+										@mouseenter="hoveredPlannerId = feature.properties.id"
+										@mouseleave="hoveredPlannerId = null"
+									>
+										<div class="track-title">
+											<strong v-html="feature.properties.name"></strong>
+											<span v-if="feature.properties.points">(Points: {{ feature.properties.points.length }})</span>
+										</div>
+										<div class="track-meta" v-html="feature.properties.desc"></div>
+									</li>
+								</ul>
+							</div>
 						</div>
 					</div>
 				</aside>
@@ -712,7 +729,7 @@ const fetchApi = async () => {
 	},
 	selectTrack = (id, zoomToTrack = false, moveToCenter = true) => {
 		selectedTrackId.value = selectedTrackId.value === id ? null : id
-
+/*
 		const myOffcanvas = document.getElementById('offcanvasTracks');
 
 		if (myOffcanvas) {
@@ -724,7 +741,7 @@ const fetchApi = async () => {
 				map.fitBounds(bounds);
 			})
 		}
-
+*/
 		if (selectedTrackId.value !== null) {
 			if (moveToCenter) {
 				const bounds = L.latLngBounds(props.northEast, props.southWest);
@@ -854,13 +871,16 @@ watch([selectedTrackId, hoveredTrackId], () => {
 watchEffect((onCleanup) => {
 	const el = offcanvasEl.value
 	if (!el) return
-
 	const handleShown = () => {
-		$('#map').css({marginLeft: "400px"})
+		console.info('el', $(el).width())
+//		$('#map').css({marginLeft: "266px"})
 	}
 
 	const handleHidden = () => {
-		$('#map').css({marginLeft: 0})
+//		$('#map').css({marginLeft: 0})
+		if (!isMobile) {
+			unSelectTrack()
+		}
 	}
 
 	// Bootstrap 5 native Events registrieren
@@ -931,20 +951,23 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
+aside {
+	max-width: 400px;
+	background-color: transparent;
+	overflow-y: auto;
+}
 #offcanvasTracks {
 	margin-top: 55px;
+	padding: 10px;
 }
-
 #modus {
 	width: 130px;
 }
-
 #tracks {
 	width: 100%;
 	height: 100%;
 }
 #map {
-	border: 1px solid green;
 	width: 100%;
 	height: 95%;
 	margin: 0;
@@ -963,11 +986,9 @@ onUnmounted(() => {
 		color: red;
 	}
 }
-
 .leaflet-control-draw-measure {
 	background-image: url("/images/measure-control.svg");
 }
-
 #sailing-app {
 	display: block;
 	width: 100%;
@@ -990,7 +1011,6 @@ onUnmounted(() => {
 		}
 	}
 }
-
 .error-banner {
 	background: #fee2e2;
 	padding: 10px 14px;
@@ -1011,36 +1031,25 @@ onUnmounted(() => {
 		}
 	}
 }
-
 .sailing-dashboard {
 	display: flex;
 	height: 100vh;
-	border: 1px solid #cbd5e1;
-	border-radius: 8px;
+//	border: 1px solid #cbd5e1;
+//	border-radius: 8px;
 	overflow: hidden;
+	background-color: transparent;
 }
-
-.sidebar {
-	width: 320px;
-	background: #f8fafc;
-	border-right: 1px solid #cbd5e1;
-	padding: 16px;
-	overflow-y: auto;
-}
-
 .filter-bar {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 16px;
 }
-
 .filter-bar select {
 	padding: 6px 10px;
 	border-radius: 4px;
 	border: 1px solid #94a3b8;
 }
-
 .track-list {
 	list-style: none;
 	padding: 0;
@@ -1049,7 +1058,6 @@ onUnmounted(() => {
 	flex-direction: column;
 	gap: 8px;
 }
-
 .track-list li {
 	padding: 10px 12px;
 	background: #ffffff;
@@ -1058,19 +1066,16 @@ onUnmounted(() => {
 	cursor: pointer;
 	transition: all 0.15s ease;
 }
-
 .track-list li:hover,
 .track-list li.hovered {
 	border-color: #0284c7;
 	background: #f0f9ff;
 }
-
 .track-list li.active {
 	border-color: #7c3aed;
 	background: #f5f3ff;
 	box-shadow: 0 0 0 1px #7c3aed;
 }
-
 .track-title {
 	font-weight: 600;
 	font-size: 0.95rem;
@@ -1080,39 +1085,33 @@ onUnmounted(() => {
 		font-weight: normal;
 	}
 }
-
 .track-meta {
 	font-size: 0.82rem;
 	color: #334155;
 	margin-top: 4px;
 }
-
 .track-date {
 	font-size: 0.78rem;
 	color: #64748b;
 	margin-top: 2px;
 }
-
 .track-details-panel {
 	background: #f8fafc;
 	border: 1px solid #cbd5e1;
 	border-radius: 8px;
 	padding: 16px;
 }
-
 .details-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 12px;
 }
-
 .details-header h4 {
 	margin: 0;
 	font-size: 1.1rem;
 	color: #0f172a;
 }
-
 .close-btn {
 	background: transparent;
 	border: 1px solid #cbd5e1;
@@ -1121,13 +1120,11 @@ onUnmounted(() => {
 	cursor: pointer;
 	font-size: 0.85rem;
 }
-
 .stats-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 	gap: 12px;
 }
-
 .stat-box {
 	background: #ffffff;
 	border: 1px solid #e2e8f0;
@@ -1136,19 +1133,16 @@ onUnmounted(() => {
 	display: flex;
 	flex-direction: column;
 }
-
 .stat-label {
 	font-size: 0.78rem;
 	color: #64748b;
 }
-
 .stat-value {
 	font-size: 1.05rem;
 	font-weight: 600;
 	color: #0f172a;
 	margin-top: 2px;
 }
-
 /* Der äußere Rahmen des Video-Overlays */
 .media-modal-backdrop {
 	position: absolute;
@@ -1162,7 +1156,6 @@ onUnmounted(() => {
 	align-items: center;
 	justify-content: center;
 }
-
 .media-modal-container {
 	width: 800px; /* Feste Breite */
 	max-width: 90%; /* Fallback für sehr kleine Bildschirme */
@@ -1183,8 +1176,6 @@ onUnmounted(() => {
 		clear: both;
 	}
 }
-
-/* Kopfzeile für Titel und Close-Button */
 .media-modal-header {
 	width: 100%;
 	box-sizing: border-box;
@@ -1210,8 +1201,6 @@ onUnmounted(() => {
 		padding-right: 12px;
 	}
 }
-
-/* Der Close-Button oben rechts */
 .media-close-btn {
 	display: inline-block;
 	float: right;
@@ -1229,11 +1218,9 @@ onUnmounted(() => {
 	flex-shrink: 0;
 	padding: 0;
 }
-
 .media-close-btn:hover {
 	color: #cc0000;
 }
-
 /*
 #sailing-planner {
     position: absolute;
@@ -1334,4 +1321,7 @@ onUnmounted(() => {
     cursor: grabbing;
 }
 */
+.btn-close-white {
+//	color: #fff;
+}
 </style>

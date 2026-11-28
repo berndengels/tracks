@@ -22,7 +22,7 @@ ORDER BY differenz_sekunden DESC;
 -- distance of item to previos pos als procedure
 DELIMITER //
 
-CREATE OR REPLACE PROCEDURE `get_route_calculations`(
+CREATE OR REPLACE DEFINER = 'track'@'localhost' PROCEDURE `get_route_calculations`(
     IN `p_route_planner_id` INT UNSIGNED,
     IN `p_speed_kn` DECIMAL(5,2),
     IN `p_departure_time` DATETIME
