@@ -73,10 +73,17 @@ const props = defineProps(['geojson']),
     getSegmentNM = (latlng1, latlng2) => {
         return latlng1.distanceTo(latlng2) / 1852;
     },
+	resetData = () => {
+		segments = []
+		waypointMarkers = []
+		estimatedDuration.value = null
+		speed.value = 5.0
+		totalDistanceNM.value = 0
+		startTime.value = moment().format('DD.MM.YYYY HH')
+		segmentCount.value = 0
+	},
 	updateData = () => {
         if(! currentGeoJson) return;
-
-        console.info('currentGeoJson', currentGeoJson.value)
 
         let totalNM = 0;
         const allWaypointsLatLng = [],
@@ -84,8 +91,6 @@ const props = defineProps(['geojson']),
             parent_id = currentGeoJson.value.properties.id;
 
         allWaypoints.value = []
-		console.info('segments', segments)
-
         segments.forEach((seg, index) => {
             const pts = seg;
             for (let i = 0; i < pts.length - 1; i++) {
@@ -156,12 +161,15 @@ const props = defineProps(['geojson']),
 watch(speed, () => {
 	updateData()
 })
-watch(currentGeoJson, () => {
-	segments = []
+watch(() => props.geojson, (current, prev) => {
+	resetData()
+	currentGeoJson.value = current
 	createSegmentsFromGeoJson(currentGeoJson.value)
 	updateData()
-})
+
+});
 onMounted(() => {
+	currentGeoJson.value = props.geojson
 	createSegmentsFromGeoJson(currentGeoJson.value)
 	updateData()
 })

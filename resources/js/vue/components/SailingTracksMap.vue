@@ -251,7 +251,6 @@ const fetchApi = async () => {
 						tracks: resp.data.tracks,
 						planners: resp.data.planners
 					}
-					console.info('planners', resp.data.planners)
 					setDataByModus()
 					isLoading.value = false
 				}
@@ -878,6 +877,10 @@ watch(selectedModus, () => {
 	selectedPlannerId.value = null
 	currentTourGeoJson.value = null
 	setDataByModus()
+})
+watch(selectedPlannerId, (id) => {
+	currentTourGeoJson.value = mapData.value.planners.features.find(item => item.properties.id === id)
+	console.info('currentTourGeoJson', currentTourGeoJson.value);
 })
 watch([selectedTrackId, hoveredTrackId], () => {
 	updateLayerStyles()
