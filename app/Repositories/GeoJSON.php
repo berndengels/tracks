@@ -16,10 +16,9 @@ class GeoJSON
 {
     public static function getRoutePlannerlineFeatures($year, int $routePlannerId, $speed = 5.0, $statTime = null)
     {
-
 		$points = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]));
 
-		$data = RoutePlanner::with(['routePlannerData'])
+		$data = RoutePlanner::select()
 			->whereRaw('YEAR(created_at) = ?', [$year])
 			->orderBy('created_at')
 			->get()

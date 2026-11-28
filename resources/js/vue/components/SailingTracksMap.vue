@@ -15,7 +15,7 @@
 							<div class="d-inline-block">
 								<strong class="d-none d-md-inline">{{ featureCollectionName }}</strong>
 								<button id="trackSelector"
-								        class="btn btn-sm btn-outline-light"
+								        class="btn btn-outline-light"
 								        type="button"
 								        data-bs-toggle="offcanvas"
 								        data-bs-target="#offcanvasTracks"
@@ -153,6 +153,8 @@ import "leaflet.measurecontrol";
 import {VueSpinnerHourglass} from 'vue3-spinners';
 import {isMobile} from '@basitcodeenv/vue3-device-detect'
 import TourCalculationPanel from "c@/TourCalculationPanel.vue";
+//import { Offcanvas } from "bootstrap"
+import { Offcanvas } from "bootstrap"
 import moment from "moment";
 
 moment.locale('de');
@@ -859,6 +861,12 @@ watch(selectedYear, () => {
 	selectedTrackId.value = null
 	fetchApi()
 })
+watch(selectedPlannerId, () => {
+	const offcanvas = new Offcanvas(offcanvasEl.value)
+	if(selectedPlannerId.value && offcanvas && isMobile) {
+		offcanvas.hide()
+	}
+})
 watch(selectedModus, () => {
 	selectedTrackId.value = null
 	selectedPlannerId.value = null
@@ -871,13 +879,14 @@ watch([selectedTrackId, hoveredTrackId], () => {
 watchEffect((onCleanup) => {
 	const el = offcanvasEl.value
 	if (!el) return
+
 	const handleShown = () => {
-		console.info('el', $(el).width())
-//		$('#map').css({marginLeft: "266px"})
+		const width = ($(el).width() + 20).toString() + 'px'
+		$('#map').css({marginLeft: width})
 	}
 
 	const handleHidden = () => {
-//		$('#map').css({marginLeft: 0})
+		$('#map').css({marginLeft: 0})
 		if (!isMobile) {
 			unSelectTrack()
 		}
