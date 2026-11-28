@@ -153,7 +153,6 @@ import "leaflet.measurecontrol";
 import {VueSpinnerHourglass} from 'vue3-spinners';
 import {isMobile} from '@basitcodeenv/vue3-device-detect'
 import TourCalculationPanel from "c@/TourCalculationPanel.vue";
-//import { Offcanvas } from "bootstrap"
 import { Offcanvas } from "bootstrap"
 import moment from "moment";
 
@@ -862,9 +861,9 @@ watch(selectedYear, () => {
 	fetchApi()
 })
 watch(selectedPlannerId, () => {
-	const offcanvas = new Offcanvas(offcanvasEl.value)
-	if(selectedPlannerId.value && offcanvas && isMobile) {
-		offcanvas.hide()
+	if(selectedPlannerId.value && isMobile) {
+		const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+		bsOffcanvas.hide()
 	}
 })
 watch(selectedModus, () => {
