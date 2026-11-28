@@ -570,10 +570,9 @@ const fetchApi = async () => {
 
 			const marker = L.circleMarker(p.latlng, {
 				color: '#f60',
-				radius: 4,
+				radius: isMobile ? 8 : 4,
 				opacity: 1,
 				fillOpacity: 1,
-				className: 'planner-point',
 				zIndex: 1000,
 				bubblingPointerEvents: true,
 				pane: trackPointPaneName,
@@ -581,8 +580,6 @@ const fetchApi = async () => {
 			marker
 				.bindPopup(popupHtml, {
 					className: 'dark-card-popup',
-//					maxWidth: 400,
-//					minWidth: 300,
 					width: 400,
 				})
 				.on('mouseover', (el) => {
