@@ -4,10 +4,21 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\RoutePlanner;
+use App\Repositories\GeoJSON;
 use Illuminate\Http\Request;
 
 class ApiRoutePlannerController extends Controller
 {
+
+	public function get(Request $request, RoutePlanner $routePlanner)
+	{
+		$speed = $request->post('speed');
+		$startTime = $request->post('startTime');
+
+		$data = GeoJSON::getlineFeaturesByRoutePlanner($routePlanner);
+
+		return response()->json($data);
+	}
     /**
      * Display a listing of the resource.
      */

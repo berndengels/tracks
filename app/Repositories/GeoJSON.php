@@ -10,10 +10,47 @@ use App\Models\TrackData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use function PHPUnit\Framework\isInstanceOf;
 
 class GeoJSON
 {
+	public static function getRoutePlanner(RoutePlanner $routePlanner, $speed = 5.0, $statTime = null)
+	{
+		$points = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlanner->id, $speed, $statTime]));
+		$data = [
+			'type'  => 'Feature',
+			'properties' => [
+				'id'    => $routePlanner->id,
+				'name'  => $routePlanner->name,
+				'desc'  => $routePlanner->desc,
+				'points' => $points
+					->map(fn (\stdClass $p) => [
+						'latlng'    => [
+							'lat'   => $p->lat,
+							'lng'   => $p->lng,
+						],
+						'id'  => $p->id,
+						'route_planner_id'  => $routePlanner->id,
+						'name'  => $p->name,
+						'desc'  => $p->desc,
+						'distance' => $p->leg_nm,
+						'distanceTotal' => $p->total_nm,
+						'duration' => $p->leg_duration,
+						'durationTotal'	=> $p->total_duration,
+						'speed'	=> $p->used_speed_kn,
+						'eta'	=> $p->eta,
+					])
+			],
+			'geometry' => [
+				'type'  => 'LineString',
+				'coordinates'   => $routePlanner->routePlannerData()
+					->orderBy('id')
+					->get()
+					->map(fn (RoutePlannerData $p) => [(float) $p->lng,(float) $p->lat])
+			]
+		];
+
+		return $data;
+	}
     public static function getRoutePlannerlineFeatures($year, int $routePlannerId, $speed = 5.0, $statTime = null)
     {
 		$points = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]));
@@ -119,10 +156,7 @@ class GeoJSON
                     'type'  => 'Point',
                     'coordinates'  => [(float) $p->lng,(float) $p->lat],
                 ],
-            ])
-//            ->values()
-//            ->toArray()
-			;
+            ]);
     }
 
     public static function getMediaFeatures($year)
@@ -213,7 +247,6 @@ class GeoJSON
                             'kmSpeed' => $p->kmSpeed,
                             'time' => $p->datetime->format('H:i')
                         ])
-//                        ->toArray()
                 ],
                 'geometry' => [
                     'type'  => 'LineString',
@@ -224,14 +257,8 @@ class GeoJSON
                         ->orderBy('datetime')
                         ->get()
                         ->map(fn (TrackData $p, $idx) => [(float) $p->lng, (float) $p->lat])
-//                        ->values()
-//                        ->toArray()
-                    ,
                 ]
-            ])
-//            ->values()
-//            ->toArray()
-            ;
+            ]);
     }
 
     public static function getPointFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)

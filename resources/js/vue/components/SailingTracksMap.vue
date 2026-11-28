@@ -130,7 +130,7 @@
 						</div>
 					</div>
 				</aside>
-				<TourCalculationPanel v-if="currentTourGeoJson" :geojson="currentTourGeoJson"/>
+				<TourCalculationPanel v-if="currentTourGeoJson && !isMobile" :geojson="currentTourGeoJson"/>
 				<div id="map" ref="mapContainer"></div>
 			</div>
 		</div>

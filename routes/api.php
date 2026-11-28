@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ApiTrackController;
+use App\Http\Controllers\Api\ApiRoutePlannerController;
 use App\Http\Controllers\Api\ApiRoutePlannerDataController;
 
 /*
@@ -29,6 +30,7 @@ Route::group([
 */
 Route::resource('route-planner-data', ApiRoutePlannerDataController::class);
 Route::post('route-planner-data/{routePlanner}', [ApiRoutePlannerDataController::class, 'storePoints']);
+Route::post('route-planner/{routePlanner}', [ApiRoutePlannerController::class, 'get']);
 
 //Route::get('route-planner-data/{routePlanner}', [ApiRoutePlannerDataController::class, 'index']);
 Route::post('tracks', [ApiTrackController::class, 'index']);
