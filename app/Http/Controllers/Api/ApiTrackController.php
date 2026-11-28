@@ -41,7 +41,7 @@ class ApiTrackController extends BaseController
             $zoom       = (int) $request->post('zoom');
             $year       = $request->post('year', null);
             $modulo     = $this->zoomModulo[$zoom] ?? $this->limit;
-			$routePlannerId  = $request->post('route-planner-id', 1);
+			$routePlannerId  = $request->post('route_planner_id', 1);
 			$speed		= $request->post('speed', 5.0);
 			$startTime		= $request->post('speed', Carbon::now(config('app.timezone')));
 

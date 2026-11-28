@@ -15,14 +15,13 @@ class GeoJSON
 {
 	public static function getRoutePlanner(RoutePlanner $routePlanner, $speed = 5.0, $statTime = null)
 	{
-		$points = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlanner->id, $speed, $statTime]));
 		$data = [
 			'type'  => 'Feature',
 			'properties' => [
 				'id'    => $routePlanner->id,
 				'name'  => $routePlanner->name,
 				'desc'  => $routePlanner->desc,
-				'points' => $points
+				'points' => self::getPlannerPoints($routePlanner->id, $speed, $statTime)
 					->map(fn (\stdClass $p) => [
 						'latlng'    => [
 							'lat'   => $p->lat,
@@ -51,10 +50,13 @@ class GeoJSON
 
 		return $data;
 	}
+
+	private static function getPlannerPoints(int $routePlannerId, $speed = 5.0, $statTime = null) {
+		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]));
+	}
+
     public static function getRoutePlannerlineFeatures($year, int $routePlannerId, $speed = 5.0, $statTime = null)
     {
-		$points = collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]));
-
 		$data = RoutePlanner::select()
 			->whereRaw('YEAR(created_at) = ?', [$year])
 			->orderBy('created_at')
@@ -65,7 +67,7 @@ class GeoJSON
 					'id'    => $t->id,
 					'name'  => $t->name,
 					'desc'  => $t->desc,
-					'points' => $points
+					'points' => self::getPlannerPoints($t->id, $speed, $statTime)
 						->map(fn (\stdClass $p) => [
 							'latlng'    => [
 								'lat'   => $p->lat,
@@ -291,10 +293,7 @@ class GeoJSON
                     'type'  => 'Point',
                     'coordinates'  => [(float) $p->lng,(float) $p->lat],
                 ],
-            ])
-//            ->values()
-//            ->toArray()
-		;
+            ]);
 
         return $data;
     }

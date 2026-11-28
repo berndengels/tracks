@@ -237,6 +237,7 @@ const fetchApi = async () => {
 				year: selectedYear.value,
 				southWest: {lat: props.southWest[0], lng: props.southWest[1]},
 				northEast: {lat: props.northEast[0], lng: props.northEast[1]},
+				route_planner_id: selectedPlannerId.value,
 				zoom: map.getZoom(),
 			})
 
@@ -250,7 +251,7 @@ const fetchApi = async () => {
 						tracks: resp.data.tracks,
 						planners: resp.data.planners
 					}
-
+					console.info('planners', resp.data.planners)
 					setDataByModus()
 					isLoading.value = false
 				}
@@ -864,9 +865,12 @@ watch(selectedYear, () => {
 	fetchApi()
 })
 watch(selectedPlannerId, () => {
-	if(selectedPlannerId.value && isMobile) {
-		const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
-		bsOffcanvas.hide()
+	if(selectedPlannerId.value) {
+		if(isMobile) {
+			const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+			bsOffcanvas.hide()
+		}
+		fetchApi()
 	}
 })
 watch(selectedModus, () => {
