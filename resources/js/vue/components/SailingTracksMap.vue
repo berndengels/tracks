@@ -20,7 +20,7 @@
 								        data-bs-toggle="offcanvas"
 								        data-bs-target="#offcanvasTracks"
 								        aria-controls="offcanvasTracks"
-								>toggle Menu</button>
+								>Menu</button>
 							</div>
 						</div>
 					</div>
@@ -955,6 +955,9 @@ aside {
 	max-width: 400px;
 	background-color: transparent;
 	overflow-y: auto;
+	@include media('<tablet') {
+		max-width: 100%;
+	}
 }
 #offcanvasTracks {
 	margin-top: 55px;
@@ -995,16 +998,13 @@ aside {
 	height: 100%;
 	padding: 0;
 	font-family: system-ui, sans-serif;
-
 	.collection-header {
 		padding: 10px 10px;
-
 		strong {
 			margin-left: 10px;
 			font-size: 1.35rem;
 			color: white;
 		}
-
 		#trackSelector {
 			margin-top: -5px;
 			margin-left: 20px;
@@ -1033,6 +1033,9 @@ aside {
 }
 .sailing-dashboard {
 	display: flex;
+	@include media('<tablet') {
+		max-width: 100%;
+	}
 	height: 100vh;
 //	border: 1px solid #cbd5e1;
 //	border-radius: 8px;
