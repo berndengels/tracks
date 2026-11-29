@@ -39,13 +39,12 @@ $(document).ajaxError(function( event, xhr, settings, thrownError ) {
 });
 
 import SailingTripPlanner from "c@/SailingTripPlanner.vue";
-const app = createApp({});
-const compSailingTripPlanner= app.component('sailing-trip-planner', SailingTripPlanner);
+const app = createApp({}),
+    compSailingTripPlanner= app.component('sailing-trip-planner', SailingTripPlanner);
 
 $(document).ready(() => {
     if($('#app').is(':visible')) {
         compSailingTripPlanner.mount('#app');
-        console.info('app', $('#app').is(':visible'))
     }
 
     $(".delSoft,.delsoft").click(()=> {

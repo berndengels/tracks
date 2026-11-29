@@ -11,7 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRoutePlannerDataRequest;
 use Illuminate\Support\Carbon;
 
-class ApiRoutePlannerDataController extends Controller
+class ApiRoutePlannerDataController extends ApiController
 {
 	public function __construct()
 	{
@@ -94,12 +94,15 @@ class ApiRoutePlannerDataController extends Controller
 		return response()->json($routePlannerData->attributesToArray());
 	}
 
-	public function destroy(RoutePlannerData $routePlannerData) {
-		$id = $routePlannerData->id;
-		$routePlannerData->delete();
+	public function destroy(RoutePlannerData $routePlannerDatum) {
+		try {
+			$id = $routePlannerDatum->id;
+			$routePlannerDatum->delete();
+			$this->response['id'] = $id;
+		} catch (\Exception $e) {
+			$this->response['error'] = $e->getMessage();
+		}
 
-		return response()->json([
-			'id'	=> $id,
-		]);
+		return response()->json($this->response);
 	}
 }

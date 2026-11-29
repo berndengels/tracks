@@ -1,4 +1,5 @@
 const path = require('path'),
+    webpack = require('webpack'),
     TerserPlugin = require('terser-webpack-plugin');
 
 module.exports = {
@@ -12,7 +13,7 @@ module.exports = {
                 test: /\.scss$/,
                 loader: 'sass-loader',
                 options: {
-                    additionalData: `@use "include-media/dist/_include-media.scss" as *;`
+                    additionalData: `@use "include-media/dist/_include-media.scss" as *;`,
                 }
             }
         ]
@@ -33,4 +34,11 @@ module.exports = {
             'c@': path.resolve('resources/js/vue/components'),
         },
     },
+    plugins: [
+        new webpack.DefinePlugin({
+            __VUE_OPTIONS_API__: 'true',
+            __VUE_PROD_DEVTOOLS__: 'false',
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false'
+        })
+    ]
 };

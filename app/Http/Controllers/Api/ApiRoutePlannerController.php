@@ -9,13 +9,16 @@ use Illuminate\Http\Request;
 
 class ApiRoutePlannerController extends Controller
 {
-
 	public function get(Request $request, RoutePlanner $routePlanner)
 	{
 		$speed = $request->post('speed');
 		$startTime = $request->post('startTime');
 
-		$data = GeoJSON::getlineFeaturesByRoutePlanner($routePlanner);
+		$data = [
+			'type'  => 'FeatureCollection',
+			'name'  =>  'TourPlanung',
+			'features'  => GeoJSON::getlineFeaturesByRoutePlanner($routePlanner),
+		];
 
 		return response()->json($data);
 	}

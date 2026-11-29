@@ -120,14 +120,13 @@ class GeoJSON
                         'desc'  => $p->desc,
                         'route_planner_id'  => $p->route_planner_id,
                     ])
-
             ],
             'geometry' => [
                 'type'  => 'LineString',
                 'coordinates'   => $routePlaner->routePlannerData()
                     ->orderBy('id')
                     ->get()
-                    ->map(fn (RoutePlannerData $p) => [(float) $p->lng,(float) $p->lat])
+                    ->map(fn (RoutePlannerData $p) => [(float) $p->lng, (float) $p->lat])
             ]
         ];
     }

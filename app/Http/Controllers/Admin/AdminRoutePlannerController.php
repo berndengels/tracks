@@ -14,11 +14,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use MatanYadaev\EloquentSpatial\Objects\Point;
-use function MongoDB\BSON\toJSON;
 
 class AdminRoutePlannerController extends Controller
 {
-    private $maxZoom = 16;
+    private $maxZoom = 18;
     private $zoom = 8;
     private $year;
 
