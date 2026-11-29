@@ -18,12 +18,12 @@
 		@if($isNotMobile)
 			<div id="app">
 				<sailing-trip-planner
-						:route-planner = '{!! $routePlannerResourse !!}'
-						:north-east='{!! $northEast !!}'
-						:south-west='{!! $southWest !!}'
-						:center='{!! $center !!}'
-						:zoom='{!! $zoom !!}'
-						:max-zoom='{!! $maxZoom !!}'
+					:route-planner = '{!! $routePlannerResourse !!}'
+					:north-east='{!! $northEast !!}'
+					:south-west='{!! $southWest !!}'
+					:center='{!! $center !!}'
+					:zoom='{!! $zoom !!}'
+					:max-zoom='{!! $maxZoom !!}'
 				></sailing-trip-planner>
 			</div>
 		@endif

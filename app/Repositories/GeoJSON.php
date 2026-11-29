@@ -314,20 +314,20 @@ class GeoJSON
     public static function getBoundsByModel(Model $model, $relation = null)
     {
         if($relation && $model->isRelation($relation)) {
-            $minLat = (float) app($model::class)->{$relation}()->selectRaw('MIN(lat) AS val')->first()->val;
-            $maxLat = (float) app($model::class)->{$relation}()->selectRaw('MAX(lat) AS val')->first()->val;
-            $minLng = (float) app($model::class)->{$relation}()->selectRaw('MIN(lng) AS val')->first()->val;
-            $maxLng = (float) app($model::class)->{$relation}()->selectRaw('MAX(lng) AS val')->first()->val;
+            $minLat = (float) $model->{$relation}()->selectRaw('MIN(lat) AS val')->first()->val;
+            $maxLat = (float) $model->{$relation}()->selectRaw('MAX(lat) AS val')->first()->val;
+            $minLng = (float) $model->{$relation}()->selectRaw('MIN(lng) AS val')->first()->val;
+            $maxLng = (float) $model->{$relation}()->selectRaw('MAX(lng) AS val')->first()->val;
 
             $nordEast   = [$maxLat, $maxLng];
             $southWest  = [$minLat, $minLng];
 
             return collect([$nordEast, $southWest]);
         } else {
-            $minLat = (float) app($model::class)::selectRaw('MIN(lat) AS val')->first()->val;
-            $maxLat = (float) app($model::class)::selectRaw('MAX(lat) AS val')->first()->val;
-            $minLng = (float) app($model::class)::selectRaw('MIN(lng) AS val')->first()->val;
-            $maxLng = (float) app($model::class)::selectRaw('MAX(lng) AS val')->first()->val;
+            $minLat = (float) $model->selectRaw('MIN(lat) AS val')->first()->val;
+            $maxLat = (float) $model->selectRaw('MAX(lat) AS val')->first()->val;
+            $minLng = (float) $model->selectRaw('MIN(lng) AS val')->first()->val;
+            $maxLng = (float) $model->selectRaw('MAX(lng) AS val')->first()->val;
 
             $nordEast   = [$maxLat, $maxLng];
             $southWest  = [$minLat, $minLng];

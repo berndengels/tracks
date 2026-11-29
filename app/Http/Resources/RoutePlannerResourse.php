@@ -3,7 +3,6 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
-use App\Models\RoutePlanner;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class RoutePlannerResourse extends JsonResource

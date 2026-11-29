@@ -116,23 +116,17 @@ class AdminRoutePlannerController extends Controller
 		$routePlanner->load(['routePlannerData']);
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
-        $southWest  = GeoJSON::getSouthWestByModel(model: $routePlanner, relation:  'routePlannerData')->toJson();
-        $northEast  = GeoJSON::getNordEastByModel(model: $routePlanner, relation: 'routePlannerData')->toJson();
-        $center     = RoutePlannerData::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson();
-        $yearOptions = RoutePlanner::selectRaw('DISTINCT YEAR(`created_at`) year')->get()
-            ->map(fn($y) => [
-                'value' => (string) $y->year,
-                'label' => (string) $y->year,
-            ])
-            ->prepend([
-                'value' => null,
-                'label' => '--bitte wählen--',
-            ])
-            ->toJson();
+        $southWest  = GeoJSON::getSouthWestByModel(model: $routePlanner, relation:  'routePlannerData');
+        $northEast  = GeoJSON::getNordEastByModel(model: $routePlanner, relation: 'routePlannerData');
+        $center     = $routePlanner->routePlannerData()->selectRaw('AVG(lat) lat, AVG(lng) lng')->first();
+		$routePlannerResourse = new RoutePlannerResourse($routePlanner);
 
-		$routePlannerResourse = (new RoutePlannerResourse($routePlanner))->toJson();
+		$southWest = $southWest->toJson();
+		$northEast = $northEast->toJson();
+		$center = $center->toJson();
+		$routePlannerResourse = $routePlannerResourse->toJson();
 
-        return view('admin.route-planners.edit', compact('routePlanner','routePlannerResourse','northEast','southWest','maxZoom','yearOptions','center','zoom'));
+		return view('admin.route-planners.edit', compact('routePlanner','routePlannerResourse','northEast','southWest','maxZoom','center','zoom'));
     }
 
     /**

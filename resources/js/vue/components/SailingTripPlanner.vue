@@ -95,7 +95,6 @@ const props = defineProps([
         'zoom',
         'maxZoom',
     ]),
-// API-Konfiguration (passe URL und Payload an dein Backend an)
     API_URL = '/api/route-planner/' + props.routePlanner.id,
 	routePlannerData = props.routePlanner.points,
     startTime = moment(),
@@ -850,7 +849,7 @@ onUnmounted(() => {
 <style lang="scss">
 #map {
     width: 100%;
-    height: 100%;
+    height: 100vh;
 	margin: 0;
 	border: 1px solid green;
 	background-color: #6c757d;

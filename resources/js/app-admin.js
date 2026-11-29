@@ -45,6 +45,7 @@ const compSailingTripPlanner= app.component('sailing-trip-planner', SailingTripP
 $(document).ready(() => {
     if($('#app').is(':visible')) {
         compSailingTripPlanner.mount('#app');
+        console.info('app', $('#app').is(':visible'))
     }
 
     $(".delSoft,.delsoft").click(()=> {
