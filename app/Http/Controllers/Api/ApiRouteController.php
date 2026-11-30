@@ -16,7 +16,7 @@ class ApiRouteController extends Controller
 
 		$data = [
 			'type'  => 'FeatureCollection',
-			'name'  =>  'TourPlanung',
+			'name'  =>  'Routen-Planung',
 			'features'  => GeoJSON::getlineFeaturesByRoute($route),
 		];
 

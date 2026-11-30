@@ -87,11 +87,11 @@ class ApiRoutePointController extends ApiController
 */
 	}
 
-	public function update(UpdateRoutePointRequest $request, RoutePoint $routePlannerData) {
-		$routePlannerData->update($request->validated());
-		$routePlannerData->refresh();
+	public function update(UpdateRoutePointRequest $request, RoutePoint $routePoint) {
+		$routePoint->update($request->validated());
+		$routePoint->refresh();
 
-		return response()->json($routePlannerData->attributesToArray());
+		return response()->json($routePoint->attributesToArray());
 	}
 
 	public function destroy(RoutePoint $routePoint) {

@@ -101,11 +101,28 @@ body {
     cursor: pointer;
 }
 textarea {
-    min-height: 100px;
+    min-height: 150px;
     &.form-control {
-        min-height: 100px;
+        min-height: 150px;
     }
 }
 .cursor-move {
     cursor: move;
+}
+form {
+    div {
+        &.form-floating {
+            textarea {
+                min-height: 100px;
+                &.form-control {
+                    min-height: 100px;
+                }
+            }
+            select[muliple="muliple"] {
+                &.form-select {
+                    min-height: 200px !important;
+                }
+            }
+        }
+    }
 }

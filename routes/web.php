@@ -6,6 +6,7 @@ use App\Http\Controllers\TrackController;
 use App\Http\Controllers\Admin\AdminTrackController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminRouteController;
+use App\Http\Controllers\Admin\AdminRouteGroupController;
 
 require __DIR__.'/auth.php';
 Route::delete('register');
@@ -23,6 +24,7 @@ Route::group([
     Route::resource('routes', AdminRouteController::class)->except(['show','create']);
     Route::resource('tracks', AdminTrackController::class)->except(['show','create']);
     Route::resource('media', AdminMediaController::class)->except(['show','create']);
+	Route::resource('route-groups', AdminRouteGroupController::class)->except(['show']);
     Route::get('media/sanitize', [AdminMediaController::class, 'sanitize'])->name('media.sanitize');
     // toggles
     Route::post('tracks/toggle/{track}', [AdminTrackController::class, 'toggle'])->name('tracks.toggle');

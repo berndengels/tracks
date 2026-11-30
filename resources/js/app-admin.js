@@ -15,7 +15,6 @@ try {
 } catch (e) {
     console.error(e)
 }
-import { createApp } from 'vue';
 import axios from "axios";
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 axios.defaults.baseURL = process.env.MIX_API_URL;
@@ -38,13 +37,19 @@ $(document).ajaxError(function( event, xhr, settings, thrownError ) {
     console.error('xhr', xhr);
 });
 
+import { createApp } from 'vue';
 import SailingRoutesMap from "c@/SailingRoutesMap.vue";
+//import AdminRouteEditMap from "c@/AdminRouteEditMap.vue";
+
 const app = createApp({}),
-    compSailingRoutesMap= app.component('sailing-trip-planner', SailingRoutesMap);
+    compSailingRoutesMap= app.component('edit-route-map', SailingRoutesMap);
+//    compAdminRouteEditMap = app.component('AdminRouteEditMap', AdminRouteEditMap),
+//    compAdminRouteEditMap= app.component('admin-route-edit-map', AdminRouteEditMap);
 
 $(document).ready(() => {
     if($('#app').is(':visible')) {
-        compSailingRoutesMap.mount('#app');
+        compSailingRoutesMap.mount('#app')
+//        compAdminRouteEditMap.mount('#app')
     }
 
     $(".delSoft,.delsoft").click(()=> {

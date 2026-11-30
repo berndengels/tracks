@@ -17,14 +17,14 @@
 		</div>
 		@if($isNotMobile)
 			<div id="app">
-				<sailing-trip-planner
+				<edit-route-map
 					:route = '{!! $routeResourse !!}'
 					:north-east='{!! $northEast !!}'
 					:south-west='{!! $southWest !!}'
 					:center='{!! $center !!}'
 					:zoom='{!! $zoom !!}'
 					:max-zoom='{!! $maxZoom !!}'
-				></sailing-trip-planner>
+				></edit-route-map>
 			</div>
 		@endif
     </div>

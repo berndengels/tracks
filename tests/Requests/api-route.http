@@ -1,5 +1,5 @@
 ### Send request with dynamic variables in request's body
-GET https://tracks.test/api/route-planner-data/1
+POST https://tracks.test/api/routes/4
 Content-Type: application/json
 X-Requested-With: XMLHttpRequest
 Accept: application/json

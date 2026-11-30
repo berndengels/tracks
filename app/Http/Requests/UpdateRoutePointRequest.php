@@ -17,11 +17,11 @@ class UpdateRoutePointRequest extends AdminRequest
     public function rules(): array
     {
         return [
-            'route_id'  => 'required',
-            'name'  => 'required',
+            'route_id'  => '',
+            'name'  => '',
             'desc'  => '',
-            'lat'  => 'required',
-            'lng'  => 'required',
+            'lat'  => '',
+            'lng'  => '',
             'pos'  => '',
         ];
     }

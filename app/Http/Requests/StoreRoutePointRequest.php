@@ -17,9 +17,8 @@ class StoreRoutePointRequest extends AdminRequest
     public function rules(): array
     {
         return [
-//            'route_id' => 'required',
+            'route_id' => 'required',
             'waypoints'  => [],
-            'year' => '',
         ];
     }
 }

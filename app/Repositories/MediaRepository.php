@@ -2,10 +2,9 @@
 
 namespace App\Repositories;
 
-use ProtoneMedia\LaravelFFMpeg\Support\FFMpeg;
 use FFMpeg\Format\Video\X264;
-use FFMpeg\Filters\Video\VideoFilters;
-use FFMpeg\Coordinate\Dimension;
+use ProtoneMedia\LaravelFFMpeg\Support\FFMpeg;
+
 class MediaRepository
 {
     public static function convertToMp4($input, $output, $with = 640)

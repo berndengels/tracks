@@ -21,6 +21,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @method static \Illuminate\Database\Eloquent\Builder|Route whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Route whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Route whereUpdatedAt($value)
+ * @property int|null $group_id
+ * @property-read \App\Models\RouteGroup|null $group
+ * @method static \Illuminate\Database\Eloquent\Builder|Route whereGroupId($value)
  * @mixin \Eloquent
  */
 class Route extends Model
@@ -35,4 +38,14 @@ class Route extends Model
     {
         return $this->hasMany(RoutePoint::class,'route_id', 'id');
     }
+
+	public function group()
+	{
+		return $this->belongsToMany(
+			RouteGroup::class,
+			'route_group_mapper',
+			'group_id',
+			'route_id'
+		);
+	}
 }

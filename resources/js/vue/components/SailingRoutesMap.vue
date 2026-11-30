@@ -2,16 +2,17 @@
     <div>
         <div id="sailing-app" class="bg-dark text-light w-full">
             <div v-if="featureCollectionName" class="collection-header row w-full">
-                <div class="col-9 float-start ms-0">
+                <div class="col-7 float-start ms-0">
                     <div class="d-inline-block">
-                        <strong>{{ featureCollectionName }}</strong>
+                        <strong>{{ featureCollectionName }} ({{ allWaypoints.length }} Wegpunkte)</strong>
                     </div>
                 </div>
+	            <div class="editor-controls col-2 float-end">
+		            <button class="btn btn-sm btn-primary" @click="storeWaypointData">Daten speichern</button>
+	            </div>
                 <div class="col-3 float-end">
-                    <div class="stats-bar">
-                    </div>
                     <div v-if="duration" class="text-end me-3">
-                        <span v-if="'Planung' === selectedModus">Gesamtdistanz Törn: {{ totalDistanceNM }} NM<br></span>
+                        <span>Gesamtdistanz Törn: {{ totalDistanceNM }} NM<br></span>
                         <span class="text-light align-middle fa-align-right ms-3 fs-6">Duration: {{ duration }} sec</span>
                     </div>
                 </div>
@@ -33,7 +34,6 @@
 	        <div v-if="isLoading" id="loader" class="d-flex justify-content-center align-items-center min-vh-100">
 		        <div class="text-danger">Lade Daten <VueSpinnerHourglass color="red" size="50" margin="auto"/></div>
 	        </div>
-
 	        <div id="map" ref="mapContainer"></div>
         </div>
     </div>
@@ -68,12 +68,12 @@ const props = defineProps([
         'maxZoom',
     ]),
     API_URL = '/api/routes/' + props.route.id,
-	API_DATA_URL = '/api/route-points/',
+	API_POINT_URL = '/api/route-points/',
     startTime = moment(),
     // Reaktive Zustände
     duration = ref(null),
     featureCollectionName = ref(''),
-    plannerFeature = ref(null),
+    routeFeature = ref(null),
     isLoading = ref(true),
     totalDistanceNM = ref('0.00'),
     mapData = ref(null),
@@ -84,6 +84,12 @@ const props = defineProps([
     segmentCount = ref(0),
     averageSpeedKnots = ref(5.0),
     allWaypoints = ref([]),
+	controlMode = ref(null),
+	isEditMode = ref(false),
+	isSaving = ref(false),
+	// Verlauf für die Undo-Funktion (speichert Arrays von [lat, lng]-Paaren)
+	history = ref([]),
+	canUndo = computed(() => history.value.length > 1),
     paneName = 'trackPointPane';
 
 let map = null,
@@ -92,11 +98,15 @@ let map = null,
 	layerGroup = null,
     segments = [],
     waypointMarkers = [],
-	plannerLayer = null;
+	routeLayer = null,
+	currentLineLayer = null,
+	originalProperties = {},
+	saveTimeout = null,
+	isRestoring = false;
 
 // --- API-Request per Axios-GET ---
 const apiDelete = async (ID) => {
-		const resp = await axios.delete(API_DATA_URL + ID)
+		const resp = await axios.delete(API_POINT_URL + ID)
 		if(resp && resp.data) {
 			if(resp.data.error) {
 				errorResponse.value = resp.data.error
@@ -108,7 +118,6 @@ const apiDelete = async (ID) => {
 		} else {
 			errorMsg.value = 'Fehler beim Löschen!'
 		}
-
 		return null
 	},
 	fetchApi = async () => {
@@ -160,7 +169,6 @@ const apiDelete = async (ID) => {
         }
     },
     addSegmentLayer = (latlngs) => {
-		console.info('latlngs', latlngs)
         const segment = L.polyline(latlngs, { color: '#0284c7', weight: 4 }),
 	        lat = latlngs[0].lat,
 		    lng = latlngs[0].lng;
@@ -171,7 +179,7 @@ const apiDelete = async (ID) => {
 
         // Wenn ein Punkt gezogen wird -> Nachbar-Segment mitziehen!
         segment.on('pm:markerdrag', (e) => syncConnectedSegments(segment));
-        segment.on('pm:edit', (e) => {
+        segment.on('pm:edit', () => {
             syncConnectedSegments(segment);
             updateRouteData();
         });
@@ -237,13 +245,13 @@ const apiDelete = async (ID) => {
         segment.addTo(map);
 
         if (insertIndex !== null) {
-            segments.splice(insertIndex, 0, segment);
+            segments.splice(insertIndex, 1, segment);
         } else {
             segments.push(segment);
         }
 
         // Visuelles Feedback beim Hovern über die Linie
-        segment.on('mouseover', () => segment.setStyle({ color: '#0369a1', weight: 8 }));
+        segment.on('mouseover', () => segment.setStyle({ color: '#f00', weight: 8 }));
         segment.on('mouseout', () => segment.setStyle({ color: '#0284c7', weight: 5 }));
 
         // Live-Update beim Ziehen eines Wegpunkts
@@ -260,8 +268,7 @@ const apiDelete = async (ID) => {
 
         // Wenn ein Segment per Lösch-Tool entfernt wird -> Lücke schließen!
         segment.on('pm:remove', (v) => {
-			console.info('v', v)
-            if (isAutoHealing) return;
+//            if (isAutoHealing) return;
 
             const idx = segments.indexOf(segment);
             if (idx === -1) return;
@@ -277,18 +284,17 @@ const apiDelete = async (ID) => {
                     nextPts = segments[idx + 1].getLatLngs();
                 bridgeStart = prevPts[prevPts.length - 1];
                 bridgeEnd = nextPts[0];
+            } else if (!hasPrev || !hasNext) {
+	            apiDelete(segment.data.id)
             }
-
-
-	        const id = apiDelete(segment.data.id)
-
-	        console.info('segment.data.id', segment.data.id)
-	        console.info('id', id)
 
             segments.splice(idx, 1);
 
             if (bridgeStart && bridgeEnd) {
-                createSegmentLayer([bridgeStart, bridgeEnd], idx);
+	            createSegmentLayer([bridgeStart, bridgeEnd], idx)
+	            storeWaypointData()
+				console.info('ridgeStart', bridgeStart)
+	            console.info('bridgeEnd', bridgeEnd)
             }
 
             updateRouteData();
@@ -332,42 +338,25 @@ const apiDelete = async (ID) => {
     setData = () => {
         const data = mapData.value
 
-	    plannerFeature.value = data.features
+	    routeFeature.value = data.features
 
-        renderPlannerLayer(plannerFeature.value)
+        renderRouteLayer(routeFeature.value)
 
         // Event-Listener für Änderungen an der bestehenden Linie
-        plannerLayer.on('pm:edit', updateRouteData);
-        plannerLayer.on('pm:dragend', updateRouteData);
+        routeLayer.on('pm:edit', (mode) => {
+			console.info('mode', mode)
+	        updateRouteData()
+        });
+        routeLayer.on('pm:dragend', updateRouteData);
 
-        plannerLayer.eachLayer((layer) => {
+        routeLayer.eachLayer((layer) => {
             bindLayerEvents(layer);
             // Optional: Bearbeitungsmodus direkt beim Laden aktivieren
             layer.pm.enable();
         });
 
-//                createSegmentsFromGeoJson(plannerFeature.value)
-        loadFromGeoJson(plannerFeature.value);
-
-        // 4. Event-Listener für neu gezeichnete Linien
-        // Neue gezeichnete Linien in verbundene Einzelsegmente zerlegen
-        map.on('pm:create', (e) => {
-            const latlngs = e.layer.getLatLngs();
-            map.removeLayer(e.layer);
-
-            // Falls bereits Segmente existieren, vom letzten Wegpunkt aus weiterverbinden
-            if (segments.length > 0 && latlngs.length > 0) {
-                const lastSegPts = segments[segments.length - 1].getLatLngs(),
-                    lastPoint = lastSegPts[lastSegPts.length - 1];
-
-                createSegmentLayer([lastPoint, latlngs[0]]);
-            }
-
-            for (let i = 0; i < latlngs.length - 1; i++) {
-                createSegmentLayer([latlngs[i], latlngs[i + 1]])
-            }
-            updateRouteData()
-        });
+//                createSegmentsFromGeoJson(routeFeature.value)
+        loadFromGeoJson(routeFeature.value);
 
         if (segments.length > 0) {
             const group = L.featureGroup(segments);
@@ -375,13 +364,16 @@ const apiDelete = async (ID) => {
         }
         // Event-Listener für gelöschte Linien
         map.on('pm:remove', updateRouteData)
-//                map.fitBounds(plannerLayer.getBounds(), { padding: [30, 30] });
+//                map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
 
         // Initialen Stand einmal erfassen
         updateRouteData()
     },
     bindLayerEvents = (layer) => {
-        layer.on('pm:edit', updateRouteData);
+        layer.on('pm:edit', (mode) => {
+	        console.info('mode', mode)
+	        updateRouteData()
+        });
         layer.on('pm:dragend', updateRouteData);
         // Optional: Live-Update schon während des Ziehens eines Wegpunkts!
         layer.on('pm:markerdrag', updateRouteData);
@@ -462,22 +454,21 @@ const apiDelete = async (ID) => {
         return `${h}h ${String(m).padStart(2, '0')}m`;
     },
     storeWaypointData = async () => {
-		const id = mapData.value.properties.id,
-             resp = await axios.post('/api/route-planner-data/' + mapData.value.properties.id, {
-                route_planner_id: id,
+		const id = mapData.value.features?.properties?.id,
+             resp = await axios.post(API_POINT_URL + id, {
+                route_id: id,
                 waypoints: allWaypoints.value
             });
 
         if(resp && resp.data) {
-            console.info('resp', resp.data)
-            setData(resp.data)
+//            setData(resp.data)
         }
     },
     updateRouteData = () => {
         let totalNM = 0;
         const allWaypointsLatLng = [],
             allWaypointsGeoJson = [],
-            parent_id = plannerFeature.value.properties.id;
+            parent_id = routeFeature.value.properties.id;
 
         allWaypoints.value = []
 
@@ -493,7 +484,7 @@ const apiDelete = async (ID) => {
                 if (index > 0 && ptIdx === 0) return;
                 allWaypointsLatLng.push(pt)
                 allWaypoints.value.push({
-                    route_planner_id: parent_id,
+                    route_id: parent_id,
                     lat: pt.lat.toFixed(6),
                     lng: pt.lng.toFixed(6),
                 })
@@ -507,7 +498,7 @@ const apiDelete = async (ID) => {
         segmentCount.value = segments.length;
 /*
         const params = {
-            'route_planner_id': parent_id,
+            'route_id': parent_id,
             waypoints: allWaypoints,
         }
 */
@@ -551,12 +542,9 @@ const apiDelete = async (ID) => {
         }
     },
     loadFromGeoJson = (geoJson) => {
-		console.info('geoJson', geoJson)
-
         let coords = [];
         if (geoJson.geometry.type === 'LineString') {
             coords = geoJson.geometry.coordinates
-//	        coords = geoJson.properties.points.map((p) => [p.latlng.lng, p.latlng.lat])
         } else if (geoJson.geometry.type === 'MultiLineString') {
             coords = geoJson.geometry.coordinates.flat()
         }
@@ -583,50 +571,11 @@ const apiDelete = async (ID) => {
 		if (layerGroup && map) {
 			layerGroup.clearLayers();
 			map.removeLayer(layerGroup);
-			plannerLayer = null
+			routeLayer = null
 			layerGroup = null;
 		}
 	},
-	handleEachFeature = (feature) => {
-		if (!feature?.properties?.points) return;
-/*
-		feature.properties.points.forEach(p => {
-			const desc = p.desc ? p.desc + '<br>' : '',
-				popupHtml = `<div style="min-width: 195px; font-family: system-ui, sans-serif;">
-					<strong>${p.name} ID: ${p.id}</strong><br>
-					${desc}
-					Lat: ${p.latlng.lat}<br>
-					Lng: ${p.latlng.lng}
-				</div>`;
-
-			const marker = L.circleMarker(p.latlng, {
-				color: '#f60',
-				radius: 4,
-				opacity: 0,
-				fillOpacity: 0,
-				zIndex: 1000,
-				bubblingPointerEvents: true,
-				pane: paneName,
-			});
-
-			marker
-				.bindPopup(popupHtml)
-				.on('mouseover', (el) => {
-					el.sourceTarget
-						.setStyle({radius: 10, color: '#f00'})
-				})
-				.on('mouseout', (el) => {
-					el.sourceTarget
-						.setStyle({radius: 4, color: '#f60'})
-						.closePopup()
-				})
-
-			// WICHTIG: Nicht an map, sondern an layerGroup anhängen!
-			marker.addTo(layerGroup);
-		})
-*/
-	},
-	renderPlannerLayer = (data) => {
+	renderRouteLayer = (data) => {
 		if (!map) return
 
 		map.getPane(paneName).style.zIndex = 600;
@@ -637,28 +586,62 @@ const apiDelete = async (ID) => {
 			features: Array.isArray(data) ? toRaw(data) : [toRaw(data)]
 		}
 		layerGroup = L.layerGroup()
-		plannerLayer = L.geoJSON(toRaw(featureCollection), {
+		routeLayer = L.geoJSON(toRaw(featureCollection), {
 			style: {
 				zIndex: 600,
 				color: 'blue',
 				weight: 3,
 			},
 			pane: paneName,
-//			onEachFeature: handleEachFeature
 		})
-		layerGroup.addLayer(plannerLayer);
-//		plannerLayer.addTo(map)
+		layerGroup.addLayer(routeLayer);
+//		routeLayer.addTo(map)
 
-		if (plannerLayer.getBounds().isValid()) {
-			map.fitBounds(plannerLayer.getBounds())
+		if (routeLayer.getBounds().isValid()) {
+			map.fitBounds(routeLayer.getBounds())
 		}
+	},
+	onDrawStart = (e) => {
+		if (e.shape === 'Line') {
+			controlMode.value = 'Line';
+		}
+	},
+	onDrawEnd = () => {
+		if (controlMode.value === 'Line') {
+			controlMode.value = null;
+		}
+	},
+	onEditToggle = (e) => {
+		controlMode.value = e.enabled ? 'Edit' : null;
+	},
+	onRemovalToggle = (e) => {
+		controlMode.value = e.enabled ? 'Removal' : null;
+	},
+	// Hilfsfunktion: Aktuelle Koordinaten als saubere Kopie auslesen
+	getCurrentCoords = () => {
+		if (!currentLineLayer) return [];
+		return currentLineLayer.getLatLngs().map((latlng) => [latlng.lat, latlng.lng]);
+	},
+	// Hilfsfunktion: Koordinaten auf die Karte anwenden & Geoman-Marker neu zeichnen
+	applyCoordsToLayer = (coords) => {
+		isRestoring = true;
+		currentLineLayer.setLatLngs(coords);
+
+		// Wichtig: Wenn der Edit-Modus aktiv ist, muss Geoman die Anfasser (Marker) neu positionieren
+		if (isEditMode.value) {
+			currentLineLayer.pm.disable();
+			enableLineEdit();
+		}
+		isRestoring = false;
 	};
 
 // Wenn der Nutzer die Geschwindigkeit in Knoten ändert -> Tooltips aktualisieren
 watch(averageSpeedKnots, () => {
     segments.forEach((seg, index) => updateSegmentTooltip(seg, index));
 })
-
+watch(controlMode, (newMode, oldMode) => {
+	console.info(`Modus gewechselt von ${oldMode} zu ${newMode}`);
+})
 onMounted(() => {
     map = L.map(mapContainer.value, {
         zoom: props.zoom,
@@ -681,11 +664,11 @@ onMounted(() => {
 
     map.pm.addControls({
         position: 'topleft',
-        drawPolyline: true,     // Linien zeichnen erlauben
         editMode: true,         // Punkte per Drag bearbeiten erlauben
-        dragMode: false,         // Ganze Linie verschieben erlauben
         removalMode: true,      // Linien löschen erlauben
         // Restliche Formen ausblenden für eine aufgeräumte Toolbar:
+	    dragMode: false,         // Ganze Linie verschieben erlauben
+	    drawPolyline: false,     // Linien zeichnen erlauben
         drawMarker: false,
         drawCircleMarker: false,
         drawPolygon: false,
@@ -696,6 +679,12 @@ onMounted(() => {
         rotateMode: false
     });
     map.pm.setLang("de")
+
+	// Listener registrieren
+	map.on('pm:drawstart', onDrawStart);
+	map.on('pm:drawend', onDrawEnd);
+	map.on('pm:globaleditmodetoggled', onEditToggle);
+	map.on('pm:globalremovalmodetoggled', onRemovalToggle);
 
     // Z-Index höher als markerPane (600) setzen, z.B. 650 (aber unter Popups, die bei 700 liegen)
     map.createPane(paneName);
@@ -723,7 +712,15 @@ onMounted(() => {
     fetchApi()
 })
 onUnmounted(() => {
-    map?.remove()
+	if(map) {
+		map.off()
+		map.remove()
+		// Listener sauber entfernen
+		map.off('pm:drawstart', onDrawStart)
+		map.off('pm:drawend', onDrawEnd)
+		map.off('pm:globaleditmodetoggled', onEditToggle)
+		map.off('pm:globalremovalmodetoggled', onRemovalToggle)
+	}
 })
 </script>
 
@@ -732,7 +729,6 @@ onUnmounted(() => {
     width: 100%;
     height: 100vh;
 	margin: 0;
-	border: 1px solid red;
 }
 #loader {
     position: absolute;
@@ -756,7 +752,23 @@ onUnmounted(() => {
     height: 100%;
     padding: 0;
     font-family: system-ui, sans-serif;
-    .collection-header {
+	.editor-controls {
+/*
+		position: relative;
+		float: right;
+		top: 12px;
+		right: 70px;
+*/
+		z-index: 1000; /* Wichtig: muss über den Leaflet-Karten-Layern (z-index ~400) liegen */
+		background: transparent;
+		padding: 8px 12px;
+		//		border-radius: 6px;
+		//		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+	.collection-header {
         padding: 10px 10px;
         strong {
             margin-left: 10px;
@@ -970,6 +982,13 @@ onUnmounted(() => {
         overflow-y: auto;
         font-size: 0.85rem;
     }
+	.wp-badge-wrapper {
+/*
+		background-image: url("/images/marker-icon.png");
+		background-repeat: no-repeat;
+		background-size: cover;
+*/
+	}
     /* Hover-Tooltip Styling */
     :deep(.nautical-hover-tooltip) {
         background: rgba(15, 23, 42, 0.92);
@@ -983,13 +1002,13 @@ onUnmounted(() => {
     /* Nummerierte Wegpunkt-Badges (WP 1, WP 2...) */
     :deep(.wp-badge) {
         background: #0284c7;
-        color: #ffffff;
+        color: #fff;
         font-size: 10px;
         font-weight: 700;
         text-align: center;
         padding: 1px 4px;
         border-radius: 4px;
-        border: 1px solid #ffffff;
+        border: 1px solid #fff;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
         white-space: nowrap;
     }
