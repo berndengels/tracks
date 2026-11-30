@@ -3,8 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ApiTrackController;
-use App\Http\Controllers\Api\ApiRoutePlannerController;
-use App\Http\Controllers\Api\ApiRoutePlannerDataController;
+use App\Http\Controllers\Api\ApiRouteController;
+use App\Http\Controllers\Api\ApiRoutePointController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,13 +24,13 @@ Route::group([
 	'as'        => 'planner.',
 	'middleware' => ['auth:sanctum'],
 ], function () {
-	Route::resource('route-planner-data', ApiRoutePlannerDataController::class);
-	Route::post('route-planner-data/{routePlanner}', [ApiRoutePlannerDataController::class, 'storePoints']);
+	Route::resource('route-planner-data', ApiRoutePointController::class);
+	Route::post('route-planner-data/{routePlanner}', [ApiRoutePointController::class, 'storePoints']);
 });
 */
-Route::resource('route-planner-data', ApiRoutePlannerDataController::class);
-Route::post('route-planner-data/{routePlanner}', [ApiRoutePlannerDataController::class, 'storePoints']);
-Route::post('route-planner/{routePlanner}', [ApiRoutePlannerController::class, 'get']);
+Route::resource('route-points', ApiRoutePointController::class);
+Route::post('route-points/{route}', [ApiRoutePointController::class, 'storePoints']);
+Route::post('routes/{route}', [ApiRouteController::class, 'get']);
 
-//Route::get('route-planner-data/{routePlanner}', [ApiRoutePlannerDataController::class, 'index']);
+//Route::get('route-planner-data/{routePlanner}', [ApiRoutePointController::class, 'index']);
 Route::post('tracks', [ApiTrackController::class, 'index']);

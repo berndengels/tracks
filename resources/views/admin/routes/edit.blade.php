@@ -2,12 +2,12 @@
 
 @section('main')
 	<div class="container-fluid w-100 m-3">
-		<x-btn-back route="{{ route('admin.route-planners.index') }}" />
+		<x-btn-back route="{{ route('admin.routes.index') }}" />
 		<div class="row">
 			<div class="col-sm-12 col-lg-6">
-				<x-form method="post" class="d-inline-flex" :action="route('admin.route-planners.update', $routePlanner)" class="w-100 mt-3">
+				<x-form method="post" class="d-inline-flex" :action="route('admin.routes.update', $route)" class="w-100 mt-3">
 					@method('put')
-					@bind($routePlanner)
+					@bind($route)
 					<x-form-input floating name="name" label="Name" />
                     <x-form-textarea name="desc" label="Beschreibung" />
 					@endbind
@@ -18,7 +18,7 @@
 		@if($isNotMobile)
 			<div id="app">
 				<sailing-trip-planner
-					:route-planner = '{!! $routePlannerResourse !!}'
+					:route = '{!! $routeResourse !!}'
 					:north-east='{!! $northEast !!}'
 					:south-west='{!! $southWest !!}'
 					:center='{!! $center !!}'

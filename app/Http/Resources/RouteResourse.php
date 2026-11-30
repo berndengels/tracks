@@ -3,26 +3,25 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
-use App\Models\RoutePlannerData;
+use App\Models\Route;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class RoutePlannerResourseData extends JsonResource
+class RouteResourse extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
      * @return array<string, mixed>
-	 * @val $this RoutePlannerData
+	 * @val $this Route
      */
     public function toArray(Request $request): array
     {
         return [
 			'id'	=> $this->id,
-			'route_planner_id'	=> $this->route_planner_id,
 			'name'	=> $this->name,
 			'desc'	=> $this->desc,
-			'lat'	=> $this->lat,
-			'lng'	=> $this->lng,
+			'date'	=> $this->created_at->format('d.m.Y'),
+			'points' => RoutePointResourse::collection($this->points),
 		];
     }
 }

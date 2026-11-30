@@ -60,7 +60,7 @@ let segments = [],
     waypointMarkers = [];
 
 const props = defineProps(['geojson']),
-	API_URL = 'api/route-planner/' + props.properties?.id,
+	API_URL = 'api/routes/' + props.properties?.id,
 	{ width, height} = useWindowSize(),
 	totalDistanceNM = ref('0.00'),
     currentGeoJson = ref(props.geojson),

@@ -42,7 +42,7 @@
                                 <a class="nav-link @active('admin.media.index')" data-bs-toggle="pill" href="{{ route('admin.media.index') }}">Media</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link media @active('admin.route-planners.index')" data-bs-toggle="pill" href="{{ route('admin.route-planners.index') }}">Tour-Planungen</a>
+                                <a class="nav-link media @active('admin.routes.index')" data-bs-toggle="pill" href="{{ route('admin.routes.index') }}">Tour-Planungen</a>
                             </li>
                         </ul>
                     </div>

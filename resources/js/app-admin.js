@@ -38,13 +38,13 @@ $(document).ajaxError(function( event, xhr, settings, thrownError ) {
     console.error('xhr', xhr);
 });
 
-import SailingTripPlanner from "c@/SailingTripPlanner.vue";
+import SailingRoutesMap from "c@/SailingRoutesMap.vue";
 const app = createApp({}),
-    compSailingTripPlanner= app.component('sailing-trip-planner', SailingTripPlanner);
+    compSailingRoutesMap= app.component('sailing-trip-planner', SailingRoutesMap);
 
 $(document).ready(() => {
     if($('#app').is(':visible')) {
-        compSailingTripPlanner.mount('#app');
+        compSailingRoutesMap.mount('#app');
     }
 
     $(".delSoft,.delsoft").click(()=> {

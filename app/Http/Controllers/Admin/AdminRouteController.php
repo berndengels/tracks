@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreRoutePlannerRequest;
-use App\Http\Requests\UpdateRoutePlannerRequest;
-use App\Http\Resources\RoutePlannerResourse;
-use App\Models\RoutePlanner;
-use App\Models\RoutePlannerData;
+use App\Http\Requests\StoreRouteRequest;
+use App\Http\Requests\UpdateRouteRequest;
+use App\Http\Resources\RouteResourse;
+use App\Models\Route;
+use App\Models\RoutePoint;
 use App\Repositories\GeoJSON;
 use Dunn\GpxReader\Facades\Gpx;
 use Illuminate\Http\UploadedFile;
@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use MatanYadaev\EloquentSpatial\Objects\Point;
 
-class AdminRoutePlannerController extends Controller
+class AdminRouteController extends Controller
 {
     private $maxZoom = 18;
     private $zoom = 8;
@@ -31,14 +31,14 @@ class AdminRoutePlannerController extends Controller
      */
     public function index()
     {
-        $data = RoutePlanner::orderBy('created_at')->paginate($this->paginationLimit);
-        return view('admin.route-planners.index', compact('data'));
+        $data = Route::orderBy('created_at')->paginate($this->paginationLimit);
+        return view('admin.routes.index', compact('data'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRoutePlannerRequest $request)
+    public function store(StoreRouteRequest $request)
     {
         try {
             /**
@@ -48,51 +48,47 @@ class AdminRoutePlannerController extends Controller
             setlocale(LC_CTYPE, 'de_DE');
 
             if($file) {
-                $modulo = config('tracks.track.import.modulo');
                 $content = trim($file->getContent());
                 $gpx = Gpx::parseFromString($content);
-
-//                dd($gpx);
 
                 if($gpx) {
                     if('Navionics Boating App' === $gpx->creator) {
                         if($gpx->routes && count($gpx->routes) > 0) {
-                            $route = $gpx->routes[0];
-                            $routePlanner = RoutePlanner::create([
-                                'name'  => $route->name,
-                                'desc'  => $route->desc,
+                            $gpxRoute = $gpx->routes[0];
+                            $route = Route::create([
+                                'name'  => $gpxRoute->name,
+                                'desc'  => $gpxRoute->desc,
                             ]);
-                            if($route->points && count($route->points) > 0) {
-                                $points = collect($route->points)->map(fn($p) => [
-                                    'route_planner_id'  => $routePlanner->id,
+                            if($gpxRoute->points && count($gpxRoute->points) > 0) {
+                                $points = collect($gpxRoute->points)->map(fn($p) => [
+                                    'route_id'  => $route->id,
                                     'name'  => $p->name,
                                     'lat'   => $p->latitude,
                                     'lng'   => $p->longitude,
                                 ])->toArray();
-                                $routePlanner->routePlannerData()->insertOrIgnore($points);
+                                $route->points()->insertOrIgnore($points);
                             }
                         }
                     } else {
-                        $routePlanner = RoutePlanner::create([
+                        $route = Route::create([
                             'name'  => $gpx->metadata->name,
                             'desc'  => $gpx->metadata->desc,
                         ]);
 
-                        if($routePlanner) {
+                        if($route) {
                             foreach ($gpx->waypoints as $item) {
                                 $lat = round($item->latitude, 6);
                                 $lng = round($item->longitude, 6);
 
                                 $data = [
-                                    'route_planner_id'  => $routePlanner->id,
+                                    'route_id'  => $route->id,
                                     'name'  => $item->name,
                                     'desc'  => $item->desc,
                                     'lat'   => $lat,
                                     'lng'   => $lng,
                                     'pos'   => new Point($lat, $lng),
                                 ];
-                                RoutePlannerData::create($data);
-//                            $routePlanner->routePlannerData()->create($data);
+                                RoutePoint::create($data);
                             }
                         }
 
@@ -101,7 +97,7 @@ class AdminRoutePlannerController extends Controller
                 }
             }
 
-            return redirect()->route('admin.route-planners.index')->with('success', 'Daten erfolgreich angelegt!');
+            return redirect()->route('admin.routes.index')->with('success', 'Daten erfolgreich angelegt!');
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
@@ -110,44 +106,44 @@ class AdminRoutePlannerController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(RoutePlanner $routePlanner)
+    public function edit(Route $route)
     {
-		$routePlanner->load(['routePlannerData']);
+		$route->load(['points']);
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
-        $southWest  = GeoJSON::getSouthWestByModel(model: $routePlanner, relation:  'routePlannerData');
-        $northEast  = GeoJSON::getNordEastByModel(model: $routePlanner, relation: 'routePlannerData');
-        $center     = $routePlanner->routePlannerData()->selectRaw('AVG(lat) lat, AVG(lng) lng')->first();
-		$routePlannerResourse = new RoutePlannerResourse($routePlanner);
+        $southWest  = GeoJSON::getSouthWestByModel(model: $route, relation:  'points');
+        $northEast  = GeoJSON::getNordEastByModel(model: $route, relation: 'points');
+        $center     = $route->points()->selectRaw('AVG(lat) lat, AVG(lng) lng')->first();
+		$routeResourse = new RouteResourse($route);
 
 		$southWest = $southWest->toJson();
 		$northEast = $northEast->toJson();
 		$center = $center->toJson();
-		$routePlannerResourse = $routePlannerResourse->toJson();
+		$routeResourse = $routeResourse->toJson();
 
-		return view('admin.route-planners.edit', compact('routePlanner','routePlannerResourse','northEast','southWest','maxZoom','center','zoom'));
+		return view('admin.routes.edit', compact('route','routeResourse','northEast','southWest','maxZoom','center','zoom'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRoutePlannerRequest $request, RoutePlanner $routePlanner)
+    public function update(UpdateRouteRequest $request, Route $route)
     {
-        $routePlanner->update($request->validated());
+        $route->update($request->validated());
         Cache::clear();
 
-        return redirect()->route('admin.route-planners.index')->with('success', 'Daten erfolgreich bearbeitet!');
+        return redirect()->route('admin.routes.index')->with('success', 'Daten erfolgreich bearbeitet!');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(RoutePlanner $routePlanner)
+    public function destroy(Route $route)
     {
-        $routePlanner->routePlannerData()->truncate();
-        $routePlanner->delete();
+        $route->points()->truncate();
+        $route->delete();
         Cache::clear();
 
-        return redirect()->route('admin.route-planners.index')->with('success', 'Daten erfolgreich gelöscht!');
+        return redirect()->route('admin.routes.index')->with('success', 'Daten erfolgreich gelöscht!');
     }
 }

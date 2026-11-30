@@ -26,7 +26,7 @@
                         <x-td field="name" />
                         <x-td field="start" dateformat="d.m.Y H:i" />
                         <x-td field="end:md" dateformat="d.m.Y H:i" />
-                        <td>{{ $item->trackdata->count() }}</td>
+                        <td>{{ $item->points->count() }}</td>
                         <x-td field="km:md" />
                         <x-td field="nm" />
                         <x-td field="active" bool />

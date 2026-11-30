@@ -3,32 +3,32 @@
 namespace App\Repositories;
 
 use App\Models\Media;
-use App\Models\RoutePlanner;
-use App\Models\RoutePlannerData;
+use App\Models\Route;
+use App\Models\RoutePoint;
 use App\Models\Track;
-use App\Models\TrackData;
+use App\Models\TrackPoint;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class GeoJSON
 {
-	public static function getRoutePlanner(RoutePlanner $routePlanner, $speed = 5.0, $statTime = null)
+	public static function getRoute(Route $route, $speed = 5.0, $statTime = null)
 	{
 		$data = [
 			'type'  => 'Feature',
 			'properties' => [
-				'id'    => $routePlanner->id,
-				'name'  => $routePlanner->name,
-				'desc'  => $routePlanner->desc,
-				'points' => self::getPlannerPoints($routePlanner->id, $speed, $statTime)
+				'id'    => $route->id,
+				'name'  => $route->name,
+				'desc'  => $route->desc,
+				'points' => self::getRoutePoints($route->id, $speed, $statTime)
 					->map(fn (\stdClass $p) => [
 						'latlng'    => [
 							'lat'   => $p->lat,
 							'lng'   => $p->lng,
 						],
 						'id'  => $p->id,
-						'route_planner_id'  => $routePlanner->id,
+						'route_id'  => $route->id,
 						'name'  => $p->name,
 						'desc'  => $p->desc,
 						'distance' => $p->leg_nm,
@@ -41,40 +41,40 @@ class GeoJSON
 			],
 			'geometry' => [
 				'type'  => 'LineString',
-				'coordinates'   => $routePlanner->routePlannerData()
+				'coordinates'   => $route->points()
 					->orderBy('id')
 					->get()
-					->map(fn (RoutePlannerData $p) => [(float) $p->lng,(float) $p->lat])
+					->map(fn (RoutePoint $p) => [(float) $p->lng,(float) $p->lat])
 			]
 		];
 
 		return $data;
 	}
 
-	private static function getPlannerPoints(int $routePlannerId, $speed = 5.0, $statTime = null) {
-		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routePlannerId, $speed, $statTime]));
+	private static function getRoutePoints(int $routeId, $speed = 5.0, $statTime = null) {
+		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routeId, $speed, $statTime]));
 	}
 
-    public static function getRoutePlannerlineFeatures($year, int $routePlannerId, $speed = 5.0, $statTime = null)
+    public static function getRoutelineFeatures($year, int $routeId, $speed = 5.0, $statTime = null)
     {
-		$data = RoutePlanner::select()
+		$data = Route::select()
 			->whereRaw('YEAR(created_at) = ?', [$year])
 			->orderBy('created_at')
 			->get()
-			->map(fn(RoutePlanner $t) => [
+			->map(fn(Route $t) => [
 				'type'  => 'Feature',
 				'properties' => [
 					'id'    => $t->id,
 					'name'  => $t->name,
 					'desc'  => $t->desc,
-					'points' => self::getPlannerPoints($t->id, $speed, $statTime)
+					'points' => self::getRoutePoints($t->id, $speed, $statTime)
 						->map(fn (\stdClass $p) => [
 							'latlng'    => [
 								'lat'   => $p->lat,
 								'lng'   => $p->lng,
 							],
 							'id'  => $p->id,
-							'route_planner_id'  => $p->route_planner_id,
+							'route_id'  => $p->route_id,
 							'name'  => $p->name,
 							'desc'  => $p->desc,
 							'distance' => $p->leg_nm,
@@ -87,30 +87,30 @@ class GeoJSON
 				],
 				'geometry' => [
 					'type'  => 'LineString',
-					'coordinates'   => $t->routePlannerData()
+					'coordinates'   => $t->points()
 						->orderBy('id')
 						->get()
-						->map(fn (RoutePlannerData $p) => [(float) $p->lng,(float) $p->lat])
+						->map(fn (RoutePoint $p) => [(float) $p->lng,(float) $p->lat])
 				]
 			]);
 
 		return $data;
     }
 
-    public static function getlineFeaturesByRoutePlanner(RoutePlanner $routePlaner)
+    public static function getlineFeaturesByRoute(Route $route)
     {
-        $routePlaner->load(['routePlannerData']);
+        $route->load(['points']);
 
         return [
             'type'  => 'Feature',
             'properties' => [
-                'id'    => $routePlaner->id,
-                'name'  => $routePlaner->name,
-                'desc'  => $routePlaner->desc,
-                'points' => $routePlaner->routePlannerData()
+                'id'    => $route->id,
+                'name'  => $route->name,
+                'desc'  => $route->desc,
+                'points' => $route->points()
                     ->orderBy('id')
                     ->get()
-                    ->map(fn (RoutePlannerData $p) => [
+                    ->map(fn (RoutePoint $p) => [
                         'latlng'    => [
                             'lat'   => $p->lat,
                             'lng'   => $p->lng,
@@ -118,27 +118,27 @@ class GeoJSON
                         'id'  => $p->id,
                         'name'  => $p->name,
                         'desc'  => $p->desc,
-                        'route_planner_id'  => $p->route_planner_id,
+                        'route_planner_id'  => $p->route_id,
                     ])
             ],
             'geometry' => [
                 'type'  => 'LineString',
-                'coordinates'   => $routePlaner->routePlannerData()
+                'coordinates'   => $route->points()
                     ->orderBy('id')
                     ->get()
-                    ->map(fn (RoutePlannerData $p) => [(float) $p->lng, (float) $p->lat])
+                    ->map(fn (RoutePoint $p) => [(float) $p->lng, (float) $p->lat])
             ]
         ];
     }
 
     public static function getPointFeatures($modulo, $year)
     {
-        return TrackData::with(['track'])
+        return TrackPoint::with(['track'])
             ->whereRaw('MOD(`stamp`, ?) = 0', [$modulo])
             ->whereHas('track', fn(Builder $q) => $q->whereActive(true)->whereRaw('YEAR(`start`) = ?', [$year]))
             ->orderBy('datetime')
             ->get()
-            ->map(fn (TrackData $p, $idx) => [
+            ->map(fn (TrackPoint $p, $idx) => [
                 'type'  => 'Feature',
                 'properties' => [
                     'track' => [
@@ -150,7 +150,7 @@ class GeoJSON
                         'nm'    => $p->track->nm,
                     ],
                     'id'        => $p->id,
-                    // speed
+					'speed'		=> $p->speed,
                     'datetime'  => $p->datetime->addHours(2),
                 ],
                 'geometry'  => [
@@ -179,9 +179,7 @@ class GeoJSON
                     'type'  => 'Point',
                     'coordinates'  => [(float) $m->lat, (float) $m->lng],
                 ],
-            ])
-//			->toArray()
-			;
+            ]);
     }
 
     public static function getMediaFeaturesFromBound(array $southWest, array $northEast, int $year)
@@ -206,17 +204,15 @@ class GeoJSON
                     'type'  => 'Point',
                     'coordinates'  => [(float) $m->lat, (float) $m->lng],
                 ],
-            ])
-//			->toArray()
-			;
+            ]);
     }
 
     public static function getlineFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
     {
-        return Track::with(['trackdata'])
+        return Track::with(['points'])
             ->whereActive(true)
             ->whereRaw('YEAR(`start`) = ?', [$year])
-            ->whereHas('trackdata', fn(Builder $q) => $q
+            ->whereHas('points', fn(Builder $q) => $q
                 ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
                 ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
             )
@@ -231,13 +227,13 @@ class GeoJSON
                     'end'   => $t->end->format('d.m.Y H:i'),
                     'km'    => $t->km,
                     'nm'    => $t->nm,
-                    'points' => $t->trackdata()
+                    'points' => $t->points()
                         ->whereRaw('stamp % ? = 0', [$modulo])
                         ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
                         ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
                         ->orderBy('datetime')
                         ->get()
-                        ->map(fn (TrackData $p) => [
+                        ->map(fn (TrackPoint $p) => [
                             'latlng'    => [
                                 'lat'   => $p->lat,
                                 'lng'   => $p->lng,
@@ -251,27 +247,27 @@ class GeoJSON
                 ],
                 'geometry' => [
                     'type'  => 'LineString',
-                    'coordinates'   => $t->trackdata()
+                    'coordinates'   => $t->points()
                         ->whereRaw('stamp % ? = 0', [$modulo])
                         ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
                         ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
                         ->orderBy('datetime')
                         ->get()
-                        ->map(fn (TrackData $p, $idx) => [(float) $p->lng, (float) $p->lat])
+                        ->map(fn (TrackPoint $p, $idx) => [(float) $p->lng, (float) $p->lat])
                 ]
             ]);
     }
 
     public static function getPointFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
     {
-        $data = TrackData::with(['track'])
+        $data = TrackPoint::with(['track'])
             ->whereRaw('stamp % ? = 0', [$modulo])
             ->whereHas('track', fn(Builder $q) => $q->whereActive(true)->whereRaw('YEAR(`start`) = ?', [$year]))
             ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
             ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
             ->orderBy('datetime')
             ->get()
-            ->map(fn (TrackData $p) => [
+            ->map(fn (TrackPoint $p) => [
                 'type'  => 'Feature',
                 'properties' => [
                     'track' => [
@@ -299,10 +295,10 @@ class GeoJSON
 
     public static function getBounds($year)
     {
-        $minLat = (float) TrackData::selectRaw('MIN(lat) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
-        $maxLat = (float) TrackData::selectRaw('MAX(lat) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
-        $minLng = (float) TrackData::selectRaw('MIN(lng) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
-        $maxLng = (float) TrackData::selectRaw('MAX(lng) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
+        $minLat = (float) TrackPoint::selectRaw('MIN(lat) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
+        $maxLat = (float) TrackPoint::selectRaw('MAX(lat) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
+        $minLng = (float) TrackPoint::selectRaw('MIN(lng) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
+        $maxLng = (float) TrackPoint::selectRaw('MAX(lng) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;
 
         $nordEast   = [$maxLat, $maxLng];
         $southWest  = [$minLat, $minLng];

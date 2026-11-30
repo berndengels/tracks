@@ -2,13 +2,8 @@
 
 namespace App\Http\Requests;
 
-class StoreRoutePlannerDataRequest extends AdminRequest
+class UpdateRouteRequest extends AdminRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -17,9 +12,8 @@ class StoreRoutePlannerDataRequest extends AdminRequest
     public function rules(): array
     {
         return [
-//            'route_planner_id' => 'required',
-            'waypoints'  => [],
-            'year' => '',
+            'name'  => 'required',
+            'desc'  => '',
         ];
     }
 }

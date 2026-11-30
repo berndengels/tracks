@@ -5,7 +5,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\Admin\AdminTrackController;
 use App\Http\Controllers\Admin\AdminMediaController;
-use App\Http\Controllers\Admin\AdminRoutePlannerController;
+use App\Http\Controllers\Admin\AdminRouteController;
+
+require __DIR__.'/auth.php';
+Route::delete('register');
 
 Route::group([
     'middleware'    => 'auth',
@@ -17,7 +20,7 @@ Route::group([
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('route-planners', AdminRoutePlannerController::class)->except(['show','create']);
+    Route::resource('routes', AdminRouteController::class)->except(['show','create']);
     Route::resource('tracks', AdminTrackController::class)->except(['show','create']);
     Route::resource('media', AdminMediaController::class)->except(['show','create']);
     Route::get('media/sanitize', [AdminMediaController::class, 'sanitize'])->name('media.sanitize');
@@ -29,5 +32,3 @@ Route::group([
 Route::middleware('guest')->group(function () {
     Route::get('/{year?}', [TrackController::class, 'index'])->name('tracks');
 });
-
-require __DIR__.'/auth.php';

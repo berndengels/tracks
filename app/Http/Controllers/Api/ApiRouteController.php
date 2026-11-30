@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Models\RoutePlanner;
+use App\Models\Route;
 use App\Repositories\GeoJSON;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 
-class ApiRoutePlannerController extends Controller
+class ApiRouteController extends Controller
 {
-	public function get(Request $request, RoutePlanner $routePlanner)
+	public function get(Request $request, Route $route)
 	{
 		$speed = $request->post('speed');
 		$startTime = $request->post('startTime');
@@ -17,7 +17,7 @@ class ApiRoutePlannerController extends Controller
 		$data = [
 			'type'  => 'FeatureCollection',
 			'name'  =>  'TourPlanung',
-			'features'  => GeoJSON::getlineFeaturesByRoutePlanner($routePlanner),
+			'features'  => GeoJSON::getlineFeaturesByRoute($route),
 		];
 
 		return response()->json($data);
@@ -33,7 +33,7 @@ class ApiRoutePlannerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(RoutePlanner $routePlanner)
+    public function show(Route $routePlanner)
     {
         //
     }
@@ -49,7 +49,7 @@ class ApiRoutePlannerController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, RoutePlanner $routePlanner)
+    public function update(Request $request, Route $routePlanner)
     {
         //
     }
@@ -57,7 +57,7 @@ class ApiRoutePlannerController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(RoutePlanner $routePlanner)
+    public function destroy(Route $routePlanner)
     {
         //
     }

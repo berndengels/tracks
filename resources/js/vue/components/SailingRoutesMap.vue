@@ -52,7 +52,7 @@ import "leaflet.measurecontrol";
 import { VueSpinnerHourglass } from 'vue3-spinners';
 import '@geoman-io/leaflet-geoman-free';
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
-import {isMobile} from '@basitcodeenv/vue3-device-detect'
+//import {isMobile} from '@basitcodeenv/vue3-device-detect'
 
 import moment from "moment";
 
@@ -60,15 +60,15 @@ moment.locale('de');
 moment.locale('de_DE');
 
 const props = defineProps([
-		'routePlanner',
+		'route',
         'northEast',
         'southWest',
         'center',
         'zoom',
         'maxZoom',
     ]),
-    API_URL = '/api/route-planner/' + props.routePlanner.id,
-	API_DATA_URL = '/api/route-planner-data/',
+    API_URL = '/api/routes/' + props.route.id,
+	API_DATA_URL = '/api/route-points/',
     startTime = moment(),
     // Reaktive Zustände
     duration = ref(null),

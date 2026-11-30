@@ -112,8 +112,8 @@
 										v-for="feature in yearlyPlanners"
 										:key="feature.properties.id"
 										:class="{
-	                                        active: feature.properties.id === selectedPlannerId,
-	                                        hovered: feature.properties.id === selectedPlannerId
+	                                        active: feature.properties.id === selectedRouteId,
+	                                        hovered: feature.properties.id === selectedRouteId
 	                                    }"
 										@click="toggleGeoJsonPlannerLayer(feature)"
 										@mouseenter="hoveredPlannerId = feature.properties.id"
@@ -152,7 +152,7 @@ import 'leaflet-draw/dist/leaflet.draw.css';
 import "leaflet.measurecontrol";
 import {VueSpinnerHourglass} from 'vue3-spinners';
 import {isMobile} from '@basitcodeenv/vue3-device-detect'
-import TourCalculationPanel from "c@/TourCalculationPanel.vue";
+import TourCalculationPanel from "c@/RouteCalculationPanel.vue";
 import { Offcanvas } from "bootstrap"
 import moment from "moment";
 
@@ -169,7 +169,6 @@ const props = defineProps([
 		'km',
 		'nm',
 	]),
-// API-Konfiguration (passe URL und Payload an dein Backend an)
 	API_URL = '/api/tracks',
 	startTime = moment(),
 	modusOptions = [
@@ -201,7 +200,7 @@ const props = defineProps([
 	averageSpeedKnots = ref(5.0),
 	year = ref(moment().year()),
 	selectedTrackId = ref(null),
-	selectedPlannerId = ref(null),
+	selectedRouteId = ref(null),
 	allWaypoints = ref([]),
 	routeData = ref(null),
 	mediaPaneName = 'mediaPane',
@@ -237,7 +236,7 @@ const fetchApi = async () => {
 				year: selectedYear.value,
 				southWest: {lat: props.southWest[0], lng: props.southWest[1]},
 				northEast: {lat: props.northEast[0], lng: props.northEast[1]},
-				route_planner_id: selectedPlannerId.value,
+				route_planner_id: selectedRouteId.value,
 				zoom: map.getZoom(),
 			})
 
@@ -249,7 +248,7 @@ const fetchApi = async () => {
 					mapData.value = {
 						media: resp.data.media,
 						tracks: resp.data.tracks,
-						planners: resp.data.planners
+						routes: resp.data.routes
 					}
 					setDataByModus()
 					isLoading.value = false
@@ -325,7 +324,7 @@ const fetchApi = async () => {
 	},
 	getPlannerStyle = (feature) => {
 		const id = feature.properties.id,
-			isSelected = id === selectedPlannerId.value,
+			isSelected = id === selectedRouteId.value,
 			isHovered = id === hoveredPlannerId.value;
 
 		if (isSelected) {
@@ -402,8 +401,8 @@ const fetchApi = async () => {
 				}
 				markers.remove()
 
-				featureCollectionName.value = mapData.value.planners.name || ''
-				allPlannerFeatures.value = Array.isArray(data.planners.features) ? data.planners.features : []
+				featureCollectionName.value = mapData.value.routes.name || ''
+				allPlannerFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
 				break
 		}
 	},
@@ -474,7 +473,7 @@ const fetchApi = async () => {
 			geoJsonPlannerLayer = null
 			layerGroup = null;
 		}
-		selectedPlannerId.value = null
+		selectedRouteId.value = null
 		currentTourGeoJson.value = null
 	},
 	updateSegmentTooltip = (segment, index) => {
@@ -513,7 +512,7 @@ const fetchApi = async () => {
 			clickedId = rawData.id ?? rawData.properties?.id;
 
 		// 1. TOGGLE: Bei erneutem Klick auf denselben Link -> ausblenden
-		if (selectedPlannerId.value === clickedId && layerGroup) {
+		if (selectedRouteId.value === clickedId && layerGroup) {
 			removePlannerLayer();
 			return;
 		}
@@ -542,8 +541,8 @@ const fetchApi = async () => {
 
 		// MultiLine zur Gruppe hinzufügen
 		layerGroup.addLayer(geoJsonPlannerLayer);
-		selectedPlannerId.value = clickedId
-		currentTourGeoJson.value = clickedId === selectedPlannerId.value ? rawData : null
+		selectedRouteId.value = clickedId
+		currentTourGeoJson.value = clickedId === selectedRouteId.value ? rawData : null
 
 		if (geoJsonPlannerLayer.getBounds().isValid()) {
 			map.fitBounds(geoJsonPlannerLayer.getBounds());
@@ -725,7 +724,7 @@ const fetchApi = async () => {
 			const feature = layer.feature
 			if (feature && feature.geometry.type === 'LineString') {
 				layer.setStyle(getPlannerStyle(feature))
-				if (feature.properties.id === selectedPlannerId.value) {
+				if (feature.properties.id === selectedRouteId.value) {
 					layer.bringToFront()
 				}
 			}
@@ -767,7 +766,7 @@ const fetchApi = async () => {
 		updateLayerStyles()
 	},
 	unSelectPlanner = () => {
-		selectedPlannerId.value = null
+		selectedRouteId.value = null
 		removePlannerLayer()
 	},
 	showMedia = (props) => {
@@ -863,8 +862,8 @@ watch(selectedYear, () => {
 	selectedTrackId.value = null
 	fetchApi()
 })
-watch(selectedPlannerId, () => {
-	if(selectedPlannerId.value) {
+watch(selectedRouteId, () => {
+	if(selectedRouteId.value) {
 		if(isMobile) {
 			const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
 			bsOffcanvas.hide()
@@ -874,12 +873,12 @@ watch(selectedPlannerId, () => {
 })
 watch(selectedModus, () => {
 	selectedTrackId.value = null
-	selectedPlannerId.value = null
+	selectedRouteId.value = null
 	currentTourGeoJson.value = null
 	setDataByModus()
 })
-watch(selectedPlannerId, (id) => {
-	currentTourGeoJson.value = mapData.value.planners.features.find(item => item.properties.id === id)
+watch(selectedRouteId, (id) => {
+	currentTourGeoJson.value = mapData.value.routes.features.find(item => item.properties.id === id)
 	console.info('currentTourGeoJson', currentTourGeoJson.value);
 })
 watch([selectedTrackId, hoveredTrackId], () => {

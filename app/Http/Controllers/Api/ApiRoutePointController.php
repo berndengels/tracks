@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Requests\UpdateRoutePlannerDataRequest;
-use App\Http\Requests\UpdateRoutePlannerRequest;
-use App\Models\RoutePlanner;
-use App\Models\RoutePlannerData;
+use App\Http\Requests\UpdateRoutePointRequest;
+use App\Http\Requests\UpdateRouteRequest;
+use App\Models\Route;
+use App\Models\RoutePoint;
 use App\Repositories\GeoJSON;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreRoutePlannerDataRequest;
+use App\Http\Requests\StoreRoutePointRequest;
 use Illuminate\Support\Carbon;
 
-class ApiRoutePlannerDataController extends ApiController
+class ApiRoutePointController extends ApiController
 {
 	public function __construct()
 	{
@@ -19,25 +19,25 @@ class ApiRoutePlannerDataController extends ApiController
 		$this->year = Carbon::today(config('app.timezone'))->year;
 	}
 
-	public function index(RoutePlanner $routePlanner)
+	public function index(Route $route)
     {
-        $data = GeoJSON::getlineFeaturesByRoutePlanner($routePlanner);
+        $data = GeoJSON::getlineFeaturesByRoutePlanner($route);
 
         return response()->json($data);
     }
 
-	public function show(RoutePlannerData $routePlannerData) {
+	public function show(RoutePoint $routePoint) {
 
-		return response()->json($routePlannerData->attributesToArray());
+		return response()->json($routePoint->attributesToArray());
 	}
 
 	/**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRoutePlannerDataRequest $request)
+    public function store(StoreRoutePointRequest $request)
     {
         $data = collect($request->validated('waypoints'))->map(fn($wp) => [
-            'route_planner_id' => $wp['route_planner_id'],
+            'route_id' => $wp['route_id'],
             'lat'   => (float) $wp['lat'],
             'lng'   => (float) $wp['lng'],
         ])->toArray();
@@ -59,19 +59,19 @@ class ApiRoutePlannerDataController extends ApiController
 	/**
 	 * Store a newly created resource in storage.
 	 */
-	public function storePoints(StoreRoutePlannerDataRequest $request, RoutePlanner $routePlanner)
+	public function storePoints(StoreRoutePointRequest $request, Route $route)
 	{
-		$routePlanner->routePlannerData()->truncate();
+		$route->points()->truncate();
 
 		$data = collect($request->validated('waypoints'))->map(fn($wp) => [
-			'route_planner_id' => $wp['route_planner_id'],
+			'route_id' => $wp['route_id'],
 			'lat'   => (float) $wp['lat'],
 			'lng'   => (float) $wp['lng'],
 		])->toArray();
 
-		$routePlanner->routePlannerData()->insertOrIgnore($data);
+		$route->points()->insertOrIgnore($data);
 
-		$routePlanner->refresh();
+		$route->refresh();
 /*
 		$plannerLineFeatures = GeoJSON::getRoutePlannerlineFeatures(year: $request->validated('year'));
 
@@ -87,17 +87,17 @@ class ApiRoutePlannerDataController extends ApiController
 */
 	}
 
-	public function update(UpdateRoutePlannerDataRequest $request, RoutePlannerData $routePlannerData) {
+	public function update(UpdateRoutePointRequest $request, RoutePoint $routePlannerData) {
 		$routePlannerData->update($request->validated());
 		$routePlannerData->refresh();
 
 		return response()->json($routePlannerData->attributesToArray());
 	}
 
-	public function destroy(RoutePlannerData $routePlannerDatum) {
+	public function destroy(RoutePoint $routePoint) {
 		try {
-			$id = $routePlannerDatum->id;
-			$routePlannerDatum->delete();
+			$id = $routePoint->id;
+			$routePoint->delete();
 			$this->response['id'] = $id;
 		} catch (\Exception $e) {
 			$this->response['error'] = $e->getMessage();

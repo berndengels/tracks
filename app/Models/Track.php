@@ -8,35 +8,32 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * @property int $id
- * @property int $name
- * @property string|null $year
+ * @property string $name
+ * @property string|null $desc
+ * @property \Illuminate\Support\Carbon $start
+ * @property \Illuminate\Support\Carbon $end
+ * @property string|null $km
+ * @property string|null $nm
+ * @property bool $active
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TrackData> $data
- * @property-read int|null $data_count
- * @method static \Database\Factories\TrackFactory factory($count = null, $state = [])
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Media> $media
+ * @property-read int|null $media_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TrackPoint> $points
+ * @property-read int|null $points_count
  * @method static \Illuminate\Database\Eloquent\Builder|Track newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Track newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Track query()
- * @method static \Illuminate\Database\Eloquent\Builder|Track whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Track whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Track whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Track whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Track whereYear($value)
- * @property \Illuminate\Support\Carbon $start
- * @property \Illuminate\Support\Carbon $end
- * @property bool $active
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TrackData> $trackdata
- * @property-read int|null $trackdata_count
  * @method static \Illuminate\Database\Eloquent\Builder|Track whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Track whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Track whereDesc($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Track whereEnd($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Track whereStart($value)
- * @property string|null $km
- * @property string|null $nm
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Media> $media
- * @property-read int|null $media_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Track whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Track whereKm($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Track whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Track whereNm($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Track whereStart($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Track whereUpdatedAt($value)
  * @mixin \Eloquent
  */
 class Track extends Model
@@ -54,9 +51,9 @@ class Track extends Model
         'nm'    => 'decimal:1',
     ];
 
-    public function trackdata()
+    public function points()
     {
-        return $this->hasMany(TrackData::class,'track_id', 'id')->orderBy('track_data.datetime');
+        return $this->hasMany(TrackPoint::class,'track_id', 'id')->orderBy('track_points.datetime');
     }
 
     public function media()

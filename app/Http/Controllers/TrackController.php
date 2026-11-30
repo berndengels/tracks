@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Track;
-use App\Models\TrackData;
+use App\Models\TrackPoint;
 use App\Repositories\GeoJSON;
-use App\Repositories\Gis;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -39,7 +38,7 @@ class TrackController extends Controller
             $southWest  = Cache::remember('southWest'.$year, $this->ttl, fn() => GeoJSON::getSouthWest($year)->toJson());
             $northEast  = Cache::remember('northEast'.$year, $this->ttl, fn() => GeoJSON::getNordEast($year)->toJson());
             $distances  = Cache::remember('distances'.$year, $this->ttl, fn() => Track::selectRaw('ROUND(SUM(km), 0) km, ROUND(SUM(nm), 0) nm')->whereRaw('YEAR(`start`) = ?', [$year])->first());
-            $center     = Cache::remember('center'.$year, $this->ttl, fn() => TrackData::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson());
+            $center     = Cache::remember('center'.$year, $this->ttl, fn() => TrackPoint::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson());
             $yearOptions = Cache::remember('yearOptions', $this->ttl, fn() => Track::selectRaw('DISTINCT YEAR(`start`) year')->get()
                 ->map(fn($y) => [
                     'value' => (string) $y->year,
@@ -54,7 +53,7 @@ class TrackController extends Controller
             $southWest  = GeoJSON::getSouthWest($year)->toJson();
             $northEast  = GeoJSON::getNordEast($year)->toJson();
             $distances  = Track::selectRaw('ROUND(SUM(km), 0) km, ROUND(SUM(nm), 0) nm')->whereRaw('YEAR(`start`) = ?', [$year])->first();
-            $center     = TrackData::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson();
+            $center     = TrackPoint::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson();
             $yearOptions = Track::selectRaw('DISTINCT YEAR(`start`) year')->get()
                 ->map(fn($y) => [
                     'value' => (string) $y->year,

@@ -6,10 +6,9 @@ use App\Models\Track;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTrackRequest;
 use App\Http\Requests\UpdateTrackRequest;
-use App\Models\TrackData;
+use App\Models\TrackPoint;
 use App\Repositories\Gis;
 use Dunn\GpxReader\Facades\Gpx;
-use Dunn\GpxReader\DTO\TrackPoint;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -29,7 +28,7 @@ class AdminTrackController extends Controller
 
         $query->get()->each(function (Track $t) {
             if(!$t->km || !$t->nm) {
-                $points = TrackData::whereTrackId($t->id)
+                $points = TrackPoint::whereTrackId($t->id)
                     ->orderBy('datetime')
                     ->get();
 
@@ -102,7 +101,7 @@ class AdminTrackController extends Controller
                                         return null;
                                     })->reject(fn($p) => !$p);
 
-                                $points->each(fn(array $c, $idx) => $track->trackdata()->create($c));
+                                $points->each(fn(array $c, $idx) => $track->points()->create($c));
                             }
                         }
                     }
@@ -117,7 +116,7 @@ class AdminTrackController extends Controller
     }
 
     public function edit(Track $track) {
-        $track->load(['trackdata']);
+        $track->load(['points']);
         return view('admin.tracks.edit', compact('track'));
     }
 
@@ -134,6 +133,7 @@ class AdminTrackController extends Controller
      */
     public function destroy(Track $track)
     {
+		$track->points()->delete();
         $track->delete();
         Cache::clear();
 

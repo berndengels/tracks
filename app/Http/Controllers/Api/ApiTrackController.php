@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Track;
-use App\Models\TrackData;
 use Illuminate\Http\Request;
 use App\Repositories\GeoJSON;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Routing\Controller as BaseController;
 
-class ApiTrackController extends BaseController
+class ApiTrackController extends ApiController
 {
     private $limit = 360;
     private $ttl = 3600 * 24 * 364;
@@ -59,25 +56,25 @@ class ApiTrackController extends BaseController
             $trackName  = "Bernds Segeltörn $year";
 
             if($this->useCache) {
-                $plannerLineFeatures   = Cache::remember("plannerLineFeatures{$zoom}_{$year}_($routePlannerId)_{$speed}_{$startTime}", $this->ttl, fn() => GeoJSON::getRoutePlannerlineFeatures($year, $routePlannerId, $speed, $startTime));
-                $lineFeatures   = Cache::remember("lineFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getlineFeaturesFromBound(southWest: $southWest, northEast: $northEast, modulo: $modulo, year: $year));
+                $routeFeatures   = Cache::remember("plannerLineFeatures{$zoom}_{$year}_($routePlannerId)_{$speed}_{$startTime}", $this->ttl, fn() => GeoJSON::getRoutelineFeatures($year, $routePlannerId, $speed, $startTime));
+                $trackFeatures   = Cache::remember("lineFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getlineFeaturesFromBound(southWest: $southWest, northEast: $northEast, modulo: $modulo, year: $year));
                 $mediaFeatures  = Cache::remember("mediaFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getMediaFeaturesFromBound(southWest: $southWest, northEast: $northEast, year: $year));
             } else {
-                $plannerLineFeatures   = GeoJSON::getRoutePlannerlineFeatures($year, $routePlannerId, $speed, $startTime);
-                $lineFeatures   = GeoJSON::getlineFeaturesFromBound(southWest: $southWest, northEast: $northEast, modulo: $modulo, year: $year);
+				$routeFeatures   = GeoJSON::getRoutelineFeatures($year, $routePlannerId, $speed, $startTime);
+				$trackFeatures   = GeoJSON::getlineFeaturesFromBound(southWest: $southWest, northEast: $northEast, modulo: $modulo, year: $year);
                 $mediaFeatures  = GeoJSON::getMediaFeaturesFromBound(southWest: $southWest, northEast: $northEast, year: $year);
             }
 
-            $planners = [
+            $routes = [
                 'type'  => 'FeatureCollection',
                 'name'  =>  'TourPlanung',
-                'features'  => $plannerLineFeatures,
+                'features'  => $routeFeatures,
             ];
 
             $tracks = [
                 'type'  => 'FeatureCollection',
                 'name'  =>  $trackName,
-                'features'  => $lineFeatures,
+                'features'  => $trackFeatures,
             ];
 
             $media = collect([
@@ -90,7 +87,7 @@ class ApiTrackController extends BaseController
                 'error'     => null,
                 'tracks'    => $tracks,
                 'media'     => $media,
-                'planners'  => $planners,
+                'routes' 	=> $routes,
                 'bounds'    => [$southWest, $northEast],
                 'maxZoom'   => $this->maxZoom,
             ]);

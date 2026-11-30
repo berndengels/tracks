@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-class UpdateRoutePlannerDataRequest extends AdminRequest
+class UpdateRoutePointRequest extends AdminRequest
 {
 	public function authorize(): bool
 	{
@@ -17,12 +17,12 @@ class UpdateRoutePlannerDataRequest extends AdminRequest
     public function rules(): array
     {
         return [
-            'route_planner_id'  => 'required',
+            'route_id'  => 'required',
             'name'  => 'required',
             'desc'  => '',
             'lat'  => 'required',
             'lng'  => 'required',
-            'pos'  => 'required',
+            'pos'  => '',
         ];
     }
 }

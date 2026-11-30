@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-class StoreRoutePlannerRequest extends AdminRequest
+class StoreRouteRequest extends AdminRequest
 {
     /**
      * Get the validation rules that apply to the request.

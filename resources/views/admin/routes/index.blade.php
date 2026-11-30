@@ -1,7 +1,7 @@
 @extends('layouts.default')
 
 @section('main')
-    <x-form class="form-floating m-3" method="post" action="{{ route('admin.route-planners.store') }}" enctype="multipart/form-data">
+    <x-form class="form-floating m-3" method="post" action="{{ route('admin.routes.store') }}" enctype="multipart/form-data">
         <div class="row w-full">
             <div class="col-sm-12 col-lg-6">
                 <x-form-input floating class="w-full" type="file" name="tracks" label="GPX-Daten" />
@@ -23,7 +23,7 @@
                         @bindData($item)
                         <x-td field="id" />
                         <x-td field="name" />
-                        <x-action routePrefix="admin.route-planners" edit delete />
+                        <x-action routePrefix="admin.routes" edit delete />
                         @endBindData
                     </tr>
                 @endforeach
