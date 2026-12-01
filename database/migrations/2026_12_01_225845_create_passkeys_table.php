@@ -21,9 +21,6 @@ class CreatePasskeysTable extends Migration
             $table->longText('credential');
             $table->timestamp('last_used_at')->nullable();
             $table->timestamps();
-            
-            $table->foreign('user_id', 'passkeys_user_id_foreign')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign([], 'passkeys_chk_1')->references([])->on('');
         });
     }
 

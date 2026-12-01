@@ -22,12 +22,11 @@ class CreateMediaTable extends Migration
             $table->string('filename', 100);
             $table->unsignedDecimal('lat', 10, 6);
             $table->unsignedDecimal('lng', 10, 6);
-            $table->point('pos');
+			$table->point('pos')->virtualAs("(st_geometryfromtext(concat('POINT(',`lng`,' ',`lat`,')'),4326))");
             $table->timestamp('created')->nullable();
             $table->unsignedTinyInteger('active')->default(1);
-            $table->timestamps()->default('current_timestamp()');
-            $table->key('SPATIAL');
-            
+            $table->timestamps();
+
             $table->index(['lat', 'lng'], 'lat');
         });
     }

@@ -22,8 +22,7 @@ class CreateTrackPointsTable extends Migration
             $table->unsignedDecimal('speed', 10, 1)->nullable();
 			$table->point('pos')->virtualAs("(st_geometryfromtext(concat('POINT(',`lng`,' ',`lat`,')'),4326))");
             $table->unsignedBigInteger('stamp')->nullable()->index('stamp');
-            $table->key('SPATIAL');
-            
+
             $table->index(['lat', 'lng'], 'lat');
             $table->foreign('track_id', 'track_points_ibfk_1')->references('id')->on('tracks')->onDelete('cascade')->onUpdate('cascade');
         });

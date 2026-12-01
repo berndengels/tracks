@@ -23,7 +23,7 @@ class CreateTracksTable extends Migration
             $table->unsignedDecimal('km', 10, 1)->nullable()->index('km');
             $table->unsignedDecimal('nm', 10, 1)->nullable()->index('nm');
             $table->unsignedTinyInteger('active')->default(1)->index('active');
-            $table->timestamps()->default('current_timestamp()');
+            $table->timestamps();
             
             $table->index(['start', 'end'], 'start');
             $table->index(['created_at'], 'created_at');
