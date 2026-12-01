@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -42,10 +43,52 @@ class Route extends Model
 	public function group()
 	{
 		return $this->belongsToMany(
-			RouteGroup::class,
-			'route_group_mapper',
-			'group_id',
-			'route_id'
-		);
+				RouteGroup::class,
+				'route_group_mapper',
+				'group_id',
+				'route_id'
+			)
+			->orderByPivot('sequence')
+			->withPivot(['sequence']);
+
+	}
+	public function recalculateDistance(): void
+	{
+		DB::update("
+            UPDATE `routes` r
+            LEFT JOIN (
+                SELECT 
+                    route_id,
+                    SUM(
+                        6371 * 2 * ASIN(SQRT(
+                            POWER(SIN(RADIANS(lat - prev_lat) / 2), 2) +
+                            COS(RADIANS(prev_lat)) * COS(RADIANS(lat)) *
+                            POWER(SIN(RADIANS(lng - prev_lng) / 2), 2)
+                        ))
+                    ) AS total_km
+                FROM (
+                    SELECT 
+                        route_id,
+                        lat,
+                        lng,
+                        LAG(lat) OVER (ORDER BY `sequence` ASC, id ASC) AS prev_lat,
+                        LAG(lng) OVER (ORDER BY `sequence` ASC, id ASC) AS prev_lng
+                    FROM `route_points`
+                    WHERE route_id = :route_id_inner
+                ) AS segments
+                WHERE prev_lat IS NOT NULL
+                GROUP BY route_id
+            ) AS calc ON r.id = calc.route_id
+            SET 
+                r.km = ROUND(COALESCE(calc.total_km, 0), 1),
+                r.nm = ROUND(COALESCE(calc.total_km, 0) / 1.852, 1),
+                r.updated_at = NOW()
+            WHERE r.id = :route_id_outer
+        ", [
+			'route_id_inner' => $this->id,
+			'route_id_outer' => $this->id,
+		]);
+
+		$this->refresh(); // Aktualisiert km & nm direkt im geladenen Model-Objekt
 	}
 }

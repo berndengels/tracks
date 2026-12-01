@@ -7,9 +7,11 @@ use App\Http\Requests\StoreRouteRequest;
 use App\Http\Requests\UpdateRouteRequest;
 use App\Http\Resources\RouteResourse;
 use App\Models\Route;
+use App\Models\RouteGroup;
 use App\Models\RoutePoint;
 use App\Repositories\GeoJSON;
 use Dunn\GpxReader\Facades\Gpx;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +36,23 @@ class AdminRouteController extends Controller
         $data = Route::orderBy('created_at')->paginate($this->paginationLimit);
         return view('admin.routes.index', compact('data'));
     }
+
+	public function create() {
+		$maxZoom = $this->maxZoom;
+		$zoom = $this->zoom;
+		$southWest  = GeoJSON::getSouthWest($this->year);
+		$northEast  = GeoJSON::getNordEast($this->year);
+		$groups	= RouteGroup::select('id','name')
+			->orderBy('name')
+			->get()
+			->map(fn($group) => ['id' => $group->id, 'name' => $group->name])
+			->toJson();
+
+		$southWest = $southWest->toJson();
+		$northEast = $northEast->toJson();
+
+		return view('admin.routes.create', compact('northEast','southWest','maxZoom','zoom','groups'));
+	}
 
     /**
      * Store a newly created resource in storage.

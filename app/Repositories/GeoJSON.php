@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\DB;
 
 class GeoJSON
 {
+	private static function getRoutePoints(int $routeId, $speed = 5.0, $statTime = null) {
+		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routeId, $speed, $statTime]));
+	}
+
 	public static function getRoute(Route $route, $speed = 5.0, $statTime = null)
 	{
 		$data = [
@@ -51,14 +55,11 @@ class GeoJSON
 		return $data;
 	}
 
-	private static function getRoutePoints(int $routeId, $speed = 5.0, $statTime = null) {
-		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routeId, $speed, $statTime]));
-	}
-
-    public static function getRoutelineFeatures($year, int $routeId, $speed = 5.0, $statTime = null)
+    public static function getRouteFeatures($year, int $routeId, $speed = 5.0, $statTime = null)
     {
 		$data = Route::select()
 			->whereRaw('YEAR(created_at) = ?', [$year])
+			->has('points')
 			->orderBy('created_at')
 			->get()
 			->map(fn(Route $t) => [
@@ -207,7 +208,7 @@ class GeoJSON
             ]);
     }
 
-    public static function getlineFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
+    public static function getTrackFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
     {
         return Track::with(['points'])
             ->whereActive(true)
@@ -257,7 +258,7 @@ class GeoJSON
                 ]
             ]);
     }
-
+/*
     public static function getPointFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
     {
         $data = TrackPoint::with(['track'])
@@ -292,7 +293,7 @@ class GeoJSON
 
         return $data;
     }
-
+*/
     public static function getBounds($year)
     {
         $minLat = (float) TrackPoint::selectRaw('MIN(lat) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;

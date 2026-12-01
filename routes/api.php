@@ -28,6 +28,7 @@ Route::group([
 	Route::post('route-planner-data/{routePlanner}', [ApiRoutePointController::class, 'storePoints']);
 });
 */
+Route::resource('routes', ApiRouteController::class);
 Route::resource('route-points', ApiRoutePointController::class);
 Route::post('route-points/{route}', [ApiRoutePointController::class, 'storePoints']);
 Route::post('routes/{route}', [ApiRouteController::class, 'get']);

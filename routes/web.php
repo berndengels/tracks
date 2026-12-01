@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TrackController;
+use App\Http\Controllers\RouteController;
 use App\Http\Controllers\Admin\AdminTrackController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminRouteController;
@@ -21,16 +22,19 @@ Route::group([
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('routes', AdminRouteController::class)->except(['show','create']);
+    Route::resource('routes', AdminRouteController::class)->except(['show']);
     Route::resource('tracks', AdminTrackController::class)->except(['show','create']);
     Route::resource('media', AdminMediaController::class)->except(['show','create']);
 	Route::resource('route-groups', AdminRouteGroupController::class)->except(['show']);
     Route::get('media/sanitize', [AdminMediaController::class, 'sanitize'])->name('media.sanitize');
-    // toggles
+	Route::post('/route-groups/{routeGroup}/sync-routes', [AdminRouteGroupController::class, 'syncRoutes'])->name('route-groups.sync-routes');
+
+	// toggles
     Route::post('tracks/toggle/{track}', [AdminTrackController::class, 'toggle'])->name('tracks.toggle');
     Route::post('media/toggle/{medium}', [AdminMediaController::class, 'toggle'])->name('media.toggle');
 });
 
 Route::middleware('guest')->group(function () {
     Route::get('/{year?}', [TrackController::class, 'index'])->name('tracks');
+	Route::get('routes/{route}', [RouteController::class, 'exportGpx'])->name('routes.exportGpx');
 });

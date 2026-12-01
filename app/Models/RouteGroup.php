@@ -34,10 +34,12 @@ class RouteGroup extends Model
 
 	public function routes() {
 		return $this->belongsToMany(
-			Route::class,
-			'route_group_mapper',
-			'group_id',
-			'route_id'
-		);
+				Route::class,
+				'route_group_mapper',
+				'route_id',
+				'group_id'
+			)
+			->orderByPivot('sequence')
+			->withPivot(['sequence']);
 	}
 }

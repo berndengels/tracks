@@ -7,6 +7,7 @@ use App\Http\Requests\StoreRouteGroupRequest;
 use App\Http\Requests\UpdateRouteGroupRequest;
 use App\Models\Route;
 use App\Models\RouteGroup;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 class AdminRouteGroupController extends Controller
@@ -60,9 +61,12 @@ class AdminRouteGroupController extends Controller
      */
     public function edit(RouteGroup $routeGroup)
     {
+		$routeGroup->load('routes');
+		$availableRoutes = Route::select('id','name')->get();
 		return view('admin.route-groups.edit', [
 			'routeGroup'	=> $routeGroup,
 			'routeOptions'	=> $this->routeOptions,
+			'availableRoutes' => $availableRoutes,
 		]);
     }
 
@@ -89,4 +93,22 @@ class AdminRouteGroupController extends Controller
 
 		return redirect()->route('admin.route-groups.index');
     }
+
+	public function syncRoutes(Request $request, RouteGroup $routeGroup)
+	{
+		$validated = $request->validate([
+			'routes'   => 'present|array',
+			'routes.*' => 'exists:routes,id',
+		]);
+
+		// Array für sync() aufbauen: [route_id => ['sequence' => 1], ...]
+		$syncData = [];
+		foreach ($validated['routes'] as $index => $routeId) {
+			$syncData[$routeId] = ['sequence' => $index + 1]; // Startet bei 1 (oder $index für 0-basiert)
+		}
+
+		$routeGroup->routes()->sync($syncData);
+
+		return response()->json(['status' => 'success']);
+	}
 }

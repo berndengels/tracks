@@ -126,3 +126,9 @@ form {
         }
     }
 }
+[draggable=true] {
+    cursor: move;
+}
+[draggable=false] {
+    cursor: not-allowed;
+}

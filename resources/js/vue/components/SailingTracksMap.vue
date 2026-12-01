@@ -105,8 +105,8 @@
 								</ul>
 							</div>
 
-							<div v-if="'Planung' === selectedModus">
-								<h3>Planung {{ selectedYear }} ({{ allPlannerFeatures.length }})</h3>
+							<div v-if="'Routen' === selectedModus">
+								<h3>Routen {{ selectedYear }} ({{ allPlannerFeatures.length }})</h3>
 								<ul class="track-list">
 									<li
 										v-for="feature in yearlyPlanners"
@@ -120,7 +120,7 @@
 										@mouseleave="hoveredPlannerId = null"
 									>
 										<div class="track-title">
-											<strong v-html="feature.properties.name"></strong>
+											<strong v-html="feature.properties.name"></strong>&nbsp;
 											<span v-if="feature.properties.points">(Points: {{ feature.properties.points.length }})</span>
 										</div>
 										<div class="track-meta" v-html="feature.properties.desc"></div>
@@ -174,7 +174,8 @@ const props = defineProps([
 	modusOptions = [
 		{val: null, label: '-- Modus --'},
 		{val: 'Track', label: 'Touren'},
-		{val: 'Planung', label: 'Planung'}
+		{val: 'Routen', label: 'Routen'},
+		{val: 'RouteGroups', label: 'RouteGroups'}
 	],
 	// Reaktive Zustände
 	duration = ref(null),
@@ -191,7 +192,7 @@ const props = defineProps([
 	errorMsg = ref(null),
 	errorResponse = ref(null),
 	selectedYear = ref(new Date().getFullYear()),
-	selectedModus = ref('Planung'),
+	selectedModus = ref('Routen'),
 	hoveredTrackId = ref(null),
 	hoveredPlannerId = ref(null),
 	mapContainer = ref(null),
@@ -215,7 +216,7 @@ const props = defineProps([
 
 let map = null,
 	geoJsonTrackLayer = null,
-	geoJsonPlannerLayer = null,
+	geoJsonRoutenLayer = null,
 	geoJsonMediaLayer = null,
 	segments = [],
 	waypointMarkers = [],
@@ -322,7 +323,7 @@ const fetchApi = async () => {
 
 		return {color: '#1e3a8a', weight: 5, opacity: 0.9, zIndex: 1000}
 	},
-	getPlannerStyle = (feature) => {
+	getRoutesStyle = (feature) => {
 		const id = feature.properties.id,
 			isSelected = id === selectedRouteId.value,
 			isHovered = id === hoveredPlannerId.value;
@@ -380,8 +381,8 @@ const fetchApi = async () => {
 
 		switch (selectedModus.value) {
 			case 'Track':
-				if (geoJsonPlannerLayer) {
-					geoJsonPlannerLayer.remove()
+				if (geoJsonRoutenLayer) {
+					geoJsonRoutenLayer.remove()
 				}
 				featureCollectionName.value = mapData.value.tracks.name || ''
 
@@ -391,7 +392,7 @@ const fetchApi = async () => {
 				renderGeoJsonTrackLayer(allTrackFeatures.value)
 				renderGeoJsonMediaLayer(allMediaFeatures.value)
 				break
-			case 'Planung':
+			case 'Routen':
 				if (geoJsonMediaLayer) {
 					geoJsonMediaLayer.remove()
 				}
@@ -399,6 +400,24 @@ const fetchApi = async () => {
 				if (geoJsonTrackLayer) {
 					geoJsonTrackLayer.remove()
 				}
+				markers.remove()
+
+				featureCollectionName.value = mapData.value.routes.name || ''
+				allPlannerFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				break
+			case 'RouteGroups':
+				if (geoJsonMediaLayer) {
+					geoJsonMediaLayer.remove()
+				}
+
+				if (geoJsonTrackLayer) {
+					geoJsonTrackLayer.remove()
+				}
+
+				if (geoJsonRoutenLayer) {
+					geoJsonRoutenLayer.remove()
+				}
+
 				markers.remove()
 
 				featureCollectionName.value = mapData.value.routes.name || ''
@@ -467,10 +486,10 @@ const fetchApi = async () => {
 		return {opacity: 1}
 	},
 	removePlannerLayer = () => {
-		if (layerGroup && map && geoJsonPlannerLayer) {
+		if (layerGroup && map && geoJsonRoutenLayer) {
 			layerGroup.clearLayers();
 			map.removeLayer(layerGroup);
-			geoJsonPlannerLayer = null
+			geoJsonRoutenLayer = null
 			layerGroup = null;
 		}
 		selectedRouteId.value = null
@@ -531,7 +550,7 @@ const fetchApi = async () => {
 			features: Array.isArray(rawData) ? rawData : [rawData]
 		};
 
-		geoJsonPlannerLayer = L.geoJSON(featureCollection, {
+		geoJsonRoutenLayer = L.geoJSON(featureCollection, {
 			style: {
 				color: 'blue',
 				weight: 5, // 30 ist extrem breit, 5 ist eine gute Linienbreite
@@ -540,12 +559,12 @@ const fetchApi = async () => {
 		});
 
 		// MultiLine zur Gruppe hinzufügen
-		layerGroup.addLayer(geoJsonPlannerLayer);
+		layerGroup.addLayer(geoJsonRoutenLayer);
 		selectedRouteId.value = clickedId
 		currentTourGeoJson.value = clickedId === selectedRouteId.value ? rawData : null
 
-		if (geoJsonPlannerLayer.getBounds().isValid()) {
-			map.fitBounds(geoJsonPlannerLayer.getBounds());
+		if (geoJsonRoutenLayer.getBounds().isValid()) {
+			map.fitBounds(geoJsonRoutenLayer.getBounds());
 		}
 	},
 	handleEachPlannerFeature = (feature) => {
@@ -719,11 +738,11 @@ const fetchApi = async () => {
 		})
 	},
 	updatePlannerLayerStyles = () => {
-		if (!geoJsonPlannerLayer) return
-		geoJsonPlannerLayer.eachLayer((layer) => {
+		if (!geoJsonRoutenLayer) return
+		geoJsonRoutenLayer.eachLayer((layer) => {
 			const feature = layer.feature
 			if (feature && feature.geometry.type === 'LineString') {
-				layer.setStyle(getPlannerStyle(feature))
+				layer.setStyle(getRoutesStyle(feature))
 				if (feature.properties.id === selectedRouteId.value) {
 					layer.bringToFront()
 				}

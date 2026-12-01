@@ -1,4 +1,4 @@
--- distance of item to previos pos als procedure
+-- distance, eta, speed of item to previos pos als procedure
 DELIMITER //
 
 CREATE OR REPLACE DEFINER = 'track'@'localhost' PROCEDURE `get_route_calculations`(
@@ -9,8 +9,8 @@ CREATE OR REPLACE DEFINER = 'track'@'localhost' PROCEDURE `get_route_calculation
 BEGIN
     -- Fallback auf 5.0 Knoten, falls NULL oder <= 0 übergeben wird
     DECLARE v_speed DECIMAL(5,2);
--- Fallback auf aktuelle Uhrzeit (NOW()), falls NULL übergeben wird
-DECLARE v_departure DATETIME;
+	-- Fallback auf aktuelle Uhrzeit (NOW()), falls NULL übergeben wird
+	DECLARE v_departure DATETIME;
 
 SET v_speed = IF(p_speed_kn IS NULL OR p_speed_kn <= 0, 5.0, p_speed_kn);
 SET v_departure = IFNULL(p_departure_time, NOW());
@@ -76,6 +76,46 @@ FROM
     RouteTotals
 ORDER BY
     id ASC;
+END //
+
+DELIMITER ;
+
+
+-- distance total als procedure
+DELIMITER //
+
+CREATE OR REPLACE DEFINER = 'track'@'localhost' PROCEDURE `get_route_distance`(
+    IN `p_route_id` INT UNSIGNED
+)
+BEGIN
+
+WITH RouteLegs AS (
+    SELECT
+        -- Etappendistanz in Metern
+        COALESCE(
+                ST_Distance_Sphere(
+                        pos,
+                        LAG(pos) OVER (PARTITION BY route_id ORDER BY id ASC)
+                ),
+                0
+        ) AS leg_meters
+    FROM
+        route_points
+    WHERE
+        route_id = p_route_id
+),
+     RouteTotals AS (
+         SELECT
+             -- Kumulierte Gesamtdistanz in Metern
+             SUM(leg_meters) OVER (ORDER BY id ASC) AS total_meters
+         FROM
+             RouteLegs
+     )
+SELECT
+    ROUND(total_meters / 1000, 2) AS total_km,
+    ROUND(total_meters / 1852, 2) AS total_nm
+FROM
+    RouteTotals
 END //
 
 DELIMITER ;
