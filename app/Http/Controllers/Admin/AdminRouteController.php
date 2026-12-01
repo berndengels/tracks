@@ -105,7 +105,7 @@ class AdminRouteController extends Controller
                                     'desc'  => $item->desc,
                                     'lat'   => $lat,
                                     'lng'   => $lng,
-                                    'pos'   => new Point($lat, $lng),
+//                                    'pos'   => new Point($lat, $lng),
                                 ];
                                 RoutePoint::create($data);
                             }

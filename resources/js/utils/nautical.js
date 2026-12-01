@@ -2,6 +2,7 @@
 
 const EARTH_RADIUS_M = 6371000,
 	METERS_PER_NM = 1852,
+	METERS_PER_KM = 1000,
 	toRad = (deg) => (deg * Math.PI) / 180,
 	toDeg = (rad) => (rad * 180) / Math.PI;
 
@@ -17,6 +18,7 @@ export function calculateLegData(latlng1, latlng2) {
 		a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2),
 		c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)),
 		distanceNm = (EARTH_RADIUS_M * c) / METERS_PER_NM,
+		distanceKm = (EARTH_RADIUS_M * c) / METERS_PER_KM,
 		// 2. Kurs (Initial Bearing in Grad 000° - 359°)
 		y = Math.sin(dLng) * Math.cos(lat2),
 		x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng),
@@ -27,6 +29,7 @@ export function calculateLegData(latlng1, latlng2) {
 
 	return {
 		distanceNm: distanceNm.toFixed(1),
+		distanceKm: distanceKm.toFixed(1),
 		bearing: Math.round(bearing).toString().padStart(3, '0'), // z.B. "045°" statt "45°"
 		midPoint: [midLat, midLng],
 	};

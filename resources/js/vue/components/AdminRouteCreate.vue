@@ -22,12 +22,18 @@
 				</div>
 			</div>
 		</div>
+		<div class="header bg-dark text-light p-2">
+			<div v-if="distanceTotal">
+				<span v-html="distanceTotal.km + ' km'"></span>
+				<span class="ms-3" v-html="distanceTotal.nm + ' nm'"></span>
+			</div>
+		</div>
 		<div id="map" ref="mapContainer"></div>
 	</div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import {ref, computed, onMounted, watch} from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css'
 import '@geoman-io/leaflet-geoman-free';
@@ -40,6 +46,7 @@ import { calculateLegData } from '@/utils/nautical';
 import axios from 'axios';
 
 let map = null,
+	allLatLngs = [],
 	activePolyline = null,
 	legLabelsLayer = null;
 
@@ -54,10 +61,12 @@ const props = defineProps([
 	groups = JSON.parse(props.groups),
 	isDrawing = ref(false),
 	routePoints = ref([]),
+//	allLatLngs = ref([]),
 	history = ref([]),
 	group = ref(null),
 	name = ref(null),
 	desc = ref(null),
+	distanceTotal = ref(null),
 	mapContainer = ref(null),
 	canUndo = computed(() => {
 		return isDrawing.value ? true : history.value.length > 1;
@@ -81,16 +90,17 @@ const props = defineProps([
 			snappable: false,
 			allowSelfIntersection: true,
 			templineStyle: { color: '#0055ff' },
-			hintlineStyle: { color: '#0055ff', dashArray: '5, 5' },
+			hintlineStyle: { color: '#0055ff', dashArray: [5, 5] },
 		})
 	},
 	attachLayerEvents = (layer) => {
-	// Aktualisiert Labels sowohl beim Loslassen als auch LIVE während des Ziehens eines Vertex!
+		// Aktualisiert Labels sowohl beim Loslassen als auch LIVE während des Ziehens eines Vertex!
 		layer.on('pm:markerdrag', () => renderLegLabels(layer.getLatLngs()))
 		layer.on('pm:edit', () => syncPointsFromLayer(true))
 	},
 	syncPointsFromLayer = (saveToHistory = false) => {
 		if (!activePolyline) return;
+
 		const latLngs = activePolyline.getLatLngs(),
 			formatted = latLngs.map((ll) => ({ lat: ll.lat, lng: ll.lng }));
 
@@ -110,6 +120,9 @@ const props = defineProps([
 		if (history.value.length > 1) {
 			history.value.pop();
 			const previousState = history.value[history.value.length - 1];
+
+			allLatLngs.pop()
+			caculateDistance(allLatLngs)
 
 			routePoints.value = JSON.parse(JSON.stringify(previousState));
 			activePolyline.setLatLngs(routePoints.value);
@@ -136,7 +149,6 @@ const props = defineProps([
 				className: 'nautical-leg-label',
 				html: `<div>${bearing}° <span class="sep">|</span> ${distanceNm} NM</div>`,
 				iconSize: null,
-//				iconAnchor: null, // Zentriert das Label exakt auf dem Mittelpunkt
 			});
 
 			L.marker(midPoint, {
@@ -145,17 +157,28 @@ const props = defineProps([
 			}).addTo(legLabelsLayer);
 		}
 	},
-	totalDistance = computed(() => {
-		if (routePoints.value.length < 2) return 0;
-		let sum = 0;
-		for (let i = 0; i < routePoints.value.length - 1; i++) {
-			sum += parseFloat(calculateLegData(routePoints.value[i], routePoints.value[i + 1]).distanceNm);
-		}
-		return sum;
-	}),
 	ensureLabelsLayer = () => {
 		if (!legLabelsLayer && map) {
 			legLabelsLayer = L.layerGroup().addTo(map);
+		}
+	},
+	handleDistance = ({latlng}) => {
+		allLatLngs.push(latlng)
+		caculateDistance(allLatLngs)
+	},
+	caculateDistance = (arr) => {
+		if(allLatLngs.length > 0) {
+			let sumKm = 0, sumNm = 0;
+			for (let i = 0; i < arr.length - 1; i++) {
+				sumKm += parseFloat(calculateLegData(arr[i], arr[i + 1]).distanceKm);
+				sumNm += parseFloat(calculateLegData(arr[i], arr[i + 1]).distanceNm);
+			}
+			distanceTotal.value = {
+				nm: (sumNm).toFixed(1),
+				km: (sumKm).toFixed(1)
+			}
+		} else {
+			distanceTotal.value = null
 		}
 	},
 	saveRoute = async () => {
@@ -179,12 +202,23 @@ onMounted(() => {
 		zoom: props.zoom,
 		maxZoom: props.maxZoom
 	})
-
 	map.fitBounds(bounds)
-	L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map)
 
-		// Optional: OpenSeaMap Overlay für Segler
-	L.tileLayer('https://openseamap.org{z}/{x}/{y}.png').addTo(map)
+	const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
+		attribution: '&copy; OpenStreetMap contributors',
+		zIndex: 1
+	}).addTo(map)
+
+	const openSeaMapLayer = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
+		attribution: '&copy; <a href="http://www.openseamap.org">OpenSeaMap</a>',
+		zIndex: 100
+	}).addTo(map)
+
+	L.control.layers(
+		{'OpenStreetMap': osmLayer},
+		{'Seezeichen (OpenSeaMap)': openSeaMapLayer},
+		{ position: 'topright' }
+	).addTo(map)
 
 	L.Control.measureControl({
 		handler: {
@@ -213,6 +247,8 @@ onMounted(() => {
 	});
 	// 1. LIVE-VORSCHAU WÄHREND DES ZEICHNENS
 	map.on('pm:drawstart', ({ workingLayer }) => {
+		workingLayer.on("pm:vertexadded", handleDistance )
+
 		const updatePreview = (mouseEvent) => {
 			const currentLatLngs = workingLayer.getLatLngs();
 			if (currentLatLngs.length === 0) return;
@@ -241,6 +277,7 @@ onMounted(() => {
 #map {
 	height: 100vh;
 	width: 100%;
+	margin: 0;
 }
 .controls {
 	.row {
@@ -272,5 +309,12 @@ onMounted(() => {
 .nautical-leg-label .sep {
 	color: #38bdf8;
 	margin: 0 2px;
+}
+.header {
+	height: 50px;
+	vertical-align: middle;
+	span {
+		line-height: 50px;
+	}
 }
 </style>
