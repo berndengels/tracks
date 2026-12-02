@@ -36,6 +36,9 @@
                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <ul class="nav nav-pills me-auto mb-2 mb-lg-0" role="tablist">
                             <li class="nav-item">
+                                <a class="nav-link media @active('admin.track-groups.index')" data-bs-toggle="pill" href="{{ route('admin.track-groups.index') }}">Track-Gruppen</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link @active('admin.tracks.index')" data-bs-toggle="pill" href="{{ route('admin.tracks.index') }}">Tracks</a>
                             </li>
                             <li class="nav-item">

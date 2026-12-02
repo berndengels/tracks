@@ -12,8 +12,9 @@ class StoreRouteRequest extends AdminRequest
     public function rules(): array
     {
         return [
-            'tracks'    => 'file',
-            'active'    => 'boolean'
+			'user_id'	=> '',
+            'active'    => 'boolean',
+			'gpx'		=> 'file',
         ];
     }
 }

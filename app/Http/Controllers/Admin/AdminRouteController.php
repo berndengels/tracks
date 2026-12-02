@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use MatanYadaev\EloquentSpatial\Objects\Point;
+//use MatanYadaev\EloquentSpatial\Objects\Point;
 
 class AdminRouteController extends Controller
 {
@@ -25,6 +25,7 @@ class AdminRouteController extends Controller
 
     public function __construct()
     {
+		setlocale(LC_CTYPE, 'de_DE');
         $this->year = Carbon::today(config('app.timezone'))->year;
     }
 
@@ -59,12 +60,12 @@ class AdminRouteController extends Controller
      */
     public function store(StoreRouteRequest $request)
     {
+		set_time_limit(0);
         try {
             /**
              * @var $file UploadedFile
              */
-            $file = $request->validated('tracks');
-            setlocale(LC_CTYPE, 'de_DE');
+            $file = $request->validated('gpx');
 
             if($file) {
                 $content = trim($file->getContent());
@@ -148,7 +149,54 @@ class AdminRouteController extends Controller
      */
     public function update(UpdateRouteRequest $request, Route $route)
     {
+		/**
+		 * @var $file UploadedFile
+		 */
+		$file = $request->validated('gpx');
         $route->update($request->validated());
+
+		if($file) {
+			set_time_limit(0);
+			if($route->points && $route->points->count() > 0) {
+				$route->points()->truncate();
+			}
+
+			$content = trim($file->getContent());
+			$gpx = Gpx::parseFromString($content);
+
+			if($gpx) {
+				if('Navionics Boating App' === $gpx->creator) {
+					if($gpx->routes && count($gpx->routes) > 0) {
+						$gpxRoute = $gpx->routes[0];
+						if($gpxRoute->points && count($gpxRoute->points) > 0) {
+							$points = collect($gpxRoute->points)->map(fn($p) => [
+								'route_id'  => $route->id,
+								'name'  => $p->name,
+								'lat'   => $p->latitude,
+								'lng'   => $p->longitude,
+							])->toArray();
+							$route->points()->insertOrIgnore($points);
+						}
+					}
+				} else {
+					if($route) {
+						foreach ($gpx->waypoints as $item) {
+							$lat = round($item->latitude, 6);
+							$lng = round($item->longitude, 6);
+
+							$data = [
+								'route_id'  => $route->id,
+								'name'  => $item->name,
+								'desc'  => $item->desc,
+								'lat'   => $lat,
+								'lng'   => $lng,
+							];
+							RoutePoint::create($data);
+						}
+					}
+				}
+			}
+		}
         Cache::clear();
 
         return redirect()->route('admin.routes.index')->with('success', 'Daten erfolgreich bearbeitet!');

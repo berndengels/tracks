@@ -19,8 +19,9 @@ class UpdateTrackRequest extends AdminRequest
     public function rules(): array
     {
         return [
+			'user_id'	=> '',
             'name'  => 'required',
-            'active'    => 'boolean'
+            'active'    => 'boolean',
         ];
     }
 }

@@ -4,7 +4,7 @@
     <x-form class="form-floating m-3" method="post" action="{{ route('admin.routes.store') }}" enctype="multipart/form-data">
         <div class="row w-full">
             <div class="col-sm-12 col-lg-6">
-                <x-form-input floating class="w-full" type="file" name="tracks" label="GPX-Daten" />
+                <x-form-input floating class="w-full" type="file" name="gpx" label="GPX-Daten" />
             </div>
             <div class="col-sm-12 col-lg-6">
                 <x-form-submit floating label="Speichern" />
@@ -15,7 +15,7 @@
         @if($data->total() > 0)
             {{ $data->links() }}
             <x-table :items="$data"
-                     :fields="['ID','Name']"
+                     :fields="['ID','Name','Points']"
                      hasActions isSmall
             >
                 @foreach($data as $item)
@@ -23,6 +23,7 @@
                         @bindData($item)
                         <x-td field="id" />
                         <x-td field="name" />
+                        <x-td field="points" count />
                         <x-action routePrefix="admin.routes" edit delete />
                         @endBindData
                     </tr>

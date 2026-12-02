@@ -17,7 +17,8 @@ class StoreTrackRequest extends AdminRequest
     public function rules(): array
     {
         return [
-            'tracks'    => 'file',
+			'user_id'	=> '',
+            'gpx'    => 'file',
             'active'    => 'boolean'
         ];
     }

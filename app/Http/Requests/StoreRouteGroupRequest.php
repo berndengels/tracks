@@ -12,6 +12,7 @@ class StoreRouteGroupRequest extends AdminRequest
     public function rules(): array
     {
         return [
+			'user_id'	=> '',
             'name'	=> 'required|unique:route_groups,name',
 			'desc'	=> '',
 			'routes'	=> [],

@@ -12,8 +12,10 @@ class UpdateRouteRequest extends AdminRequest
     public function rules(): array
     {
         return [
+			'user_id'	=> '',
             'name'  => 'required',
             'desc'  => '',
+			'gpx'    => 'file',
         ];
     }
 }

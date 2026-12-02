@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminTrackController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminRouteController;
 use App\Http\Controllers\Admin\AdminRouteGroupController;
+use App\Http\Controllers\Admin\AdminTrackGroupController;
 
 require __DIR__.'/auth.php';
 Route::delete('register');
@@ -26,6 +27,8 @@ Route::group([
     Route::resource('tracks', AdminTrackController::class)->except(['show','create']);
     Route::resource('media', AdminMediaController::class)->except(['show','create']);
 	Route::resource('route-groups', AdminRouteGroupController::class)->except(['show']);
+	Route::resource('track-groups', AdminTrackGroupController::class)->except(['show']);
+
     Route::get('media/sanitize', [AdminMediaController::class, 'sanitize'])->name('media.sanitize');
 	Route::post('/route-groups/{routeGroup}/sync-routes', [AdminRouteGroupController::class, 'syncRoutes'])->name('route-groups.sync-routes');
 

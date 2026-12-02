@@ -21,6 +21,9 @@ class AdminRequest extends FormRequest
 
     protected function prepareForValidation()
     {
+		if(false !== in_array('user_id', array_keys($this->validationRules()))) {
+			$this->request->set('user_id', auth()->getUser()->id);
+		}
         // z.B Preise
         $this->handleDecimals();
         // z.B: Checkboxen, true/false Werte

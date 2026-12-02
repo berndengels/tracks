@@ -12,11 +12,17 @@ use Dunn\GpxReader\Facades\Gpx;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
-use MatanYadaev\EloquentSpatial\Objects\Point;
+//use MatanYadaev\EloquentSpatial\Objects\Point;
+use Dunn\GpxReader\DTO\TrackPoint as GpxTrackPoint;
 
 class AdminTrackController extends Controller
 {
-    /**
+	public function __construct()
+	{
+		setlocale(LC_CTYPE, 'de_DE');
+	}
+
+	/**
      * Display a listing of the resource.
      */
     public function index()
@@ -61,12 +67,13 @@ class AdminTrackController extends Controller
      */
     public function store(StoreTrackRequest $request)
     {
+		set_time_limit(0);
         try {
             /**
              * @var $file UploadedFile
              */
-            $file = $request->validated('tracks');
-            setlocale(LC_CTYPE, 'de_DE');
+            $file = $request->validated('gpx');
+			$user = $request->getUser();
 
             if($file) {
                 $modulo = config('tracks.track.import.modulo');
@@ -77,6 +84,7 @@ class AdminTrackController extends Controller
                     foreach ($gpx->tracks as $item) {
                         foreach($item->segments as $segment) {
                             $track = Track::create([
+								'user_id'	=> $user->id,
                                 'name'  => $item->name,
                                 'start' => $segment->extensions->navionics_start_time,
                                 'end'   => $segment->extensions->navionics_end_time,
@@ -85,17 +93,17 @@ class AdminTrackController extends Controller
 
                             if($track) {
                                 $points = collect($segment->points)
-                                    ->map(function(TrackPoint $p) use ($modulo, $track) {
+                                    ->map(function(GpxTrackPoint $p) use ($modulo, $track) {
                                         $stamp = $p->time->getTimestamp();
                                         if($p->extensions->navionics_speed > 0 && $p->latitude && $p->longitude && 0 === $stamp % $modulo) {
                                             return [
                                                 'track_id'  => $track->id,
                                                 'lat'   => $p->latitude,
                                                 'lng'   => $p->longitude,
-                                                'pos'   => new Point($p->latitude, $p->longitude),
                                                 'datetime'  => $p->time->format('Y-m-d H:i:s'),
                                                 'speed' => $p->extensions->navionics_speed,
                                                 'stamp' => $stamp,
+//												'pos'   => new Point($p->latitude, $p->longitude),
                                             ];
                                         }
                                         return null;

@@ -22,7 +22,7 @@ class UpdateRoutePointRequest extends AdminRequest
             'desc'  => '',
             'lat'  => '',
             'lng'  => '',
-            'pos'  => '',
+//            'pos'  => '',
         ];
     }
 }

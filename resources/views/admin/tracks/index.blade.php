@@ -4,7 +4,7 @@
     <x-form class="form-floating m-3" method="post" action="{{ route('admin.tracks.store') }}" enctype="multipart/form-data">
         <div class="row w-full">
             <div class="col-sm-12 col-lg-6">
-                <x-form-input floating class="w-full" type="file" name="tracks" label="Tracks" />
+                <x-form-input floating class="w-full" type="file" name="gpx" label="GPX-Datei" />
             </div>
             <div class="col-sm-12 col-lg-6">
                 <x-form-submit floating label="Speichern" />

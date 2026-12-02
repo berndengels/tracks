@@ -51,6 +51,10 @@ class Track extends Model
         'nm'    => 'decimal:1',
     ];
 
+	public function group() {
+		return $this->belongsTo(TrackGroup::class, 'track_group_id', 'id');
+	}
+
     public function points()
     {
         return $this->hasMany(TrackPoint::class,'track_id', 'id')->orderBy('track_points.datetime');
