@@ -13,7 +13,9 @@ class ApiRouteGroupController extends Controller
      */
     public function index()
     {
-        //
+        $data = RouteGroup::with(['routes'])->orderBy('name')->get();
+
+		return response()->json($data);
     }
 
     /**

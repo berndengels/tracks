@@ -57,8 +57,8 @@
 				</div>
 				<aside v-else>
 					<div id="offcanvasTracks"
-					     ref="myOffcanvas"
 					     class="offcanvas offcanvas-start text-bg-dark"
+					     ref="myOffcanvas"
 					     :data-bs-scroll="true"
 					     :data-bs-backdrop="false"
 					     tabindex="-1"
@@ -998,6 +998,7 @@ aside {
 #offcanvasTracks {
 	margin-top: 55px;
 	padding: 10px;
+	overflow-y: scroll;
 }
 #modus {
 	width: 130px;

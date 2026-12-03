@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\RoutePoint;
+use Dunn\GpxReader\Facades\Gpx;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Models\Route;
 use App\Repositories\GeoJSON;
@@ -10,16 +13,13 @@ use App\Http\Controllers\Controller;
 
 class ApiRouteController extends Controller
 {
-	public function get(Request $request, Route $route)
-	{
-		$data = [
-			'type'  => 'FeatureCollection',
-			'name'  =>  'Routen-Planung',
-			'features'  => GeoJSON::getlineFeaturesByRoute($route),
-		];
+	public function get(Request $request, Route $route) {
 
-		return response()->json($data);
+		$geoJson = GeoJSON::getFeatureCollectionByRoutGroupe($route->group->first());
+
+		return response()->json($geoJson);
 	}
+
     /**
      * Display a listing of the resource.
      */
@@ -48,6 +48,7 @@ class ApiRouteController extends Controller
 			'points' => 'required|array|min:2',
 			'points.*.lat' => 'required|numeric|between:-90,90',
 			'points.*.lng' => 'required|numeric|between:-180,180',
+			'gpx'	=> 'file|mimetypes:application/xml',
 		]);
 
 		$route = DB::transaction(function () use ($validated, $request) {
@@ -73,6 +74,51 @@ class ApiRouteController extends Controller
 
 			return $route;
 		});
+
+		if($request->validate('jpx')) {
+			/**
+			 * @var $file UploadedFile
+			 */
+			$file = $request->validated('gpx');
+			if($file) {
+				$content = trim($file->getContent());
+				$gpx = Gpx::parseFromString($content);
+
+				if($gpx) {
+					if('Navionics Boating App' === $gpx->creator) {
+						if($gpx->routes && count($gpx->routes) > 0) {
+							foreach ($gpx->routes as $gpxRoute) {
+								if($gpxRoute->points && count($gpxRoute->points) > 0) {
+									$points = collect($gpxRoute->points)->map(fn($p) => [
+										'route_id'  => $route->id,
+										'name'  => $p->name,
+										'lat'   => $p->latitude,
+										'lng'   => $p->longitude,
+									])->toArray();
+									$route->points()->insertOrIgnore($points);
+								}
+							}
+						}
+					} else {
+						if($route) {
+							foreach ($gpx->waypoints as $item) {
+								$lat = round($item->latitude, 6);
+								$lng = round($item->longitude, 6);
+
+								$data = [
+									'route_id'  => $route->id,
+									'name'  => $item->name,
+									'desc'  => $item->desc,
+									'lat'   => $lat,
+									'lng'   => $lng,
+								];
+								RoutePoint::create($data);
+							}
+						}
+					}
+				}
+			}
+		}
 
 		return response()->json($route->load('points'), 201);
     }

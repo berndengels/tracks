@@ -16,4 +16,8 @@ class TrackGroup extends Model
 	public function tracks() {
 		return $this->hasMany(Track::class, 'track_group_id','id');
 	}
+
+	public function user() {
+		return $this->belongsTo(User::class, 'user_id', 'id');
+	}
 }

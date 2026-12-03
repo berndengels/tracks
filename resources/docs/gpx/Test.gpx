@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Navionics Boating App">
+	<metadata>
+		<link href="http://www.navionics.com"/>
+	</metadata>
+	<rte>
+		<name>Zinnowitz</name>
+		<time>1796304172</time>
+		<rtept lat="54.024780" lon="13.914300">
+			<name>WP1ab98017-001</name>
+		</rtept>
+		<rtept lat="54.025811" lon="13.915710">
+			<name>WP1ab98017-018</name>
+		</rtept>
+		<rtept lat="54.026652" lon="13.916654">
+			<name>WP1ab98017-017</name>
+		</rtept>
+		<rtept lat="54.027499" lon="13.917875">
+			<name>WP1ab98017-016</name>
+		</rtept>
+		<rtept lat="54.029138" lon="13.920381">
+			<name>WP1ab98017-015</name>
+		</rtept>
+		<rtept lat="54.031127" lon="13.923606">
+			<name>WP1ab98017-014</name>
+		</rtept>
+		<rtept lat="54.032613" lon="13.926086">
+			<name>WP1ab98017-013</name>
+		</rtept>
+		<rtept lat="54.034093" lon="13.928376">
+			<name>WP1ab98017-012</name>
+		</rtept>
+		<rtept lat="54.035500" lon="13.930272">
+			<name>WP1ab98017-011</name>
+		</rtept>
+		<rtept lat="54.036314" lon="13.930873">
+			<name>WP1ab98017-010</name>
+		</rtept>
+		<rtept lat="54.036505" lon="13.930999">
+			<name>WP1ab98017-009</name>
+		</rtept>
+		<rtept lat="54.037826" lon="13.931314">
+			<name>WP1ab98017-008</name>
+		</rtept>
+		<rtept lat="54.038641" lon="13.931349">
+			<name>WP1ab98017-007</name>
+		</rtept>
+		<rtept lat="54.039370" lon="13.931260">
+			<name>WP1ab98017-006</name>
+		</rtept>
+		<rtept lat="54.059642" lon="13.922600">
+			<name>WP1ab98017-005</name>
+		</rtept>
+		<rtept lat="54.060504" lon="13.921792">
+			<name>WP1ab98017-004</name>
+		</rtept>
+		<rtept lat="54.060863" lon="13.921001">
+			<name>WP1ab98017-003</name>
+		</rtept>
+		<rtept lat="54.062242" lon="13.917696">
+			<name>WP1ab98017-002</name>
+		</rtept>
+	</rte>
+	<rte>
+		<name>Riek</name>
+		<time>1796304242</time>
+		<rtept lat="54.062306" lon="13.917821">
+			<name>WP1ab98017-001</name>
+		</rtept>
+		<rtept lat="54.062258" lon="13.917839">
+			<name>WP1ab98017-020</name>
+		</rtept>
+		<rtept lat="54.062195" lon="13.917875">
+			<name>WP1ab98017-019</name>
+		</rtept>
+		<rtept lat="54.060863" lon="13.921001">
+			<name>WP1ab98017-018</name>
+		</rtept>
+		<rtept lat="54.060504" lon="13.921792">
+			<name>WP1ab98017-017</name>
+		</rtept>
+		<rtept lat="54.059817" lon="13.923049">
+			<name>WP1ab98017-016</name>
+		</rtept>
+		<rtept lat="54.059764" lon="13.923148">
+			<name>WP1ab98017-015</name>
+		</rtept>
+		<rtept lat="54.050509" lon="13.962906">
+			<name>WP1ab98017-014</name>
+		</rtept>
+		<rtept lat="54.050504" lon="13.963131">
+			<name>WP1ab98017-013</name>
+		</rtept>
+		<rtept lat="54.051334" lon="13.965861">
+			<name>WP1ab98017-012</name>
+		</rtept>
+		<rtept lat="54.051418" lon="13.965879">
+			<name>WP1ab98017-011</name>
+		</rtept>
+		<rtept lat="54.055203" lon="13.966957">
+			<name>WP1ab98017-010</name>
+		</rtept>
+		<rtept lat="54.057555" lon="13.967397">
+			<name>WP1ab98017-009</name>
+		</rtept>
+		<rtept lat="54.059003" lon="13.967676">
+			<name>WP1ab98017-008</name>
+		</rtept>
+		<rtept lat="54.059637" lon="13.967945">
+			<name>WP1ab98017-007</name>
+		</rtept>
+		<rtept lat="54.060218" lon="13.968412">
+			<name>WP1ab98017-006</name>
+		</rtept>
+		<rtept lat="54.060609" lon="13.968781">
+			<name>WP1ab98017-005</name>
+		</rtept>
+		<rtept lat="54.062173" lon="13.971269">
+			<name>WP1ab98017-004</name>
+		</rtept>
+		<rtept lat="54.062533" lon="13.971961">
+			<name>WP1ab98017-003</name>
+		</rtept>
+		<rtept lat="54.062718" lon="13.972688">
+			<name>WP1ab98017-002</name>
+		</rtept>
+	</rte>
+</gpx>

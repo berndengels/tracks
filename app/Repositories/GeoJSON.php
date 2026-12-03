@@ -4,12 +4,18 @@ namespace App\Repositories;
 
 use App\Models\Media;
 use App\Models\Route;
+use App\Models\RouteGroup;
 use App\Models\RoutePoint;
 use App\Models\Track;
 use App\Models\TrackPoint;
+use AppEngine\GeoJson\Objects\Feature;
+use AppEngine\GeoJson\Objects\MultiPoint;
+use AppEngine\GeoJson\Objects\Point as GeoJsonPoint;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use AppEngine\GeoJson\Enums\GeoJsonType;
+use AppEngine\GeoJson\Objects\Factory;
 
 class GeoJSON
 {
@@ -98,9 +104,61 @@ class GeoJSON
 		return $data;
     }
 
+	public static function getFeatureCollectionByRoutGroupe(RouteGroup $routeGroup, $speed = 5.0, $statTime = null) {
+		$routeGroup->load(['routes']);
+
+		if($routeGroup->has('routes')) {
+			/**
+			 * @var $route Route
+			 */
+			$features = $routeGroup->routes->map(fn (Route $route) => [
+				'type' => 'Feature',
+				'properties' => [
+					'id' => $route->id,
+					'name' => $route->name,
+					'points' => self::getRoutePoints($route->id, $speed, $statTime)
+						->map(fn (\stdClass $p) => [
+							'latlng'    => ['lat'   => $p->lat, 'lng'   => $p->lng,],
+							'id'  => $p->id,
+							'route_id'  => $route->id,
+							'name'  => $p->name,
+							'desc'  => $p->desc,
+							'distance' => $p->leg_nm,
+							'distanceTotal' => $p->total_nm,
+							'duration' => $p->leg_duration,
+							'durationTotal'	=> $p->total_duration,
+							'speed'	=> $p->used_speed_kn,
+							'eta'	=> $p->eta,
+						])
+				],
+				'geometry' => [
+					'type' => 'LineString',
+					// Wichtig: Reihenfolge [lng, lat] beachten!
+					'coordinates' => $route->points->map(fn ($point) => [
+						(float) $point->lng,
+						(float) $point->lat,
+					])->values()->all(),
+				],
+			]);
+
+			return [
+				'type' => 'FeatureCollection',
+				'name'  =>  $routeGroup->name,
+				'properties' => [
+					'group_id' => $routeGroup->id,
+					'group_name' => $routeGroup->name,
+				],
+				'features' => $features,
+			];
+		}
+
+		return null;
+	}
+
     public static function getlineFeaturesByRoute(Route $route)
     {
         $route->load(['points']);
+
 
         return [
             'type'  => 'Feature',
@@ -119,7 +177,7 @@ class GeoJSON
                         'id'  => $p->id,
                         'name'  => $p->name,
                         'desc'  => $p->desc,
-                        'route_planner_id'  => $p->route_id,
+                        'route_id'  => $p->route_id,
                     ])
             ],
             'geometry' => [

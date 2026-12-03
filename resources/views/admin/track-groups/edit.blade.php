@@ -31,12 +31,16 @@
 		<x-btn-back route="{{ route('admin.track-groups.index') }}" />
 		<div class="row">
 			<div class="col-sm-12 col-lg-6">
-				<x-form method="post" class="d-inline-flex" :action="route('admin.track-groups.update', $trackGroup)" class="w-100 mt-3">
+				<x-form method="post" class="d-inline-flex" :action="route('admin.track-groups.update', $trackGroup)" class="w-100 mt-3" enctype="multipart/form-data">
 					@method('put')
 					@bind($trackGroup)
 					<x-form-input floating class="mt-3" name="name" label="Name" />
 					<x-form-input floating type="number" min="2016" :max="\Illuminate\Support\Carbon::now()->year" step="1" class="mt-3" name="year" label="Jahr" />
 					<x-form-textarea floating class="mt-3" name="desc" label="Beschreibung" />
+					<div class="mt-3">
+						<x-form-checkbox floating name="truncate" label="Track-Daten löschen" />
+					</div>
+					<x-form-input floating class="mt-3" type="file" name="gpx" label="GPX-Datei" />
 					@endbind
                     <x-form-submit class="btn-sm btn-primary mt-3" icon="fas fa-save">Speichern</x-form-submit>
 				</x-form>

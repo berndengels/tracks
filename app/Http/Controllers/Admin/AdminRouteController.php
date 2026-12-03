@@ -11,11 +11,11 @@ use App\Models\RouteGroup;
 use App\Models\RoutePoint;
 use App\Repositories\GeoJSON;
 use Dunn\GpxReader\Facades\Gpx;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-//use MatanYadaev\EloquentSpatial\Objects\Point;
 
 class AdminRouteController extends Controller
 {
@@ -38,19 +38,25 @@ class AdminRouteController extends Controller
         return view('admin.routes.index', compact('data'));
     }
 
-	public function create() {
+	public function create(Request $request) {
 		$maxZoom = $this->maxZoom;
 		$zoom = $this->zoom;
 		$southWest  = GeoJSON::getSouthWest($this->year);
 		$northEast  = GeoJSON::getNordEast($this->year);
-		$groups	= RouteGroup::select('id','name')
-			->orderBy('name')
-			->get()
-			->map(fn($group) => ['id' => $group->id, 'name' => $group->name])
-			->toJson();
-
 		$southWest = $southWest->toJson();
 		$northEast = $northEast->toJson();
+		$groups = RouteGroup::select('id','name')
+			->whereHas('user', fn(Builder $q) => $q->whereUserId(auth()->getUser()->id))
+			->get()
+			->map(fn(RouteGroup $g) => [
+				'id'	=> $g->id,
+				'name'	=> $g->name,
+			])
+			->prepend([
+				'id' => null,
+				'name' => '-- Gruppe wählen --'
+			])
+			->toJson();
 
 		return view('admin.routes.create', compact('northEast','southWest','maxZoom','zoom','groups'));
 	}
@@ -74,20 +80,21 @@ class AdminRouteController extends Controller
                 if($gpx) {
                     if('Navionics Boating App' === $gpx->creator) {
                         if($gpx->routes && count($gpx->routes) > 0) {
-                            $gpxRoute = $gpx->routes[0];
-                            $route = Route::create([
-                                'name'  => $gpxRoute->name,
-                                'desc'  => $gpxRoute->desc,
-                            ]);
-                            if($gpxRoute->points && count($gpxRoute->points) > 0) {
-                                $points = collect($gpxRoute->points)->map(fn($p) => [
-                                    'route_id'  => $route->id,
-                                    'name'  => $p->name,
-                                    'lat'   => $p->latitude,
-                                    'lng'   => $p->longitude,
-                                ])->toArray();
-                                $route->points()->insertOrIgnore($points);
-                            }
+							foreach ($gpx->routes as $gpxRoute) {
+								$route = Route::create([
+									'name'  => $gpxRoute->name,
+									'desc'  => $gpxRoute->desc,
+								]);
+								if($gpxRoute->points && count($gpxRoute->points) > 0) {
+									$points = collect($gpxRoute->points)->map(fn($p) => [
+										'route_id'  => $route->id,
+										'name'  => $p->name,
+										'lat'   => $p->latitude,
+										'lng'   => $p->longitude,
+									])->toArray();
+									$route->points()->insertOrIgnore($points);
+								}
+							}
                         }
                     } else {
                         $route = Route::create([
@@ -106,15 +113,13 @@ class AdminRouteController extends Controller
                                     'desc'  => $item->desc,
                                     'lat'   => $lat,
                                     'lng'   => $lng,
-//                                    'pos'   => new Point($lat, $lng),
                                 ];
                                 RoutePoint::create($data);
                             }
                         }
-
-                        Cache::clear();
                     }
-                }
+					Cache::clear();
+				}
             }
 
             return redirect()->route('admin.routes.index')->with('success', 'Daten erfolgreich angelegt!');
@@ -135,13 +140,24 @@ class AdminRouteController extends Controller
         $northEast  = GeoJSON::getNordEastByModel(model: $route, relation: 'points');
         $center     = $route->points()->selectRaw('AVG(lat) lat, AVG(lng) lng')->first();
 		$routeResourse = new RouteResourse($route);
+		$groups = RouteGroup::select('id','name')
+			->whereHas('user', fn(Builder $q) => $q->whereUserId(auth()->getUser()->id))
+			->get()
+			->map(fn(RouteGroup $g) => [
+				'id'	=> $g->id,
+				'name'	=> $g->name,
+			])->prepend([
+				'id' => null,
+				'name' => '-- Gruppe wählen --'
+			]);
 
+		$groups = $groups->toJson();
 		$southWest = $southWest->toJson();
 		$northEast = $northEast->toJson();
 		$center = $center->toJson();
 		$routeResourse = $routeResourse->toJson();
 
-		return view('admin.routes.edit', compact('route','routeResourse','northEast','southWest','maxZoom','center','zoom'));
+		return view('admin.routes.edit', compact('route','routeResourse','northEast','southWest','maxZoom','center','zoom','groups'));
     }
 
     /**
@@ -158,7 +174,7 @@ class AdminRouteController extends Controller
 		if($file) {
 			set_time_limit(0);
 			if($route->points && $route->points->count() > 0) {
-				$route->points()->truncate();
+				$route->points()->delete();
 			}
 
 			$content = trim($file->getContent());
@@ -207,7 +223,7 @@ class AdminRouteController extends Controller
      */
     public function destroy(Route $route)
     {
-        $route->points()->truncate();
+        $route->points()->delete();
         $route->delete();
         Cache::clear();
 

@@ -75,4 +75,23 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+	public function trackGroups() {
+		return $this->hasMany(TrackGroup::class, 'user_id', 'id');
+	}
+
+	public function tracks() {
+		return $this->hasMany(Track::class, 'user_id', 'id');
+	}
+
+	public function routeGroups() {
+		return $this->hasMany(RouteGroup::class, 'user_id', 'id');
+	}
+
+	public function routes() {
+		return $this->hasMany(Route::class, 'user_id', 'id');
+	}
+
+	public function media() {
+		return $this->hasMany(Media::class, 'user_id', 'id');
+	}
 }

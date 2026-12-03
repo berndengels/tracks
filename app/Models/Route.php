@@ -50,7 +50,6 @@ class Route extends Model
 			)
 			->orderByPivot('sequence')
 			->withPivot(['sequence']);
-
 	}
 	public function recalculateDistance(): void
 	{
@@ -90,5 +89,9 @@ class Route extends Model
 		]);
 
 		$this->refresh(); // Aktualisiert km & nm direkt im geladenen Model-Objekt
+	}
+
+	public function user() {
+		return $this->belongsTo(User::class, 'user_id', 'id');
 	}
 }

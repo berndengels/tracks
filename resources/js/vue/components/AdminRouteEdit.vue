@@ -6,10 +6,13 @@
                     <div class="d-inline-block">
                         <strong>{{ featureCollectionName }} ({{ allWaypoints.length }} Wegpunkte)</strong>
                     </div>
+	                <button class="btn btn-primary ms-5" type="button"
+	                        data-bs-toggle="offcanvas"
+	                        data-bs-target="#offcanvasDark"
+	                        aria-controls="offcanvasDark">
+		                Daten öffnen
+	                </button>
                 </div>
-	            <div class="editor-controls col-2 float-end">
-		            <button class="btn btn-sm btn-primary" @click="storeWaypointData">Daten speichern</button>
-	            </div>
                 <div class="col-3 float-end">
                     <div v-if="duration" class="text-end me-3">
                         <span>Gesamtdistanz Törn: {{ totalDistanceNM }} NM<br></span>
@@ -30,6 +33,44 @@
                     </tr>
                 </table>
             </div>
+
+	        <div class="offcanvas offcanvas-start show text-bg-dark"
+	             tabindex="-1"
+	             id="offcanvasDark"
+	             ref="myOffcanvas"
+	             :data-bs-scroll="true"
+	             :data-bs-backdrop="false"
+	             aria-labelledby="offcanvasDarkLabel">
+		        <div class="offcanvas-header">
+			        <h5 class="offcanvas-title" id="offcanvasDarkLabel">Offcanvas</h5>
+			        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+		        </div>
+		        <div class="offcanvas-body">
+			        <form enctype="multipart/form-data" @submit.prevent="save">
+				        <div>
+					        <label class="form-label" for="group_id">Route Gruppe</label>
+					        <select class="form-control" v-model="form.group_id" id="group_id">
+						        <option v-for="item in groups" :key="item.id" :value="item.id" v-html="item.name" />
+					        </select>
+				        </div>
+				        <div>
+					        <label class="form-label" for="name">Name</label>
+					        <input class="form-control" v-model="form.name" id="name" />
+				        </div>
+				        <div>
+					        <label class="form-label" for="desc">Beschreibung</label>
+					        <textarea class="form-control" v-model="form.desc" id="desc"></textarea>
+				        </div>
+				        <div>
+					        <label class="btn cursor-pointer" for="gpx">GPX-Datei</label>
+					        <input id="gpx" type="file" name="gpx" />
+				        </div>
+				        <div class="float-end">
+					        <input type="submit" class="btn btn-outline-light mt-2" value="Speichern" />
+				        </div>
+			        </form>
+		        </div>
+	        </div>
 
 	        <div v-if="isLoading" id="loader" class="d-flex justify-content-center align-items-center min-vh-100">
 		        <div class="text-danger">Lade Daten <VueSpinnerHourglass color="red" size="50" margin="auto"/></div>
@@ -52,8 +93,6 @@ import "leaflet.measurecontrol";
 import { VueSpinnerHourglass } from 'vue3-spinners';
 import '@geoman-io/leaflet-geoman-free';
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
-//import {isMobile} from '@basitcodeenv/vue3-device-detect'
-
 import moment from "moment";
 
 moment.locale('de');
@@ -66,14 +105,23 @@ const props = defineProps([
         'center',
         'zoom',
         'maxZoom',
+		'groups'
     ]),
     API_URL = '/api/routes/' + props.route.id,
 	API_POINT_URL = '/api/route-points/',
     startTime = moment(),
     // Reaktive Zustände
+	form = ref({
+		name: props.route.name,
+		desc: props.route.desc,
+		route_id: props.route.route_id,
+		gpx: File,
+	}),
+	offcanvasEl = useTemplateRef('myOffcanvas'),
     duration = ref(null),
     featureCollectionName = ref(''),
-    routeFeature = ref(null),
+    routeFeatures = ref([]),
+	geoJsonType = ref(null),
     isLoading = ref(true),
     totalDistanceNM = ref('0.00'),
     mapData = ref(null),
@@ -102,7 +150,8 @@ let map = null,
 	currentLineLayer = null,
 	originalProperties = {},
 	saveTimeout = null,
-	isRestoring = false;
+	isRestoring = false,
+	offcanvasWidth = "395px";
 
 // --- API-Request per Axios-GET ---
 const apiDelete = async (ID) => {
@@ -135,8 +184,11 @@ const apiDelete = async (ID) => {
                     console.error(resp.data.error)
                 } else {
                     mapData.value = resp.data
+					form.value.group_id = mapData.value.properties.group_id
 
-                    featureCollectionName.value = mapData.value.name
+                    featureCollectionName.value = mapData.value.properties.group_name
+	                geoJsonType.value = mapData.value.type
+	                console.info('type', geoJsonType.value)
                     setData()
                     isLoading.value = false
                 }
@@ -155,25 +207,44 @@ const apiDelete = async (ID) => {
     createSegmentsFromGeoJson = (geoJson) => {
         // Koordinaten extrahieren (unterstützt LineString & MultiLineString)
         let coords = [];
-        if (geoJson.geometry.type === 'LineString') {
-            coords = geoJson.geometry.coordinates;
-        } else if (geoJson.geometry.type === 'MultiLineString') {
-            coords = geoJson.geometry.coordinates.flat();
-        }
+		if('FeatureCollection' === geoJsonType.value) {
+			geoJson.forEach(geoJsonItem => {
+				if (geoJsonItem.geometry.type === 'LineString') {
+					coords = geoJsonItem.geometry.coordinates;
+				} else if (geoJsonItem.geometry.type === 'MultiLineString') {
+					coords = geoJsonItem.geometry.coordinates.flat();
+				}
 
-        // Für je zwei aufeinanderfolgende Punkte ein eigenes Segment erstellen
-        for (let i = 0; i < coords.length - 1; i++) {
-            const start = [coords[i][1], coords[i][0]];     // [Lat, Lng]
-            const end = [coords[i + 1][1], coords[i + 1][0]]; // [Lat, Lng]
-            addSegmentLayer([start, end]);
-        }
+				// Für je zwei aufeinanderfolgende Punkte ein eigenes Segment erstellen
+				for (let i = 0; i < coords.length - 1; i++) {
+					const start = [coords[i][1], coords[i][0]],     // [Lat, Lng]
+						end = [coords[i + 1][1], coords[i + 1][0]]; // [Lat, Lng]
+
+					addSegmentLayer([start, end]);
+				}
+			})
+		} else {
+			if (geoJson.geometry.type === 'LineString') {
+				coords = geoJson.geometry.coordinates;
+			} else if (geoJson.geometry.type === 'MultiLineString') {
+				coords = geoJson.geometry.coordinates.flat();
+			}
+
+			// Für je zwei aufeinanderfolgende Punkte ein eigenes Segment erstellen
+			for (let i = 0; i < coords.length - 1; i++) {
+				const start = [coords[i][1], coords[i][0]],     // [Lat, Lng]
+					end = [coords[i + 1][1], coords[i + 1][0]]; // [Lat, Lng]
+				addSegmentLayer([start, end]);
+			}
+		}
     },
     addSegmentLayer = (latlngs) => {
         const segment = L.polyline(latlngs, { color: '#0284c7', weight: 4 }),
 	        lat = latlngs[0].lat,
 		    lng = latlngs[0].lng;
 
-		segment.data = mapData.value.features.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng)
+//		segment.data = mapData.value.features.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng)
+	    segment.data = mapData.value.features.find(feature => feature.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng))
 		segment.addTo(map)
 	    segments.push(segment);
 
@@ -336,11 +407,10 @@ const apiDelete = async (ID) => {
         updateRouteData();
     },
     setData = () => {
-        const data = mapData.value
+        const data = mapData.value;
 
-	    routeFeature.value = data.features
-
-        renderRouteLayer(routeFeature.value)
+	    routeFeatures.value = data.features
+        renderRouteLayer(routeFeatures.value)
 
         // Event-Listener für Änderungen an der bestehenden Linie
         routeLayer.on('pm:edit', (mode) => {
@@ -355,8 +425,8 @@ const apiDelete = async (ID) => {
             layer.pm.enable();
         });
 
-//                createSegmentsFromGeoJson(routeFeature.value)
-        loadFromGeoJson(routeFeature.value);
+        createSegmentsFromGeoJson(routeFeatures.value)
+//        loadFromGoeJson(routeFeatures.value);
 
         if (segments.length > 0) {
             const group = L.featureGroup(segments);
@@ -367,7 +437,7 @@ const apiDelete = async (ID) => {
 //                map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
 
         // Initialen Stand einmal erfassen
-        updateRouteData()
+//        updateRouteData()
     },
     bindLayerEvents = (layer) => {
         layer.on('pm:edit', (mode) => {
@@ -468,7 +538,8 @@ const apiDelete = async (ID) => {
         let totalNM = 0;
         const allWaypointsLatLng = [],
             allWaypointsGeoJson = [],
-            parent_id = routeFeature.value.properties.id;
+//            parent_id = routeFeatures.value.properties.id;
+		    parent_id = null;
 
         allWaypoints.value = []
 
@@ -496,12 +567,6 @@ const apiDelete = async (ID) => {
         })
         totalDistanceNM.value = Number(totalNM.toFixed(2));
         segmentCount.value = segments.length;
-/*
-        const params = {
-            'route_id': parent_id,
-            waypoints: allWaypoints,
-        }
-*/
         rebuildWaypointMarkers(allWaypointsLatLng);
         geoJsonOutput.value = {
             type: 'Feature',
@@ -581,10 +646,17 @@ const apiDelete = async (ID) => {
 		map.getPane(paneName).style.zIndex = 600;
 		map.getPane(paneName).style.pointerEvents = 'auto';
 
-		const featureCollection = {
-			type: 'FeatureCollection',
-			features: Array.isArray(data) ? toRaw(data) : [toRaw(data)]
+		let featureCollection = null
+
+		if('FeatureCollection' === geoJsonType) {
+			featureCollection = data
+		} else {
+			featureCollection = {
+				type: 'FeatureCollection',
+				features: Array.isArray(data) ? toRaw(data) : [toRaw(data)]
+			}
 		}
+
 		layerGroup = L.layerGroup()
 		routeLayer = L.geoJSON(toRaw(featureCollection), {
 			style: {
@@ -633,12 +705,48 @@ const apiDelete = async (ID) => {
 			enableLineEdit();
 		}
 		isRestoring = false;
+	},
+	handleFileSelect = (e) => {
+		console.info('file', e)
+	},
+	save = async (e) => {
+		const formData = new FormData()
+		formData.append(`group_id`, form.value.group_id)
+		formData.append(`name`, form.value.name)
+		formData.append(`desc`, form.value.desc)
+		formData.append(`gpx`, form.value.gpx)
+
+		await fetch('/api/admin/routes', {
+			method: 'PUT',
+			body: formData
+			// Do NOT set Content-Type header manually; fetch sets the multipart boundary automatically
+		}, formData)
 	};
 
 // Wenn der Nutzer die Geschwindigkeit in Knoten ändert -> Tooltips aktualisieren
-watch(averageSpeedKnots, () => {
-    segments.forEach((seg, index) => updateSegmentTooltip(seg, index));
+watchEffect((onCleanup) => {
+	const el = offcanvasEl.value
+	if (!el) return
+
+	const handleShown = () => {
+		$('#map').css({marginLeft: offcanvasWidth})
+	}
+
+	const handleHidden = () => {
+		$('#map').css({marginLeft: 0})
+	}
+
+	// Bootstrap 5 native Events registrieren
+	el.addEventListener('shown.bs.offcanvas', handleShown)
+	el.addEventListener('hidden.bs.offcanvas', handleHidden)
+
+	// Wichtig: Listener wieder entfernen, wenn das Element verschwindet (z.B. bei v-if)
+	onCleanup(() => {
+		el.removeEventListener('shown.bs.offcanvas', handleShown)
+		el.removeEventListener('hidden.bs.offcanvas', handleHidden)
+	})
 })
+
 watch(controlMode, (newMode, oldMode) => {
 	console.info(`Modus gewechselt von ${oldMode} zu ${newMode}`);
 })
@@ -724,11 +832,15 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 #map {
     width: 100%;
     height: 100vh;
 	margin: 0;
+}
+#offcanvasDark {
+	left: 12px;
+	margin-top: 186px;
 }
 #loader {
     position: absolute;
@@ -780,6 +892,9 @@ onUnmounted(() => {
             margin-left: 20px;
         }
     }
+}
+textarea {
+	height: 150px;
 }
 .error-banner {
     background: #fee2e2;
@@ -1012,5 +1127,11 @@ onUnmounted(() => {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
         white-space: nowrap;
     }
+}
+form {
+	div {
+		padding: 5px;
+		margin: 0 10px;
+	}
 }
 </style>

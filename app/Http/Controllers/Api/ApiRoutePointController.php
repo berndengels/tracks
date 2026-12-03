@@ -61,7 +61,7 @@ class ApiRoutePointController extends ApiController
 	 */
 	public function storePoints(StoreRoutePointRequest $request, Route $route)
 	{
-		$route->points()->truncate();
+		$route->points()->delete();
 
 		$data = collect($request->validated('waypoints'))->map(fn($wp) => [
 			'route_id' => $wp['route_id'],

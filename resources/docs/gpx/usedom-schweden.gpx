@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Navionics Boating App">
+	<metadata>
+		<link href="http://www.navionics.com"/>
+	</metadata>
+	<rte>
+		<name>Usedom-Scheren</name>
+		<rtept lat="54.025045" lon="13.913260">
+			<name>WP448364567-00</name>
+		</rtept>
+		<rtept lat="54.025013" lon="13.913341">
+			<name>WP21673f91-148</name>
+		</rtept>
+		<rtept lat="54.024695" lon="13.913054">
+			<name>WP21673f91-149</name>
+		</rtept>
+		<rtept lat="54.024087" lon="13.912685">
+			<name>WP21673f91-150</name>
+		</rtept>
+		<rtept lat="54.020607" lon="13.911419">
+			<name>WP21673f91-151</name>
+		</rtept>
+		<rtept lat="54.013100" lon="13.907592">
+			<name>WP21673f91-152</name>
+		</rtept>
+		<rtept lat="54.008809" lon="13.905149">
+			<name>WP21673f91-153</name>
+		</rtept>
+		<rtept lat="54.004380" lon="13.901098">
+			<name>WP21673f91-154</name>
+		</rtept>
+		<rtept lat="54.002475" lon="13.896409">
+			<name>WP21673f91-155</name>
+		</rtept>
+		<rtept lat="54.002427" lon="13.896328">
+			<name>WP21673f91-156</name>
+		</rtept>
+		<rtept lat="54.000718" lon="13.883042">
+			<name>WP21673f91-157</name>
+		</rtept>
+		<rtept lat="53.998972" lon="13.873583">
+			<name>WP21673f91-158</name>
+		</rtept>
+		<rtept lat="53.997093" lon="13.866819">
+			<name>WP21673f91-159</name>
+		</rtept>
+		<rtept lat="53.995960" lon="13.861519">
+			<name>WP21673f91-160</name>
+		</rtept>
+		<rtept lat="53.995595" lon="13.857262">
+			<name>WP21673f91-161</name>
+		</rtept>
+		<rtept lat="53.996262" lon="13.851000">
+			<name>WP21673f91-162</name>
+		</rtept>
+		<rtept lat="53.997828" lon="13.843751">
+			<name>WP21673f91-163</name>
+		</rtept>
+		<rtept lat="54.002279" lon="13.836376">
+			<name>WP21673f91-164</name>
+		</rtept>
+		<rtept lat="54.004602" lon="13.830142">
+			<name>WP21673f91-165</name>
+		</rtept>
+		<rtept lat="54.007386" lon="13.818959">
+			<name>WP21673f91-166</name>
+		</rtept>
+		<rtept lat="54.008603" lon="13.812321">
+			<name>WP21673f91-167</name>
+		</rtept>
+		<rtept lat="54.012042" lon="13.794687">
+			<name>WP21673f91-168</name>
+		</rtept>
+		<rtept lat="54.013031" lon="13.789253">
+			<name>WP21673f91-169</name>
+		</rtept>
+		<rtept lat="54.015248" lon="13.775931">
+			<name>WP21673f91-170</name>
+		</rtept>
+		<rtept lat="54.016634" lon="13.768467">
+			<name>WP21673f91-171</name>
+		</rtept>
+		<rtept lat="54.016914" lon="13.767532">
+			<name>WP21673f91-172</name>
+		</rtept>
+		<rtept lat="54.017480" lon="13.766212">
+			<name>WP21673f91-173</name>
+		</rtept>
+		<rtept lat="54.017861" lon="13.765673">
+			<name>WP21673f91-174</name>
+		</rtept>
+		<rtept lat="54.018734" lon="13.765035">
+			<name>WP21673f91-175</name>
+		</rtept>
+		<rtept lat="54.022284" lon="13.762798">
+			<name>WP21673f91-176</name>
+		</rtept>
+		<rtept lat="54.025499" lon="13.760948">
+			<name>WP21673f91-177</name>
+		</rtept>
+		<rtept lat="54.027007" lon="13.760265">
+			<name>WP21673f91-178</name>
+		</rtept>
+		<rtept lat="54.027552" lon="13.760175">
+			<name>WP21673f91-179</name>
+		</rtept>
+		<rtept lat="54.028308" lon="13.760472">
+			<name>WP21673f91-180</name>
+		</rtept>
+		<rtept lat="54.034167" lon="13.765745">
+			<name>WP21673f91-181</name>
+		</rtept>
+		<rtept lat="54.036975" lon="13.768008">
+			<name>WP21673f91-182</name>
+		</rtept>
+		<rtept lat="54.040734" lon="13.771188">
+			<name>WP21673f91-183</name>
+		</rtept>
+		<rtept lat="54.040893" lon="13.771314">
+			<name>WP21673f91-184</name>
+		</rtept>
+		<rtept lat="54.041855" lon="13.772572">
+			<name>WP21673f91-185</name>
+		</rtept>
+		<rtept lat="54.042368" lon="13.774018">
+			<name>WP21673f91-186</name>
+		</rtept>
+		<rtept lat="54.043124" lon="13.776794">
+			<name>WP21673f91-187</name>
+		</rtept>
+		<rtept lat="54.044287" lon="13.779479">
+			<name>WP21673f91-188</name>
+		</rtept>
+		<rtept lat="54.045937" lon="13.782255">
+			<name>WP21673f91-189</name>
+		</rtept>
+		<rtept lat="54.047967" lon="13.784761">
+			<name>WP21673f91-190</name>
+		</rtept>
+		<rtept lat="54.049558" lon="13.786315">
+			<name>WP21673f91-191</name>
+		</rtept>
+		<rtept lat="54.050514" lon="13.786630">
+			<name>WP21673f91-192</name>
+		</rtept>
+		<rtept lat="54.051424" lon="13.786567">
+			<name>WP21673f91-193</name>
+		</rtept>
+		<rtept lat="54.053400" lon="13.786172">
+			<name>WP21673f91-194</name>
+		</rtept>
+		<rtept lat="54.054399" lon="13.785974">
+			<name>WP21673f91-195</name>
+		</rtept>
+		<rtept lat="54.055583" lon="13.785687">
+			<name>WP21673f91-196</name>
+		</rtept>
+		<rtept lat="54.056519" lon="13.785525">
+			<name>WP21673f91-197</name>
+		</rtept>
+		<rtept lat="54.057703" lon="13.785471">
+			<name>WP21673f91-198</name>
+		</rtept>
+		<rtept lat="54.058120" lon="13.785570">
+			<name>WP21673f91-199</name>
+		</rtept>
+		<rtept lat="54.058670" lon="13.785803">
+			<name>WP21673f91-200</name>
+		</rtept>
+		<rtept lat="54.059182" lon="13.786208">
+			<name>WP21673f91-201</name>
+		</rtept>
+		<rtept lat="54.060001" lon="13.786612">
+			<name>WP21673f91-202</name>
+		</rtept>
+		<rtept lat="54.061069" lon="13.787393">
+			<name>WP21673f91-203</name>
+		</rtept>
+		<rtept lat="54.061999" lon="13.788453">
+			<name>WP21673f91-204</name>
+		</rtept>
+		<rtept lat="54.062977" lon="13.789819">
+			<name>WP21673f91-205</name>
+		</rtept>
+		<rtept lat="54.064625" lon="13.792361">
+			<name>WP21673f91-206</name>
+		</rtept>
+		<rtept lat="54.066596" lon="13.794382">
+			<name>WP21673f91-207</name>
+		</rtept>
+		<rtept lat="54.070422" lon="13.796143">
+			<name>WP21673f91-208</name>
+		</rtept>
+		<rtept lat="54.073871" lon="13.796448">
+			<name>WP21673f91-209</name>
+		</rtept>
+		<rtept lat="54.076206" lon="13.796484">
+			<name>WP21673f91-210</name>
+		</rtept>
+		<rtept lat="54.082688" lon="13.796825">
+			<name>WP21673f91-211</name>
+		</rtept>
+		<rtept lat="54.086004" lon="13.797553">
+			<name>WP21673f91-212</name>
+		</rtept>
+		<rtept lat="54.088212" lon="13.799107">
+			<name>WP21673f91-213</name>
+		</rtept>
+		<rtept lat="54.089421" lon="13.800275">
+			<name>WP21673f91-214</name>
+		</rtept>
+		<rtept lat="54.092574" lon="13.803949">
+			<name>WP21673f91-215</name>
+		</rtept>
+		<rtept lat="54.095045" lon="13.807012">
+			<name>WP21673f91-216</name>
+		</rtept>
+		<rtept lat="54.097247" lon="13.809123">
+			<name>WP21673f91-217</name>
+		</rtept>
+		<rtept lat="54.098730" lon="13.809769">
+			<name>WP21673f91-218</name>
+		</rtept>
+		<rtept lat="54.100277" lon="13.809913">
+			<name>WP21673f91-219</name>
+		</rtept>
+		<rtept lat="54.102938" lon="13.808745">
+			<name>WP21673f91-220</name>
+		</rtept>
+		<rtept lat="54.104173" lon="13.807506">
+			<name>WP21673f91-221</name>
+		</rtept>
+		<rtept lat="54.105388" lon="13.805835">
+			<name>WP21673f91-222</name>
+		</rtept>
+		<rtept lat="54.106776" lon="13.801909">
+			<name>WP21673f91-223</name>
+		</rtept>
+		<rtept lat="54.110429" lon="13.789783">
+			<name>WP21673f91-224</name>
+		</rtept>
+		<rtept lat="54.111284" lon="13.788121">
+			<name>WP21673f91-225</name>
+		</rtept>
+		<rtept lat="54.115453" lon="13.781411">
+			<name>WP21673f91-226</name>
+		</rtept>
+		<rtept lat="54.119601" lon="13.774081">
+			<name>WP21673f91-227</name>
+		</rtept>
+		<rtept lat="54.120066" lon="13.773524">
+			<name>WP21673f91-228</name>
+		</rtept>
+		<rtept lat="54.120762" lon="13.772679">
+			<name>WP21673f91-229</name>
+		</rtept>
+		<rtept lat="54.122039" lon="13.772167">
+			<name>WP21673f91-230</name>
+		</rtept>
+		<rtept lat="54.124487" lon="13.771404">
+			<name>WP21673f91-231</name>
+		</rtept>
+		<rtept lat="54.126360" lon="13.770577">
+			<name>WP21673f91-232</name>
+		</rtept>
+		<rtept lat="54.127521" lon="13.769571">
+			<name>WP21673f91-233</name>
+		</rtept>
+		<rtept lat="54.128692" lon="13.767784">
+			<name>WP21673f91-234</name>
+		</rtept>
+		<rtept lat="54.132786" lon="13.758900">
+			<name>WP21673f91-235</name>
+		</rtept>
+		<rtept lat="54.133963" lon="13.756600">
+			<name>WP21673f91-236</name>
+		</rtept>
+		<rtept lat="54.135118" lon="13.755010">
+			<name>WP21673f91-237</name>
+		</rtept>
+		<rtept lat="54.135714" lon="13.754408">
+			<name>WP21673f91-238</name>
+		</rtept>
+		<rtept lat="54.136838" lon="13.753564">
+			<name>WP21673f91-239</name>
+		</rtept>
+		<rtept lat="54.138547" lon="13.752549">
+			<name>WP21673f91-240</name>
+		</rtept>
+		<rtept lat="54.140720" lon="13.751543">
+			<name>WP21673f91-241</name>
+		</rtept>
+		<rtept lat="54.143388" lon="13.750528">
+			<name>WP21673f91-242</name>
+		</rtept>
+		<rtept lat="54.145118" lon="13.749935">
+			<name>WP21673f91-243</name>
+		</rtept>
+		<rtept lat="54.146025" lon="13.749576">
+			<name>WP21673f91-244</name>
+		</rtept>
+		<rtept lat="54.147655" lon="13.748992">
+			<name>WP21673f91-245</name>
+		</rtept>
+		<rtept lat="54.149369" lon="13.748318">
+			<name>WP21673f91-246</name>
+		</rtept>
+		<rtept lat="54.150618" lon="13.747501">
+			<name>WP21673f91-247</name>
+		</rtept>
+		<rtept lat="54.152000" lon="13.746387">
+			<name>WP21673f91-248</name>
+		</rtept>
+		<rtept lat="54.154441" lon="13.744105">
+			<name>WP21673f91-249</name>
+		</rtept>
+		<rtept lat="54.155775" lon="13.743297">
+			<name>WP21673f91-250</name>
+		</rtept>
+		<rtept lat="54.157346" lon="13.743000">
+			<name>WP21673f91-251</name>
+		</rtept>
+		<rtept lat="54.158917" lon="13.743225">
+			<name>WP21673f91-252</name>
+		</rtept>
+		<rtept lat="54.161205" lon="13.744923">
+			<name>WP21673f91-253</name>
+		</rtept>
+		<rtept lat="54.164142" lon="13.747312">
+			<name>WP21673f91-254</name>
+		</rtept>
+		<rtept lat="54.164695" lon="13.747474">
+			<name>WP21673f91-255</name>
+		</rtept>
+		<rtept lat="54.165280" lon="13.747294">
+			<name>WP21673f91-256</name>
+		</rtept>
+		<rtept lat="54.185648" lon="13.729733">
+			<name>WP21673f91-257</name>
+		</rtept>
+		<rtept lat="54.185796" lon="13.729724">
+			<name>WP21673f91-258</name>
+		</rtept>
+		<rtept lat="54.189052" lon="13.729346">
+			<name>WP21673f91-259</name>
+		</rtept>
+		<rtept lat="54.234485" lon="13.726472">
+			<name>WP21673f91-260</name>
+		</rtept>
+		<rtept lat="54.260599" lon="13.728161">
+			<name>WP21673f91-261</name>
+		</rtept>
+		<rtept lat="54.260715" lon="13.728628">
+			<name>WP21673f91-262</name>
+		</rtept>
+		<rtept lat="54.276005" lon="13.749396">
+			<name>WP21673f91-263</name>
+		</rtept>
+		<rtept lat="54.276909" lon="13.750267">
+			<name>WP21673f91-264</name>
+		</rtept>
+		<rtept lat="54.278460" lon="13.751309">
+			<name>WP21673f91-265</name>
+		</rtept>
+		<rtept lat="54.306710" lon="13.766068">
+			<name>WP21673f91-266</name>
+		</rtept>
+		<rtept lat="54.341035" lon="13.774575">
+			<name>WP21673f91-267</name>
+		</rtept>
+		<rtept lat="54.493487" lon="13.648402">
+			<name>WP21673f91-268</name>
+		</rtept>
+		<rtept lat="54.501346" lon="13.639357">
+			<name>WP21673f91-269</name>
+		</rtept>
+		<rtept lat="54.503327" lon="13.637246">
+			<name>WP21673f91-270</name>
+		</rtept>
+		<rtept lat="54.505428" lon="13.636222">
+			<name>WP560414609-147</name>
+		</rtept>
+		<rtept lat="54.504927" lon="13.638458">
+			<name>WP21673f91-342</name>
+		</rtept>
+		<rtept lat="54.504932" lon="13.638728">
+			<name>WP21673f91-343</name>
+		</rtept>
+		<rtept lat="54.504968" lon="13.639069">
+			<name>WP21673f91-344</name>
+		</rtept>
+		<rtept lat="54.505036" lon="13.639626">
+			<name>WP21673f91-345</name>
+		</rtept>
+		<rtept lat="54.505533" lon="13.642258">
+			<name>WP21673f91-346</name>
+		</rtept>
+		<rtept lat="54.506035" lon="13.644181">
+			<name>WP21673f91-347</name>
+		</rtept>
+		<rtept lat="54.506626" lon="13.646633">
+			<name>WP21673f91-348</name>
+		</rtept>
+		<rtept lat="54.507431" lon="13.649292">
+			<name>WP21673f91-349</name>
+		</rtept>
+		<rtept lat="54.518072" lon="13.678899">
+			<name>WP21673f91-350</name>
+		</rtept>
+		<rtept lat="54.533648" lon="13.703341">
+			<name>WP21673f91-351</name>
+		</rtept>
+		<rtept lat="54.732879" lon="13.974236">
+			<name>WP21673f91-352</name>
+		</rtept>
+		<rtept lat="54.795412" lon="14.057425">
+			<name>WP21673f91-353</name>
+		</rtept>
+		<rtept lat="54.800218" lon="14.069902">
+			<name>WP21673f91-354</name>
+		</rtept>
+		<rtept lat="54.807431" lon="14.094857">
+			<name>WP21673f91-355</name>
+		</rtept>
+		<rtept lat="54.814638" lon="14.115661">
+			<name>WP21673f91-356</name>
+		</rtept>
+		<rtept lat="55.277025" lon="14.750170">
+			<name>WP21673f91-357</name>
+		</rtept>
+		<rtept lat="55.277190" lon="14.752748">
+			<name>WP21673f91-358</name>
+		</rtept>
+		<rtept lat="55.277292" lon="14.753880">
+			<name>WP21673f91-359</name>
+		</rtept>
+		<rtept lat="55.277405" lon="14.754850">
+			<name>WP560414609-308</name>
+		</rtept>
+		<rtept lat="55.277349" lon="14.754464">
+			<name>WP21673f91-391</name>
+		</rtept>
+		<rtept lat="55.277190" lon="14.752748">
+			<name>WP21673f91-392</name>
+		</rtept>
+		<rtept lat="55.278497" lon="14.749083">
+			<name>WP21673f91-393</name>
+		</rtept>
+		<rtept lat="55.873005" lon="14.774953">
+			<name>WP21673f91-394</name>
+		</rtept>
+		<rtept lat="55.998771" lon="14.818241">
+			<name>WP21673f91-395</name>
+		</rtept>
+		<rtept lat="56.011228" lon="14.832425">
+			<name>WP21673f91-396</name>
+		</rtept>
+		<rtept lat="56.010564" lon="14.834087">
+			<name>WP21673f91-397</name>
+		</rtept>
+		<rtept lat="56.010584" lon="14.834114">
+			<name>WP560414609-386</name>
+		</rtept>
+		<rtept lat="56.010564" lon="14.834087">
+			<name>WP21673f91-398</name>
+		</rtept>
+		<rtept lat="56.011228" lon="14.832425">
+			<name>WP21673f91-399</name>
+		</rtept>
+		<rtept lat="56.012340" lon="14.830844">
+			<name>WP21673f91-400</name>
+		</rtept>
+		<rtept lat="56.015581" lon="14.829075">
+			<name>WP21673f91-401</name>
+		</rtept>
+		<rtept lat="56.018413" lon="14.828832">
+			<name>WP21673f91-402</name>
+		</rtept>
+		<rtept lat="56.021181" lon="14.830054">
+			<name>WP21673f91-403</name>
+		</rtept>
+		<rtept lat="56.021739" lon="14.830665">
+			<name>WP21673f91-404</name>
+		</rtept>
+		<rtept lat="56.065765" lon="14.902653">
+			<name>WP21673f91-405</name>
+		</rtept>
+		<rtept lat="56.096255" lon="14.962478">
+			<name>WP21673f91-406</name>
+		</rtept>
+		<rtept lat="56.107596" lon="14.980192">
+			<name>WP21673f91-407</name>
+		</rtept>
+		<rtept lat="56.110909" lon="14.983202">
+			<name>WP21673f91-408</name>
+		</rtept>
+		<rtept lat="56.115075" lon="14.985232">
+			<name>WP21673f91-409</name>
+		</rtept>
+		<rtept lat="56.119742" lon="14.986166">
+			<name>WP21673f91-410</name>
+		</rtept>
+		<rtept lat="56.122452" lon="14.985798">
+			<name>WP21673f91-411</name>
+		</rtept>
+		<rtept lat="56.124609" lon="14.983893">
+			<name>WP21673f91-412</name>
+		</rtept>
+		<rtept lat="56.125658" lon="14.982142">
+			<name>WP21673f91-413</name>
+		</rtept>
+		<rtept lat="56.126059" lon="14.982025">
+			<name>WP21673f91-414</name>
+		</rtept>
+		<rtept lat="56.128994" lon="14.981315">
+			<name>WP21673f91-415</name>
+		</rtept>
+		<rtept lat="56.129797" lon="14.981441">
+			<name>WP21673f91-416</name>
+		</rtept>
+		<rtept lat="56.130815" lon="14.981486">
+			<name>WP21673f91-417</name>
+		</rtept>
+		<rtept lat="56.134337" lon="14.979698">
+			<name>WP21673f91-418</name>
+		</rtept>
+		<rtept lat="56.137557" lon="14.977318">
+			<name>WP21673f91-419</name>
+		</rtept>
+		<rtept lat="56.140070" lon="14.975710">
+			<name>WP21673f91-420</name>
+		</rtept>
+		<rtept lat="56.142818" lon="14.973051">
+			<name>WP21673f91-421</name>
+		</rtept>
+		<rtept lat="56.144599" lon="14.971973">
+			<name>WP21673f91-422</name>
+		</rtept>
+		<rtept lat="56.144498" lon="14.972539">
+			<name>WP21673f91-423</name>
+		</rtept>
+		<rtept lat="56.144278" lon="14.976644">
+			<name>WP21673f91-424</name>
+		</rtept>
+		<rtept lat="56.143270" lon="14.978683">
+			<name>WP21673f91-425</name>
+		</rtept>
+		<rtept lat="56.142397" lon="14.981468">
+			<name>WP21673f91-426</name>
+		</rtept>
+		<rtept lat="56.141830" lon="14.983992">
+			<name>WP21673f91-427</name>
+		</rtept>
+		<rtept lat="56.141173" lon="14.988564">
+			<name>WP21673f91-428</name>
+		</rtept>
+		<rtept lat="56.142227" lon="14.989049">
+			<name>WP448364567-01</name>
+		</rtept>
+	</rte>
+</gpx>
