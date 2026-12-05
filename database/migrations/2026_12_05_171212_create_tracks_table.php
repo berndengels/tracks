@@ -16,6 +16,7 @@ class CreateTracksTable extends Migration
         Schema::create('tracks', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable();
+            $table->unsignedInteger('track_group_id')->nullable();
             $table->string('name', 255)->index('name');
             $table->text('desc')->nullable();
             $table->dateTime('start');

@@ -14,7 +14,6 @@ use App\Http\Controllers\Controller;
 class ApiRouteController extends Controller
 {
 	public function get(Request $request, Route $route) {
-
 		$geoJson = GeoJSON::getFeatureCollectionByRoutGroupe($route->group->first());
 
 		return response()->json($geoJson);
@@ -48,7 +47,7 @@ class ApiRouteController extends Controller
 			'points' => 'required|array|min:2',
 			'points.*.lat' => 'required|numeric|between:-90,90',
 			'points.*.lng' => 'required|numeric|between:-180,180',
-			'gpx'	=> 'file|mimetypes:application/xml',
+//			'gpx'	=> 'file|mimetypes:application/xml',
 		]);
 
 		$route = DB::transaction(function () use ($validated, $request) {
@@ -74,11 +73,8 @@ class ApiRouteController extends Controller
 
 			return $route;
 		});
-
-		if($request->validate('jpx')) {
-			/**
-			 * @var $file UploadedFile
-			 */
+/*
+		if($validated('jpx')) {
 			$file = $request->validated('gpx');
 			if($file) {
 				$content = trim($file->getContent());
@@ -119,7 +115,7 @@ class ApiRouteController extends Controller
 				}
 			}
 		}
-
+*/
 		return response()->json($route->load('points'), 201);
     }
 

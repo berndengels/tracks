@@ -42,6 +42,7 @@ import "leaflet.nauticscale/dist/leaflet.nauticscale";
 import 'leaflet-draw';
 import 'leaflet-draw/dist/leaflet.draw.css';
 import "leaflet.measurecontrol";
+//import 'leaflet.measurecontrol/images/measure-control.png'
 import { calculateLegData } from '@/utils/nautical';
 import axios from 'axios';
 
@@ -61,7 +62,6 @@ const props = defineProps([
 	groups = JSON.parse(props.groups),
 	isDrawing = ref(false),
 	routePoints = ref([]),
-//	allLatLngs = ref([]),
 	history = ref([]),
 	group = ref(null),
 	name = ref(null),
@@ -273,7 +273,7 @@ onMounted(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 #map {
 	height: 100vh;
 	width: 100%;

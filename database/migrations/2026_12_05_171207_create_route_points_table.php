@@ -15,7 +15,7 @@ class CreateRoutePointsTable extends Migration
     {
         Schema::create('route_points', function (Blueprint $table) {
             $table->increments('id');
-            $table->unsignedInteger('route_id');
+            $table->unsignedInteger('route_id')->index('route_planner_id');
             $table->unsignedInteger('sequence')->nullable();
             $table->string('name', 200)->nullable();
             $table->text('desc')->nullable();
@@ -25,7 +25,6 @@ class CreateRoutePointsTable extends Migration
             
             $table->index(['lat', 'lng'], 'lat');
             $table->index(['route_id', 'sequence', 'id'], 'idx_route_seq');
-            $table->foreign('route_id', 'route_points_ibfk_1')->references('id')->on('routes')->onDelete('cascade')->onUpdate('cascade');
         });
     }
 

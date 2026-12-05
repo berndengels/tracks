@@ -15,6 +15,7 @@ class RouteController extends Controller
 
 		$rte = $xml->addChild('rte');
 		$rte->addChild('name', htmlspecialchars($route->name));
+		$rte->addChild('desc', htmlspecialchars($route->desc));
 
 		foreach ($route->points as $point) {
 			$rtept = $rte->addChild('rtept');

@@ -34,36 +34,34 @@ class TrackController extends Controller
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
 
+		$years = collect([]);
+		$yearNow = Carbon::now();
+		$yearStart = $yearNow->clone()->subYears(10);
+
+		for ($x = $yearStart->year; $x <= $yearNow->year; $x++) {
+			$years->push($x);
+		}
+
+		$yearOptions = $years->map(fn($y) => [
+			'value' => (string) $y,
+			'label' => (string) $y,
+			])
+			->prepend([
+				'value' => '',
+				'label' => '--bitte wählen--',
+			])
+			->toJson();
+
         if($this->useCache) {
             $southWest  = Cache::remember('southWest'.$year, $this->ttl, fn() => GeoJSON::getSouthWest($year)->toJson());
             $northEast  = Cache::remember('northEast'.$year, $this->ttl, fn() => GeoJSON::getNordEast($year)->toJson());
             $distances  = Cache::remember('distances'.$year, $this->ttl, fn() => Track::selectRaw('ROUND(SUM(km), 0) km, ROUND(SUM(nm), 0) nm')->whereRaw('YEAR(`start`) = ?', [$year])->first());
             $center     = Cache::remember('center'.$year, $this->ttl, fn() => TrackPoint::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson());
-            $yearOptions = Cache::remember('yearOptions', $this->ttl, fn() => Track::selectRaw('DISTINCT YEAR(`start`) year')->get()
-                ->map(fn($y) => [
-                    'value' => (string) $y->year,
-                    'label' => (string) $y->year,
-                ])
-                ->prepend([
-                    'value' => '',
-                    'label' => '--bitte wählen--',
-                ])
-                ->toJson());
         } else {
             $southWest  = GeoJSON::getSouthWest($year)->toJson();
             $northEast  = GeoJSON::getNordEast($year)->toJson();
             $distances  = Track::selectRaw('ROUND(SUM(km), 0) km, ROUND(SUM(nm), 0) nm')->whereRaw('YEAR(`start`) = ?', [$year])->first();
             $center     = TrackPoint::selectRaw('AVG(lat) lat, AVG(lng) lng')->first()->toJson();
-            $yearOptions = Track::selectRaw('DISTINCT YEAR(`start`) year')->get()
-                ->map(fn($y) => [
-                    'value' => (string) $y->year,
-                    'label' => (string) $y->year,
-                ])
-                ->prepend([
-                    'value' => null,
-                    'label' => '--bitte wählen--',
-                ])
-                ->toJson();
         }
 
         $km = (int) $distances->km;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Libs\MyGpx;
 use App\Models\Track;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTrackRequest;
@@ -78,7 +79,19 @@ class AdminTrackController extends Controller
             if($file) {
                 $modulo = config('tracks.track.import.modulo');
                 $content = trim($file->getContent());
+
+				$validation = MyGpx::validate($content);
+				if(true !== $validation && $validation->count() > 0) {
+					$validation->each(function ($err) {
+						echo "$err<br>";
+					});
+					return;
+				}
+
                 $gpx = Gpx::parseFromString($content);
+
+//				dump(count($gpx->tracks));
+//				dd($gpx->tracks[0]);
 
                 if($gpx->tracks) {
                     foreach ($gpx->tracks as $item) {

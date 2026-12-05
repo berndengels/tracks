@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use App\Libs\MyGpx;
 
 class AdminRouteController extends Controller
 {
@@ -75,7 +76,19 @@ class AdminRouteController extends Controller
 
             if($file) {
                 $content = trim($file->getContent());
+
+				$validation = MyGpx::validate($content);
+				if(true !== $validation && $validation->count() > 0) {
+					$validation->each(function ($err) {
+						echo "$err<br>";
+					});
+					return;
+				}
+
                 $gpx = Gpx::parseFromString($content);
+
+//				dump(count($gpx->routes));
+//				dd($gpx->routes[0]);
 
                 if($gpx) {
                     if('Navionics Boating App' === $gpx->creator) {
