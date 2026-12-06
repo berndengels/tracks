@@ -11,7 +11,7 @@
         @if($data->total() > 0)
             {{ $data->links() }}
             <x-table :items="$data"
-                     :fields="['ID','Name','Routen']"
+                     :fields="['ID','Name','KM','NM','Routen']"
                      hasActions isSmall
             >
                 @foreach($data as $item)
@@ -19,6 +19,8 @@
                         @bindData($item)
                         <x-td field="id" />
                         <x-td field="name" />
+	                    <x-td field="km" />
+	                    <x-td field="nm" />
                         <x-td field="routes" count />
                         <x-action routePrefix="admin.route-groups" edit delete />
                         @endBindData

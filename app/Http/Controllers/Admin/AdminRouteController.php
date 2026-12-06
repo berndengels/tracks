@@ -10,6 +10,7 @@ use App\Models\Route;
 use App\Models\RouteGroup;
 use App\Models\RoutePoint;
 use App\Repositories\GeoJSON;
+use App\Repositories\Gis;
 use Dunn\GpxReader\Facades\Gpx;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -35,8 +36,38 @@ class AdminRouteController extends Controller
      */
     public function index()
     {
-        $data = Route::orderBy('created_at')->paginate($this->paginationLimit);
-        return view('admin.routes.index', compact('data'));
+        $query = Route::orderBy('created_at');
+		$totalKM = with(clone $query)->get('km')->pluck('km')->sum();
+		$totalNM = with(clone $query)->get('nm')->pluck('nm')->sum();
+		$data = $query->paginate($this->paginationLimit);
+
+		$query->get()->each(function (Route $t) {
+			if(!$t->km || !$t->nm) {
+				$points = RoutePoint::whereRouteId($t->id)
+					->orderBy('id')
+					->get();
+
+				$total = 0;
+
+				for ($i = 1; $i < count($points); $i++) {
+					$total += Gis::distance(
+						$points[$i-1]->lat,
+						$points[$i-1]->lng,
+						$points[$i]->lat,
+						$points[$i]->lng,
+					);
+				}
+
+				$km = round($total / 1000, 1);
+				$nm = round($total / 1852, 1);
+
+				$t->update([
+					'km'    => $km,
+					'nm'    => $nm,
+				]);
+			}
+		});
+        return view('admin.routes.index', compact('data','totalKM', 'totalNM'));
     }
 
 	public function create(Request $request) {

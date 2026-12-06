@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -31,6 +33,14 @@ class RouteGroup extends Model
     protected $table = 'route_groups';
     protected $guarded = ['id'];
     public $timestamps = true;
+
+	public function km(): Attribute {
+		return Attribute::make(get: fn() => $this->routes()->sum('km'));
+	}
+
+	public function nm(): Attribute {
+		return Attribute::make(get: fn() => $this->routes()->sum('nm'));
+	}
 
 	public function routes() {
 		return $this->belongsToMany(

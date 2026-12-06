@@ -3,10 +3,11 @@
 namespace App\Libs;
 
 use DOMDocument;
+
 class MyGpx {
 	public static function validate($xml, $version = '1.1') {
 		libxml_use_internal_errors(true);
-		$errors = collect([]);
+		$errors = [];
 		$dom = new DOMDocument();
 		$dom->loadXML($xml);
 		$schemaPath = resource_path('gpx/gpx-v' . $version .  '.xsd');
@@ -15,10 +16,10 @@ class MyGpx {
 			return true;
 		} else {
 			foreach (libxml_get_errors() as $error) {
-				$errors.push("Zeile {$error->line}: {$error->message}");
+				$errors[] = "Zeile {$error->line}: {$error->message}";
 			}
 			libxml_clear_errors();
-			return $errors;
+			return collect($errors);
 		}
 	}
 

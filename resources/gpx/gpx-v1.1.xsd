@@ -511,6 +511,12 @@
 					</xsd:documentation>
 				</xsd:annotation>
 			</xsd:any>
+			<xsd:element name="navionics_speed" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="navionics_haccuracy" type="xsd:unsignedInt" minOccurs="0" />
+			<xsd:element name="navionics_vaccuracy" type="xsd:unsignedInt" minOccurs="0" />
+			<!-- navionics_start_time, navionics_end_time -->
+			<xsd:element name="navionics_start_time" type="xsd:dateTime" minOccurs="0" />
+			<xsd:element name="navionics_end_time" type="xsd:dateTime" minOccurs="0" />
 		</xsd:sequence>
 	</xsd:complexType>
 
@@ -749,7 +755,6 @@
 			</xsd:annotation>
 		</xsd:attribute>
 	</xsd:complexType>
-
 
 	<xsd:simpleType name="latitudeType">
 		<xsd:annotation>

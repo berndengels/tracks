@@ -34,6 +34,10 @@ class Route extends Model
     protected $table = 'routes';
     protected $guarded = ['id'];
     public $timestamps = true;
+	protected $casts = [
+		'km'    => 'decimal:1',
+		'nm'    => 'decimal:1',
+	];
 
     public function points()
     {

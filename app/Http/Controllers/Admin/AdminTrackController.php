@@ -74,7 +74,7 @@ class AdminTrackController extends Controller
              * @var $file UploadedFile
              */
             $file = $request->validated('gpx');
-			$user = $request->getUser();
+			$user = auth()->getUser();
 
             if($file) {
                 $modulo = config('tracks.track.import.modulo');
@@ -89,9 +89,6 @@ class AdminTrackController extends Controller
 				}
 
                 $gpx = Gpx::parseFromString($content);
-
-//				dump(count($gpx->tracks));
-//				dd($gpx->tracks[0]);
 
                 if($gpx->tracks) {
                     foreach ($gpx->tracks as $item) {
