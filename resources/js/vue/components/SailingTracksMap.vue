@@ -231,6 +231,7 @@ const fetchApi = async () => {
 			if(geoJsonMediaLayer) {
 				geoJsonMediaLayer.remove()
 			}
+
 			if(markers.value) {
 				markers.value.clearLayers()
 			}
@@ -246,12 +247,13 @@ const fetchApi = async () => {
 					console.error(resp.data.error)
 				} else {
 					mapData.value = {
-//						media: resp.data.media,
 						tracks: resp.data.tracks,
 						routes: resp.data.routes
 					}
 					if(! resp.data.media) {
-						geoJsonMediaLayer.remove()
+						if(geoJsonMediaLayer) {
+							geoJsonMediaLayer.remove()
+						}
 						if(markers.value) {
 							markers.value.clearLayers()
 						}
@@ -378,6 +380,12 @@ const fetchApi = async () => {
 	setDataByModus = () => {
 		const data = mapData.value
 
+		if (geoJsonMediaLayer) {
+			geoJsonMediaLayer.remove()
+		}
+		if(markers.value) {
+			markers.value.clearLayers()
+		}
 		switch (selectedModus.value) {
 			case 'track':
 				if (geoJsonRoutenLayer) {
@@ -394,10 +402,6 @@ const fetchApi = async () => {
 				}
 				break
 			case 'route':
-				if (geoJsonMediaLayer) {
-					geoJsonMediaLayer.remove()
-				}
-
 				if (geoJsonTrackLayer) {
 					geoJsonTrackLayer.remove()
 				}
@@ -928,14 +932,6 @@ onMounted(() => {
 	});
 	map.on('click', ({latlng}) => console.info('latlng', latlng))
 
-	if(geoJsonMediaLayer) {
-		geoJsonMediaLayer.remove()
-	}
-
-	if(markers.value) {
-		markers.value.clearLayers()
-	}
-
 	const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
 		attribution: '&copy; OpenStreetMap contributors',
 		zIndex: 1
@@ -969,6 +965,14 @@ onMounted(() => {
 		imperial: false,
 		nautic: true
 	}).addTo(map);
+
+	if(geoJsonMediaLayer) {
+		geoJsonMediaLayer.remove()
+	}
+
+	if(markers.value) {
+		markers.value.clearLayers()
+	}
 
 	fetchApi()
 })
