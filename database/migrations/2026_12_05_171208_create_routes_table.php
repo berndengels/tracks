@@ -16,6 +16,7 @@ class CreateRoutesTable extends Migration
         Schema::create('routes', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable();
+			$table->unsignedInteger('sequence')->nullable();
             $table->string('name', 255);
             $table->text('desc')->nullable();
             $table->unsignedDecimal('km', 10, 1)->nullable();

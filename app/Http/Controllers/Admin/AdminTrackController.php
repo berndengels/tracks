@@ -28,7 +28,8 @@ class AdminTrackController extends Controller
      */
     public function index()
     {
-        $query = Track::orderBy('start');
+        $query = Track::withCount('points')
+			->orderBy('start');
         $totalKM = with(clone $query)->get('km')->pluck('km')->sum();
         $totalNM = with(clone $query)->get('nm')->pluck('nm')->sum();
         $data = $query->paginate($this->paginationLimit);

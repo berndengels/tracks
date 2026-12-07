@@ -30,7 +30,9 @@ Route::group([
 	Route::resource('track-groups', AdminTrackGroupController::class)->except(['show']);
 
     Route::get('media/sanitize', [AdminMediaController::class, 'sanitize'])->name('media.sanitize');
-	Route::post('/route-groups/{routeGroup}/sync-routes', [AdminRouteGroupController::class, 'syncRoutes'])->name('route-groups.sync-routes');
+
+	Route::post('/route-groups/{routeGroup}/sync-routes', [AdminRouteGroupController::class, 'syncItems'])->name('route-groups.sync-items');
+	Route::post('/track-groups/{trackGroup}/sync-tracks', [AdminTrackGroupController::class, 'syncItems'])->name('track-groups.sync-items');
 
 	// toggles
     Route::post('tracks/toggle/{track}', [AdminTrackController::class, 'toggle'])->name('tracks.toggle');

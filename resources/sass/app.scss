@@ -118,14 +118,17 @@ form {
                     min-height: 100px;
                 }
             }
-            select[muliple="muliple"] {
-                &.form-select {
-                    min-height: 200px !important;
-                }
-            }
         }
     }
 }
+
+select[multiple] {
+	min-height: 300px !important;
+	&.form-select {
+		min-height: 300px !important;
+	}
+}
+
 [draggable=true] {
     cursor: move;
 }

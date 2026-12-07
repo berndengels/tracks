@@ -15,15 +15,6 @@ use Illuminate\Support\Facades\Cache;
 
 class AdminTrackGroupController extends Controller
 {
-	private $trackOptions;
-
-	/**
-	 * @param $trackOptions
-	 */
-	public function __construct(Request $request)
-	{
-	}
-
 
 	/**
      * Display a listing of the resource.
@@ -39,7 +30,16 @@ class AdminTrackGroupController extends Controller
      */
     public function create()
     {
-        return view('admin.track-groups.create');
+		$user = auth()->user();
+		$trackOptions = Track::select('id','name','start')
+			->whereUserId($user->id)
+			->whereNull('track_group_id')
+			->orderBy('start')
+			->get()
+			->keyBy('id')
+			->map(fn(Track $t) => "$t->name ({$t->start->format('d.m.Y')})");
+
+        return view('admin.track-groups.create',compact('trackOptions'));
     }
 
     /**
@@ -47,7 +47,11 @@ class AdminTrackGroupController extends Controller
      */
     public function store(StoreTrackGroupRequest $request)
     {
-		TrackGroup::create($request->validated());
+		$trackGroup = TrackGroup::create($request->validated());
+
+		if($request->validated('tracks')) {
+			$trackGroup->routes()->sync($request->validated('tracks'));
+		}
 
 		return response()->redirectToRoute('admin.track-groups.index');
     }
@@ -57,7 +61,22 @@ class AdminTrackGroupController extends Controller
      */
     public function edit(TrackGroup $trackGroup)
     {
-		return view('admin.track-groups.edit', compact('trackGroup'));
+		$user = auth()->user();
+		$trackGroup->load('tracks');
+		$trackOptions = Track::select('id','name','start')
+			->whereRaw('YEAR(start) = ?', [$trackGroup->year])
+//			->where('track_group_id', '!=', $trackGroup->id)
+			->whereNull('track_group_id')
+			->whereUserId($user->id)
+			->orderBy('start')
+			->get()
+			->keyBy('id')
+			->map(fn(Track $t) => "$t->name ({$t->start->format('d.m.Y')})");
+
+		return view('admin.track-groups.edit', [
+			'trackGroup'	=> $trackGroup,
+			'availableTracks' => $trackOptions,
+		]);
     }
 
     /**
@@ -71,6 +90,10 @@ class AdminTrackGroupController extends Controller
 
 			if($request->validated('truncate') && $trackGroup->has('tracks')) {
 				$trackGroup->tracks()->delete();
+			}
+
+			if($request->validated('tracks')) {
+				$trackGroup->tracks()->sync($request->validated('tracks'));
 			}
 
 			/**
@@ -132,9 +155,28 @@ class AdminTrackGroupController extends Controller
      */
     public function destroy(TrackGroup $trackGroup)
     {
+		$trackGroup->tracks()->points()->delete();
 		$trackGroup->tracks()->delete();
 		$trackGroup->delete();
 
 		return response()->redirectToRoute('admin.track-groups.index');
     }
+
+	public function syncItems(Request $request, TrackGroup $trackGroup)
+	{
+		$validated = $request->validate([
+			'tracks'   => 'present|array',
+			'tracks.*' => 'exists:tracks,id',
+		]);
+
+		foreach ($validated['tracks'] as $index => $id) {
+			Track::find($id)->update([
+				'track_group_id'	=> $trackGroup->id,
+				'sequence' => $index + 1
+			]);
+		}
+
+		return response()->json(['status' => 'success']);
+	}
+
 }

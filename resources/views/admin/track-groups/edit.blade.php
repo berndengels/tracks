@@ -4,24 +4,29 @@
     <style>
 		ul.sortdrag {
 			min-width: 400px;
-			min-height: 300px;
+			min-height: 500px;
 			overflow-y: scroll;
 		}
 		ul.sortdrag li {
-			padding: 10px;
-			margin: 5px;
-			line-height: 1.0;
+			padding: 5px 10px;
+			margin: 2px 5px;
+			_line-height: 1.0;
 			border: 1px solid #ccc;
 			border-radius: 10px;
+			font-size: 0.8rem;
 		}
-		ul#assigned-routes {
+		ul#assigned-items {
 			border: 2px dashed #ccc;
 		}
-		ul#assigned-routes li {
+		ul#assigned-items li {
 			cursor: move;
 		}
-		ul#available-routes {
+		ul#available-items {
 			border: 1px solid #ccc;
+		}
+		ul#available-items li {
+			font-size: 0.8rem;
+			cursor: move;
 		}
 	</style>
 @endpush
@@ -30,7 +35,7 @@
 	<div class="container-fluid w-100 m-3">
 		<x-btn-back route="{{ route('admin.track-groups.index') }}" />
 		<div class="row">
-			<div class="col-sm-12 col-lg-6">
+			<div class="col-sm-12 col-lg-4">
 				<x-form method="post" class="d-inline-flex" :action="route('admin.track-groups.update', $trackGroup)" class="w-100 mt-3" enctype="multipart/form-data">
 					@method('put')
 					@bind($trackGroup)
@@ -45,49 +50,48 @@
                     <x-form-submit class="btn-sm btn-primary mt-3" icon="fas fa-save">Speichern</x-form-submit>
 				</x-form>
 			</div>
-		</div>
-{{--
-		<h5>Track-Sequenzen (Reihenfolge der Touren)</h5>
-		<div style="display: flex; gap: 2rem;">
-			<div>
-				<h6>Tracks in der Gruppe (Sortierbar)</h6>
-				<ul id="assigned-routes" class="list-unstyled sortdrag">
-					@foreach($routeGroup->routes as $route)
-						<li data-id="{{ $route->id }}">{{ $route->name }}</li>
-					@endforeach
-				</ul>
-			</div>
+			<div class="col-sm-12 col-lg-8">
+				<p class="text-info">Track-Sequenzen (Reihenfolge der Touren)</p>
+				<div style="display: flex; gap: 2rem;">
+					<div>
+						<h6>Tracks in der Gruppe (Sortierbar)</h6>
+						<ul id="assigned-items" class="list-unstyled sortdrag">
+							@foreach($trackGroup->tracks as $item)
+								<li data-id="{{ $item->id }}">{{ $item->name }}</li>
+							@endforeach
+						</ul>
+					</div>
 
-			<div>
-				<h6>Verfügbare Routen</h6>
-				<ul id="available-routes" class="list-unstyled sortdrag">
-					@foreach($availableRoutes as $route)
-						<li data-id="{{ $route->id }}">{{ $route->name }}</li>
-					@endforeach
-				</ul>
+					<div>
+						<h6>Verfügbare Tracks</h6>
+						<ul id="available-items" class="list-unstyled sortdrag">
+							@foreach($availableTracks as $id => $name)
+								<li data-id="{{ $id }}">{{ $name }}</li>
+							@endforeach
+						</ul>
+					</div>
+				</div>
 			</div>
 		</div>
 
 		<button class="btn btn-primary" id="save-sequence-btn">Reihenfolge speichern</button>
---}}
     </div>
 @endsection
 
-{{--
 @push('inline-scripts')
 <script>
 	$(document).ready(() => {
-		const assignedList = document.getElementById('assigned-routes'),
-			availableList = document.getElementById('available-routes');
+		const assignedList = document.getElementById('assigned-items'),
+			availableList = document.getElementById('available-items');
 
 		// Beide Listen für Drag & Drop verbinden
 		new Sortable(assignedList, {
-			group: 'routes-group',
+			group: 'tracks-group',
 			animation: 150
 		});
 
 		new Sortable(availableList, {
-			group: 'routes-group',
+			group: 'tracks-group',
 			animation: 150
 		});
 
@@ -96,15 +100,14 @@
 			const items = assignedList.querySelectorAll('li');
 
 			// Array mit IDs in der exakten DOM-Reihenfolge erstellen
-			const routeIds = Array.from(items).map(item => item.dataset.id);
-
-			fetch("{{ route('admin.route-groups.sync-routes', $routeGroup) }}", {
+			const ids = Array.from(items).map(item => item.dataset.id);
+			fetch("{{ route('admin.track-groups.sync-items', $trackGroup) }}", {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 					'X-CSRF-TOKEN': '{{ csrf_token() }}'
 				},
-				body: JSON.stringify({ routes: routeIds })
+				body: JSON.stringify({ tracks: ids })
 			})
 				.then(response => response.json())
 				.then(data => alert('Gespeichert!'));
@@ -112,4 +115,4 @@
 	})
 </script>
 @endpush
---}}
+

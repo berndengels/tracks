@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\Models\UseBooleanIcon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -50,6 +51,10 @@ class Track extends Model
         'km'    => 'decimal:1',
         'nm'    => 'decimal:1',
     ];
+
+	public function countPoints(): Attribute {
+		return Attribute::make(get: fn() => $this->points()->count());
+	}
 
 	public function group() {
 		return $this->belongsTo(TrackGroup::class, 'track_group_id', 'id');

@@ -25,7 +25,7 @@
                         <x-td field="name" />
 	                    <x-td field="km:md" />
 	                    <x-td field="nm" />
-                        <x-td field="points" count />
+	                    <x-td field="points_count" />
                         <x-action routePrefix="admin.routes" edit delete />
                         @endBindData
                     </tr>

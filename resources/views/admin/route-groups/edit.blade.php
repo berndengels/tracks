@@ -14,13 +14,13 @@
 			border: 1px solid #ccc;
 			border-radius: 10px;
 		}
-		ul#assigned-routes {
+		ul#assigned-items {
 			border: 2px dashed #ccc;
 		}
-		ul#assigned-routes li {
+		ul#assigned-items li {
 			cursor: move;
 		}
-		ul#available-routes {
+		ul#available-items {
 			border: 1px solid #ccc;
 		}
 	</style>
@@ -30,7 +30,7 @@
 	<div class="container-fluid w-100 m-3">
 		<x-btn-back route="{{ route('admin.route-groups.index') }}" />
 		<div class="row">
-			<div class="col-sm-12 col-lg-6">
+			<div class="col-sm-12 col-lg-4">
 				<x-form method="post" class="d-inline-flex" :action="route('admin.route-groups.update', $routeGroup)" class="w-100 mt-3">
 					@method('put')
 					@bind($routeGroup)
@@ -40,30 +40,30 @@
                     <x-form-submit class="btn-sm btn-primary mt-3" icon="fas fa-save">Speichern</x-form-submit>
 				</x-form>
 			</div>
-		</div>
-		<h5>Route-Sequenzen (Reihenfolge der Touren)</h5>
-		<div style="display: flex; gap: 2rem;">
-			<!-- LINKE LISTE: Zugewiesene Routen (Ziel) -->
-			<div>
-				<h6>Routen in der Gruppe (Sortierbar)</h6>
-				<ul id="assigned-routes" class="list-unstyled sortdrag">
-					@foreach($routeGroup->routes as $route)
-						<li data-id="{{ $route->id }}">{{ $route->name }}</li>
-					@endforeach
-				</ul>
+			<div class="col-sm-12 col-lg-8">
+				<p class="text-info">Route-Sequenzen (Reihenfolge der Touren)</p>
+				<div style="display: flex; gap: 2rem;">
+					<!-- LINKE LISTE: Zugewiesene Routen (Ziel) -->
+					<div>
+						<h6>Routen in der Gruppe (Sortierbar)</h6>
+						<ul id="assigned-items" class="list-unstyled sortdrag">
+							@foreach($routeGroup->routes as $item)
+								<li data-id="{{ $item->id }}">{{ $item->name }}</li>
+							@endforeach
+						</ul>
+					</div>
+					<!-- RECHTE LISTE: Verfügbare Routen (Quelle) -->
+					<div>
+						<h6>Verfügbare Routen</h6>
+						<ul id="available-items" class="list-unstyled sortdrag">
+							@foreach($availableRoutes as $id => $name)
+								<li data-id="{{ $id }}">{{ $name }}</li>
+							@endforeach
+						</ul>
+					</div>
+				</div>
 			</div>
-
-			<!-- RECHTE LISTE: Verfügbare Routen (Quelle) -->
-			<div>
-				<h6>Verfügbare Routen</h6>
-				<ul id="available-routes" class="list-unstyled sortdrag">
-					@foreach($availableRoutes as $route)
-						<li data-id="{{ $route->id }}">{{ $route->name }}</li>
-					@endforeach
-				</ul>
-			</div>
 		</div>
-
 		<button class="btn btn-primary" id="save-sequence-btn">Reihenfolge speichern</button>
     </div>
 @endsection
@@ -71,8 +71,8 @@
 @push('inline-scripts')
 <script>
 	$(document).ready(() => {
-		const assignedList = document.getElementById('assigned-routes'),
-			availableList = document.getElementById('available-routes');
+		const assignedList = document.getElementById('assigned-items'),
+			availableList = document.getElementById('available-items');
 
 		// Beide Listen für Drag & Drop verbinden
 		new Sortable(assignedList, {
@@ -90,15 +90,15 @@
 			const items = assignedList.querySelectorAll('li');
 
 			// Array mit IDs in der exakten DOM-Reihenfolge erstellen
-			const routeIds = Array.from(items).map(item => item.dataset.id);
+			const ids = Array.from(items).map(item => item.dataset.id);
 
-			fetch("{{ route('admin.route-groups.sync-routes', $routeGroup) }}", {
+			fetch("{{ route('admin.route-groups.sync-items', $routeGroup) }}", {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 					'X-CSRF-TOKEN': '{{ csrf_token() }}'
 				},
-				body: JSON.stringify({ routes: routeIds })
+				body: JSON.stringify({ routes: ids })
 			})
 				.then(response => response.json())
 				.then(data => alert('Gespeichert!'));

@@ -82,40 +82,44 @@ DELIMITER ;
 
 
 -- distance total als procedure
+
 DELIMITER //
 
-CREATE OR REPLACE DEFINER = 'track'@'localhost' PROCEDURE `get_route_distance`(
+CREATE OR REPLACE DEFINER = 'track'@'localhost'
+PROCEDURE `get_route_distance`(
     IN `p_route_id` INT UNSIGNED
 )
 BEGIN
 
-WITH RouteLegs AS (
-    SELECT
-        -- Etappendistanz in Metern
-        COALESCE(
+    WITH RouteLegs AS (
+        SELECT
+            id,
+            COALESCE(
                 ST_Distance_Sphere(
-                        pos,
-                        LAG(pos) OVER (PARTITION BY route_id ORDER BY id ASC)
+                    pos,
+                    LAG(pos) OVER (
+                        PARTITION BY route_id
+                        ORDER BY id ASC
+                    )
                 ),
                 0
-        ) AS leg_meters
-    FROM
-        route_points
-    WHERE
-        route_id = p_route_id
-),
-     RouteTotals AS (
-         SELECT
-             -- Kumulierte Gesamtdistanz in Metern
-             SUM(leg_meters) OVER (ORDER BY id ASC) AS total_meters
-         FROM
-             RouteLegs
-     )
-SELECT
-    ROUND(total_meters / 1000, 2) AS total_km,
-    ROUND(total_meters / 1852, 2) AS total_nm
-FROM
-    RouteTotals
+            ) AS leg_meters
+        FROM route_points
+        WHERE route_id = p_route_id
+    ),
+    RouteTotals AS (
+        SELECT
+            SUM(leg_meters) OVER (
+                ORDER BY id ASC
+            ) AS total_meters
+        FROM RouteLegs
+    )
+    SELECT
+        ROUND(total_meters / 1000, 2) AS total_km,
+        ROUND(total_meters / 1852, 2) AS total_nm
+    FROM RouteTotals;
+
 END //
 
 DELIMITER ;
+

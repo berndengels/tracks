@@ -12,16 +12,6 @@ use Illuminate\Support\Collection;
 
 class AdminRouteGroupController extends Controller
 {
-	private Collection $routeOptions;
-
-	/**
-	 * @param Collection $routeOptions
-	 */
-	public function __construct()
-	{
-		$this->routeOptions = Route::select('id','name')->orderBy('name')->get()->keyBy('id')->map->name;
-	}
-
 	/**
      * Display a listing of the resource.
      */
@@ -37,8 +27,16 @@ class AdminRouteGroupController extends Controller
      */
     public function create()
     {
+		$user = auth()->user();
+		$routeOptions = Route::select('id','name','created_at')
+			->whereUserId($user->id)
+			->orderBy('created_at')
+			->get()
+			->keyBy('id')
+			->map(fn(Route $t) => "$t->name ({$t->created_at->format('d.m.Y')})");
+
 		return view('admin.route-groups.create', [
-			'routeOptions'	=> $this->routeOptions,
+			'routeOptions'	=> $routeOptions,
 		]);
     }
 
@@ -61,12 +59,19 @@ class AdminRouteGroupController extends Controller
      */
     public function edit(RouteGroup $routeGroup)
     {
+		$user = auth()->user();
 		$routeGroup->load('routes');
-		$availableRoutes = Route::select('id','name')->get();
+		$routeOptions = Route::select('id','name','created_at')
+			->whereUserId($user->id)
+			->whereRaw('YEAR(created_at) = ?', [$routeGroup->year])
+			->orderBy('created_at')
+			->get()
+			->keyBy('id')
+			->map(fn(Route $t) => "$t->name ({$t->created_at->format('d.m.Y')})");
+
 		return view('admin.route-groups.edit', [
 			'routeGroup'	=> $routeGroup,
-			'routeOptions'	=> $this->routeOptions,
-			'availableRoutes' => $availableRoutes,
+			'availableRoutes' => $routeOptions,
 		]);
     }
 
@@ -89,12 +94,14 @@ class AdminRouteGroupController extends Controller
      */
     public function destroy(RouteGroup $routeGroup)
     {
+		$routeGroup->routes()->points()->delete();
+		$routeGroup->routes()->delete();
 		$routeGroup->delete();
 
 		return redirect()->route('admin.route-groups.index');
     }
 
-	public function syncRoutes(Request $request, RouteGroup $routeGroup)
+	public function syncItems(Request $request, RouteGroup $routeGroup)
 	{
 		$validated = $request->validate([
 			'routes'   => 'present|array',
@@ -103,8 +110,8 @@ class AdminRouteGroupController extends Controller
 
 		// Array für sync() aufbauen: [route_id => ['sequence' => 1], ...]
 		$syncData = [];
-		foreach ($validated['routes'] as $index => $routeId) {
-			$syncData[$routeId] = ['sequence' => $index + 1]; // Startet bei 1 (oder $index für 0-basiert)
+		foreach ($validated['routes'] as $index => $id) {
+			$syncData[$id] = ['sequence' => $index + 1]; // Startet bei 1 (oder $index für 0-basiert)
 		}
 
 		$routeGroup->routes()->sync($syncData);

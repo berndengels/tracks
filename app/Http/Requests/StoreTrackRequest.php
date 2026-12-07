@@ -19,7 +19,8 @@ class StoreTrackRequest extends AdminRequest
         return [
 			'user_id'	=> '',
             'gpx'    => 'file',
-            'active'    => 'boolean'
+            'active'    => 'boolean',
+			'tracks'	=> [],
         ];
     }
 }

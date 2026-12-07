@@ -36,22 +36,22 @@
                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <ul class="nav nav-pills me-auto mb-2 mb-lg-0" role="tablist">
                             <li class="nav-item">
-                                <a class="nav-link media @active('admin.track-groups.index')" data-bs-toggle="pill" href="{{ route('admin.track-groups.index') }}">Track-Gruppen</a>
+                                <a class="nav-link media @active('admin.track-groups.*')" data-bs-toggle="pill" href="{{ route('admin.track-groups.index') }}">Track-Gruppen</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @active('admin.tracks.index')" data-bs-toggle="pill" href="{{ route('admin.tracks.index') }}">Tracks</a>
+                                <a class="nav-link @active('admin.tracks.*')" data-bs-toggle="pill" href="{{ route('admin.tracks.index') }}">Tracks</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @active('admin.media.index')" data-bs-toggle="pill" href="{{ route('admin.media.index') }}">Media</a>
+                                <a class="nav-link @active('admin.media.*')" data-bs-toggle="pill" href="{{ route('admin.media.index') }}">Media</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link media @active('admin.route-groups.index')" data-bs-toggle="pill" href="{{ route('admin.route-groups.index') }}">Route-Gruppen</a>
+                                <a class="nav-link media @active('admin.route-groups.*')" data-bs-toggle="pill" href="{{ route('admin.route-groups.index') }}">Route-Gruppen</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link media @active('admin.routes.index')" data-bs-toggle="pill" href="{{ route('admin.routes.index') }}">Routen</a>
+                                <a class="nav-link media @active('admin.routes.*')" data-bs-toggle="pill" href="{{ route('admin.routes.index') }}">Routen</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link media @active('admin.routes.create')" data-bs-toggle="pill" href="{{ route('admin.routes.create') }}">Neue Route</a>
+                                <a class="ms-3 btn btn-outline-primary @active('admin.routes.create')" data-bs-toggle="pill" href="{{ route('admin.routes.create') }}"><i class="fa-regular fa-square-plus me-2"></i>Neue Route</a>
                             </li>
                         </ul>
                     </div>

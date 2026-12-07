@@ -17,6 +17,7 @@ class CreateTracksTable extends Migration
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable();
             $table->unsignedInteger('track_group_id')->nullable();
+			$table->unsignedInteger('sequence')->nullable();
             $table->string('name', 255)->index('name');
             $table->text('desc')->nullable();
             $table->dateTime('start');
