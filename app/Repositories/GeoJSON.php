@@ -61,7 +61,7 @@ class GeoJSON
 		return $data;
 	}
 
-    public static function getRouteFeatures($year, int $routeId, $speed = 5.0, $statTime = null)
+    public static function getRouteFeatures($year, $speed = 5.0, $statTime = null)
     {
 		$data = Route::select()
 			->whereRaw('YEAR(created_at) = ?', [$year])
@@ -218,11 +218,11 @@ class GeoJSON
             ]);
     }
 
-    public static function getMediaFeatures(int $year)
+    public static function getMediaFeatures($year)
     {
         return Media::orderBy('created')
             ->whereActive(true)
-            ->whereRaw('YEAR(created) = ?', [$year])
+            ->whereRaw('YEAR(`created`) = ?', [$year])
             ->get()
             ->map(fn(Media $m) => [
                 'type'  => 'Feature',

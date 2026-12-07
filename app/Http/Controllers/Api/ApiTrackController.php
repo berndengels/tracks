@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 
 class ApiTrackController extends ApiController
 {
-    private $limit = 360;
+    private $limit = 1;
     private $ttl = 3600 * 24 * 364;
     private $year;
     private $maxZoom = 16;
@@ -33,15 +33,9 @@ class ApiTrackController extends ApiController
 
     public function index(Request $request) {
         try {
-            $southWest  = $request->post('southWest');
-            $northEast  = $request->post('northEast');
-            $zoom       = (int) $request->post('zoom');
             $year       = $request->post('year', null);
-            $modulo     = $this->zoomModulo[$zoom] ?? $this->limit;
-			$routeId  = $request->post('route_id', 1);
-			$trackId  = $request->post('track_id', 1);
 			$speed		= $request->post('speed', 5.0);
-			$startTime		= $request->post('speed', Carbon::now(config('app.timezone')));
+			$modulo     = $this->limit;
 
             if(! $year) {
                 return response()->json([
@@ -49,19 +43,17 @@ class ApiTrackController extends ApiController
                     'tracks'    => null,
                     'media'     => null,
 					'routes'  	=> null,
-                    'bounds'    => [$southWest, $northEast],
-                    'maxZoom'   => $this->maxZoom,
                 ]);
             }
 
             $trackName  = "Bernds Segeltörn $year";
 
             if($this->useCache) {
-                $routeFeatures   = Cache::remember("routeFeatures{$zoom}_{$year}_($routeId)_{$speed}_{$startTime}", $this->ttl, fn() => GeoJSON::getRouteFeatures($year, $routeId, $speed, $startTime));
-                $trackFeatures   = Cache::remember("trackFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getTrackFeatures(modulo: $modulo, year: $year));
-                $mediaFeatures  = Cache::remember("mediaFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getMediaFeatures(year: $year));
+                $routeFeatures   = Cache::remember("routeFeatures{$year}_{$speed}", $this->ttl, fn() => GeoJSON::getRouteFeatures(year: $year, speed: $speed));
+                $trackFeatures   = Cache::remember("trackFeatures{$year}", $this->ttl, fn() => GeoJSON::getTrackFeatures(modulo: $modulo, year: $year));
+                $mediaFeatures  = Cache::remember("mediaFeatures{$year}", $this->ttl, fn() => GeoJSON::getMediaFeatures(year: $year));
             } else {
-				$routeFeatures   = GeoJSON::getRouteFeatures($year, $routeId, $speed, $startTime);
+				$routeFeatures   = GeoJSON::getRouteFeatures(year: $year, speed: $speed);
 				$trackFeatures   = GeoJSON::getTrackFeatures(modulo: $modulo, year: $year);
                 $mediaFeatures  = GeoJSON::getMediaFeatures(year: $year);
             }
@@ -78,19 +70,17 @@ class ApiTrackController extends ApiController
                 'features'  => $trackFeatures,
             ];
 
-            $media = collect([
+            $media = $mediaFeatures->count() > 0 ? collect([
                 'type'  => 'FeatureCollection',
                 'name'  =>  $trackName,
                 'features'  => $mediaFeatures,
-            ]);
+            ]) : null;
 
             return response()->json([
                 'error'     => null,
+				'media'     => $media,
                 'tracks'    => $tracks,
-                'media'     => $media,
                 'routes' 	=> $routes,
-                'bounds'    => [$southWest, $northEast],
-                'maxZoom'   => $this->maxZoom,
             ]);
 
         } catch(\Exception $e) {

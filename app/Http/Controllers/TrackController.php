@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Track;
 use App\Models\TrackPoint;
 use App\Repositories\GeoJSON;
+use Database\Seeders\TrackSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -34,22 +35,21 @@ class TrackController extends Controller
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
 
-		$years = collect([]);
-		$yearNow = Carbon::now();
-		$yearStart = $yearNow->clone()->subYears(10);
+		$trackYears = Track::selectRaw('DISTINCT YEAR(`start`) as year')
+			->orderBy('start', 'asc')
+			->get()
+			->pluck('year');
 
-		for ($x = $yearStart->year; $x <= $yearNow->year; $x++) {
-			$years->push($x);
-		}
+		$routeYears = Track::selectRaw('DISTINCT YEAR(`created_at`) as year')
+			->orderBy('created_at', 'asc')
+			->get()
+			->pluck('year');
 
-		$yearOptions = $years->map(fn($y) => [
-			'value' => (string) $y,
-			'label' => (string) $y,
-			])
-			->prepend([
-				'value' => '',
-				'label' => '--bitte wählen--',
-			])
+		$yearOptions = $trackYears
+			->merge($routeYears)
+			->unique()
+			->keyBy(fn($y) => $y)
+			->map(fn($y, $k) => ['value' => $k, 'label' => $y])
 			->toJson();
 
         if($this->useCache) {

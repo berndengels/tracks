@@ -59,7 +59,7 @@
 				</div>
 				<aside v-else>
 					<div id="offcanvasTracks"
-					     class="offcanvas offcanvas-start text-bg-dark"
+					     class="offcanvas offcanvas-start text-bg-dark show"
 					     ref="myOffcanvas"
 					     :data-bs-scroll="true"
 					     :data-bs-backdrop="false"
@@ -78,6 +78,7 @@
 							<div class="filter-bar">
 								<label for="year-select"><strong>Segeljahr:</strong></label>
 								<select id="year-select" v-model="selectedYear">
+									<option value="">-- Jahr wählen--</option>
 									<option v-for="option in yearOptions" :key="option.value" :value="option.value"
 									        v-html="option.label"/>
 								</select>
@@ -107,9 +108,7 @@
 									</li>
 								</ul>
 							</div>
-
-							<div v-if="'route' === selectedModus">
-								<h3>Routen {{ selectedYear }} ({{ allPlannerFeatures.length }})</h3>
+							<div v-if="'route' === selectedModus"><h3>Routen {{ selectedYear }} ({{ allFeatures.length }})</h3>
 								<ul class="track-list">
 									<li
 										v-for="feature in yearlyPlanners"
@@ -118,7 +117,7 @@
 	                                        active: feature.properties.id === selectedRouteId,
 	                                        hovered: feature.properties.id === selectedRouteId
 	                                    }"
-										@click="toggleGeoJsonPlannerLayer(feature)"
+										@click="toggleRouteLayer(feature)"
 										@mouseenter="hoveredPlannerId = feature.properties.id"
 										@mouseleave="hoveredPlannerId = null"
 									>
@@ -158,7 +157,7 @@ import "leaflet.measurecontrol";
 import {VueSpinnerHourglass} from 'vue3-spinners';
 import {isMobile} from '@basitcodeenv/vue3-device-detect'
 import TourCalculationPanel from "c@/RouteCalculationPanel.vue";
-import {Offcanvas} from "bootstrap"
+import { Offcanvas } from "bootstrap"
 import moment from "moment";
 
 moment.locale('de');
@@ -183,12 +182,12 @@ const props = defineProps([
 		{val: 'routeGroups', label: 'RouteGroups'}
 	],
 	// Reaktive Zustände
+	isLoading = ref(true),
 	duration = ref(null),
 	featureName = ref(null),
 	allTrackFeatures = ref([]),
 	allMediaFeatures = ref([]),
-	allPlannerFeatures = ref([]),
-	isLoading = ref(true),
+	allFeatures = ref([]),
 	totalDistanceNM = ref('0.00'),
 	modus = ref(null),
 	offcanvasEl = useTemplateRef('myOffcanvas'),
@@ -196,8 +195,8 @@ const props = defineProps([
 	mapData = ref(null),
 	errorMsg = ref(null),
 	errorResponse = ref(null),
-	selectedYear = ref(new Date().getFullYear()),
-	selectedModus = ref('route'),
+	selectedYear = ref(null),
+	selectedModus = ref('track'),
 	hoveredTrackId = ref(null),
 	hoveredPlannerId = ref(null),
 	mapContainer = ref(null),
@@ -209,15 +208,10 @@ const props = defineProps([
 	selectedRouteId = ref(null),
 	allWaypoints = ref([]),
 	routeData = ref(null),
+	markers = ref(null),
 	mediaPaneName = 'mediaPane',
 	trackPointPaneName = 'trackPointPane',
-	trackPaneName = 'trackPane',
-	markers = new MarkerClusterGroup({
-		optios: {
-			zIndex: 1000,
-			clusterPane: mediaPaneName,
-		}
-	});
+	trackPaneName = 'trackPane';
 
 let map = null,
 	geoJsonTrackLayer = null,
@@ -231,29 +225,19 @@ let map = null,
 // --- API-Request per Axios-POST ---
 const fetchApi = async () => {
 		errorMsg.value = null
-
-		if (!selectedYear.value) {
-			errorMsg.value = 'Bitte ein gültiges Jahr auswählen!';
-			return false
-		}
+		isLoading.value = true;
 
 		try {
-			const params = {
-				year: selectedYear.value,
-				southWest: {lat: props.southWest[0], lng: props.southWest[1]},
-				northEast: {lat: props.northEast[0], lng: props.northEast[1]},
-				zoom: map.getZoom(),
-			};
-
-			switch (selectedModus.value) {
-				case 'track':
-					params.track_id = selectedTrackId.value;
-					break
-				case 'route':
-					params.route_id = selectedRouteId.value;
-					break
+			if(geoJsonMediaLayer) {
+				geoJsonMediaLayer.remove()
+			}
+			if(markers.value) {
+				markers.value.clearLayers()
 			}
 
+			const params = {
+				year: selectedYear.value ?? moment().year(),
+			};
 			const resp = await axios.post(API_URL, params)
 
 			if (resp && resp.data) {
@@ -262,11 +246,35 @@ const fetchApi = async () => {
 					console.error(resp.data.error)
 				} else {
 					mapData.value = {
-						media: resp.data.media,
+//						media: resp.data.media,
 						tracks: resp.data.tracks,
 						routes: resp.data.routes
 					}
+					if(! resp.data.media) {
+						geoJsonMediaLayer.remove()
+						if(markers.value) {
+							markers.value.clearLayers()
+						}
+					} else {
+						mapData.value.media = resp.data.media
+						map.createPane(mediaPaneName)
+						markers.value = new MarkerClusterGroup({
+							optios: {
+								zIndex: 1000,
+								clusterPane: mediaPaneName,
+							}
+						})
+						map.getPane(mediaPaneName).style.zIndex = 10000;
+						map.getPane(mediaPaneName).style.pointerEvents = 'auto';
+					}
 					setDataByModus()
+
+					if(offcanvasEl.value) {
+						const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+						if(bsOffcanvas) {
+							bsOffcanvas.show()
+						}
+					}
 					isLoading.value = false
 				}
 			} else {
@@ -287,8 +295,7 @@ const fetchApi = async () => {
 			feature,
 			stats: getTrackStats(feature)
 		}))),
-	yearlyPlanners = computed(() => allPlannerFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
-	getYearFromFeature = (feature) => moment(feature.properties?.start).year(),
+	yearlyPlanners = computed(() => allFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
 	getTrackStats = (feature) => {
 		const props = feature.properties || {},
 			km = parseFloat(props.km) || 0,
@@ -352,29 +359,6 @@ const fetchApi = async () => {
 
 		return {color: '#1e3a8a', weight: 5, opacity: 0.9, zIndex: 1000}
 	},
-	bindLayerEvents = (layer) => {
-		layer.on('click', (e) => console.info('click', e.latlng));
-	},
-	createSegmentsFromGeoJson = (geoJson) => {
-		// Koordinaten extrahieren (unterstützt LineString & MultiLineString)
-		let coords = [];
-		if (geoJson.geometry.type === 'LineString') {
-			coords = geoJson.geometry.coordinates;
-		} else if (geoJson.geometry.type === 'MultiLineString') {
-			coords = geoJson.geometry.coordinates.flat();
-		}
-
-		// Für je zwei aufeinanderfolgende Punkte ein eigenes Segment erstellen
-		for (let i = 0; i < coords.length - 1; i++) {
-			const start = [coords[i][1], coords[i][0]];     // [Lat, Lng]
-			const end = [coords[i + 1][1], coords[i + 1][0]]; // [Lat, Lng]
-			addSegmentLayer([start, end]);
-		}
-	},
-	addSegmentLayer = (latlngs) => {
-		const segment = L.polyline(latlngs, {color: '#0284c7', weight: 4}).addTo(map);
-		segments.push(segment);
-	},
 	getBearing = (latlng1, latlng2) => {
 		const toRad = (deg) => (deg * Math.PI) / 180;
 		const toDeg = (rad) => (rad * 180) / Math.PI;
@@ -402,10 +386,12 @@ const fetchApi = async () => {
 				featureName.value = mapData.value.tracks.name || ''
 
 				allTrackFeatures.value = Array.isArray(data.tracks.features) ? data.tracks.features : []
-				allMediaFeatures.value = Array.isArray(data.media.features) ? data.media.features : []
-
 				renderGeoJsonTrackLayer(allTrackFeatures.value)
-				renderGeoJsonMediaLayer(allMediaFeatures.value)
+
+				if(data.media) {
+					allMediaFeatures.value = Array.isArray(data.media.features) ? data.media.features : []
+					renderGeoJsonMediaLayer(allMediaFeatures.value)
+				}
 				break
 			case 'route':
 				if (geoJsonMediaLayer) {
@@ -415,10 +401,12 @@ const fetchApi = async () => {
 				if (geoJsonTrackLayer) {
 					geoJsonTrackLayer.remove()
 				}
-				markers.remove()
+				if(markers.value) {
+					markers.value.clearLayers()
+				}
 
 				featureName.value = mapData.value.routes.name || ''
-				allPlannerFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
 				break
 			case 'RouteGroups':
 				if (geoJsonMediaLayer) {
@@ -433,10 +421,12 @@ const fetchApi = async () => {
 					geoJsonRoutenLayer.remove()
 				}
 
-				markers.remove()
+				if(markers.value) {
+					markers.value.clearLayers()
+				}
 
 				featureName.value = mapData.value.routes.name || ''
-				allPlannerFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
 				break
 		}
 	},
@@ -500,7 +490,7 @@ const fetchApi = async () => {
 	getMediaStyle = () => {
 		return {opacity: 1}
 	},
-	removePlannerLayer = () => {
+	removeRouteLayer = () => {
 		if (layerGroup && map && geoJsonRoutenLayer) {
 			layerGroup.clearLayers();
 			map.removeLayer(layerGroup);
@@ -538,7 +528,7 @@ const fetchApi = async () => {
 			segment.setTooltipContent(tooltipContent);
 		}
 	},
-	toggleGeoJsonPlannerLayer = (data) => {
+	toggleRouteLayer = (data) => {
 		if (!map || !data) return;
 
 		const rawData = toRaw(data),
@@ -547,12 +537,12 @@ const fetchApi = async () => {
 
 		// 1. TOGGLE: Bei erneutem Klick auf denselben Link -> ausblenden
 		if (selectedRouteId.value === clickedId && layerGroup) {
-			removePlannerLayer();
+			removeRouteLayer();
 			return;
 		}
 
 		// 2. WECHSEL: Alten Layer + alte Marker restlos löschen
-		removePlannerLayer();
+		removeRouteLayer();
 
 		map.getPane(trackPointPaneName).style.zIndex = 600;
 		map.getPane(trackPointPaneName).style.pointerEvents = 'auto';
@@ -570,7 +560,7 @@ const fetchApi = async () => {
 				color: 'blue',
 				weight: 5, // 30 ist extrem breit, 5 ist eine gute Linienbreite
 			},
-			onEachFeature: handleEachPlannerFeature
+			onEachFeature: handleEachRouteFeature
 		});
 
 		// MultiLine zur Gruppe hinzufügen
@@ -582,7 +572,7 @@ const fetchApi = async () => {
 			map.fitBounds(geoJsonRoutenLayer.getBounds());
 		}
 	},
-	handleEachPlannerFeature = (feature) => {
+	handleEachRouteFeature = (feature) => {
 		if (!feature?.properties?.points) return;
 
 		feature.properties.points.forEach(p => {
@@ -666,14 +656,14 @@ const fetchApi = async () => {
 		const props = feature.properties,
 			marker = L.marker(feature.geometry.coordinates, {zIndex: 10});
 
-		markers.addLayer(marker)
+		markers.value.addLayer(marker)
 		marker.on('click', () => {
 			showMedia(props)
 		})
 	},
 	renderGeoJsonTrackLayer = (data) => {
 		if (!map) return
-		removePlannerLayer()
+		removeRouteLayer()
 
 		const featureCollection = {
 			type: 'FeatureCollection',
@@ -704,7 +694,7 @@ const fetchApi = async () => {
 			onEachFeature: handleEachMediaFeature
 		})
 
-		map.addLayer(markers);
+		map.addLayer(markers.value);
 	},
 	// planner
 	createSegmentLayer = (latlngs, insertIndex = null) => {
@@ -752,7 +742,7 @@ const fetchApi = async () => {
 			}
 		})
 	},
-	updatePlannerLayerStyles = () => {
+	updateRouteLayerStyles = () => {
 		if (!geoJsonRoutenLayer) return
 		geoJsonRoutenLayer.eachLayer((layer) => {
 			const feature = layer.feature
@@ -764,7 +754,7 @@ const fetchApi = async () => {
 			}
 		})
 	},
-	selectTrack = (id, zoomToTrack = false, moveToCenter = true) => {
+	selectTrack = (id, zoomToTrack = true) => {
 		selectedTrackId.value = selectedTrackId.value === id ? null : id
 		const myOffcanvas = document.getElementById('offcanvasTracks');
 
@@ -777,16 +767,11 @@ const fetchApi = async () => {
 				map.fitBounds(bounds);
 			})
 		}
-		if (selectedTrackId.value !== null) {
-			if (moveToCenter) {
-//				const bounds = L.latLngBounds(props.northEast, props.southWest);
-//				map.fitBounds(bounds);
-			}
-
+		if (selectedTrackId.value) {
 			if (zoomToTrack && geoJsonTrackLayer) {
 				geoJsonTrackLayer.eachLayer((layer) => {
 					if (layer.feature?.properties?.id === id) {
-						map.fitBounds(layer.getBounds(), {maxZoom: props.maxZoom})
+//						map.fitBounds(layer.getBounds(), {maxZoom: props.maxZoom})
 						layer.openPopup()
 					}
 				})
@@ -796,10 +781,6 @@ const fetchApi = async () => {
 	unSelectTrack = () => {
 		selectedTrackId.value = null
 		updateLayerStyles()
-	},
-	unSelectPlanner = () => {
-		selectedRouteId.value = null
-		removePlannerLayer()
 	},
 	showMedia = (props) => {
 		// Falls bereits ein Modal offen ist, dieses zuerst entfernen
@@ -895,6 +876,7 @@ watch(selectedYear, () => {
 })
 watch(selectedRouteId, () => {
 	if (selectedRouteId.value) {
+//		currentTourGeoJson.value = mapData.value.routes.features.find(item => item.properties.id === id)
 		if (isMobile) {
 			const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
 			bsOffcanvas.hide()
@@ -907,10 +889,6 @@ watch(selectedModus, () => {
 	selectedRouteId.value = null
 	currentTourGeoJson.value = null
 	setDataByModus()
-})
-watch(selectedRouteId, (id) => {
-	currentTourGeoJson.value = mapData.value.routes.features.find(item => item.properties.id === id)
-	console.info('currentTourGeoJson', currentTourGeoJson.value);
 })
 watch([selectedTrackId, hoveredTrackId], () => {
 	updateLayerStyles()
@@ -950,8 +928,13 @@ onMounted(() => {
 	});
 	map.on('click', ({latlng}) => console.info('latlng', latlng))
 
-	const bounds = L.latLngBounds(props.northEast, props.southWest);
-	map.fitBounds(bounds);
+	if(geoJsonMediaLayer) {
+		geoJsonMediaLayer.remove()
+	}
+
+	if(markers.value) {
+		markers.value.clearLayers()
+	}
 
 	const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
 		attribution: '&copy; OpenStreetMap contributors',
@@ -966,10 +949,6 @@ onMounted(() => {
 	// Z-Index höher als markerPane (600) setzen, z.B. 650 (aber unter Popups, die bei 700 liegen)
 	map.createPane(trackPaneName);
 	map.createPane(trackPointPaneName);
-	map.createPane(mediaPaneName);
-
-	map.getPane(mediaPaneName).style.zIndex = 10000;
-	map.getPane(mediaPaneName).style.pointerEvents = 'auto';
 
 	L.control.layers(
 		{'OpenStreetMap': osmLayer},
