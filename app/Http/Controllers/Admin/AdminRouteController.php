@@ -37,12 +37,12 @@ class AdminRouteController extends Controller
     public function index()
     {
 		$user = auth()->user();
-		$groupOptions = RouteGroup::select('id','name','year')
+		$groupOptions = RouteGroup::select('id','name')
 			->where('user_id', '=', $user->id)
-			->orderBy('year')
+//			->orderBy('name')
 			->get()
 			->keyBy('id')
-			->map(fn (RouteGroup $group) => "{$group->name} ({$group->year})")
+			->map->name
 			->prepend('-- Gruppe wählen --', '');
 
 		$query = Route::withCount('points')

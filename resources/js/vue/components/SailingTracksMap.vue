@@ -84,7 +84,7 @@
 							</div>
 
 							<div v-if="'track' === selectedModus">
-								<h3>Törns {{ selectedYear }} ({{ yearlyTracks.length }})</h3>
+								<h3>Tracks {{ selectedYear }} ({{ yearlyTracks.length }})</h3>
 								<ul class="track-list">
 									<li
 										v-for="{ feature, stats } in yearlyTracks"
@@ -238,13 +238,23 @@ const fetchApi = async () => {
 		}
 
 		try {
-			const resp = await axios.post(API_URL, {
+			const params = {
 				year: selectedYear.value,
 				southWest: {lat: props.southWest[0], lng: props.southWest[1]},
 				northEast: {lat: props.northEast[0], lng: props.northEast[1]},
-				route_planner_id: selectedRouteId.value,
 				zoom: map.getZoom(),
-			})
+			};
+
+			switch (selectedModus.value) {
+				case 'track':
+					params.track_id = selectedTrackId.value;
+					break
+				case 'route':
+					params.route_id = selectedRouteId.value;
+					break
+			}
+
+			const resp = await axios.post(API_URL, params)
 
 			if (resp && resp.data) {
 				if (resp.data.error) {
@@ -756,23 +766,21 @@ const fetchApi = async () => {
 	},
 	selectTrack = (id, zoomToTrack = false, moveToCenter = true) => {
 		selectedTrackId.value = selectedTrackId.value === id ? null : id
-		/*
-				const myOffcanvas = document.getElementById('offcanvasTracks');
+		const myOffcanvas = document.getElementById('offcanvasTracks');
 
-				if (myOffcanvas) {
-					myOffcanvas.addEventListener('hidden.bs.offcanvas', () => {
-						if (!isMobile) {
-							unSelectTrack()
-						}
-						const bounds = L.latLngBounds(props.northEast, props.southWest);
-						map.fitBounds(bounds);
-					})
+		if (myOffcanvas) {
+			myOffcanvas.addEventListener('hidden.bs.offcanvas', () => {
+				if (!isMobile) {
+					unSelectTrack()
 				}
-		*/
-		if (selectedTrackId.value !== null) {
-			if (moveToCenter) {
 				const bounds = L.latLngBounds(props.northEast, props.southWest);
 				map.fitBounds(bounds);
+			})
+		}
+		if (selectedTrackId.value !== null) {
+			if (moveToCenter) {
+//				const bounds = L.latLngBounds(props.northEast, props.southWest);
+//				map.fitBounds(bounds);
 			}
 
 			if (zoomToTrack && geoJsonTrackLayer) {
@@ -883,7 +891,6 @@ const fetchApi = async () => {
 
 // Wenn der Nutzer die Geschwindigkeit in Knoten ändert -> Tooltips aktualisieren
 watch(selectedYear, () => {
-	selectedTrackId.value = null
 	fetchApi()
 })
 watch(selectedRouteId, () => {

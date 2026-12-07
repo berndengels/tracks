@@ -159,7 +159,6 @@ class GeoJSON
     {
         $route->load(['points']);
 
-
         return [
             'type'  => 'Feature',
             'properties' => [
@@ -219,35 +218,11 @@ class GeoJSON
             ]);
     }
 
-    public static function getMediaFeatures($year)
+    public static function getMediaFeatures(int $year)
     {
-        return Media::orderBy('created_at')
+        return Media::orderBy('created')
             ->whereActive(true)
-            ->whereRaw('YEAR(created_at) = ?', [$year])
-            ->get()
-            ->map(fn(Media $m) => [
-                'type'  => 'Feature',
-                'properties' => [
-                    'id'  => $m->id,
-                    'name'  => $m->name,
-                    'filename' => $m->filename,
-                    'type'  => $m->type,
-                    'created'   => $m->created,
-                ],
-                'geometry'  => [
-                    'type'  => 'Point',
-                    'coordinates'  => [(float) $m->lat, (float) $m->lng],
-                ],
-            ]);
-    }
-
-    public static function getMediaFeaturesFromBound(array $southWest, array $northEast, int $year)
-    {
-        return Media::orderBy('created_at')
-            ->whereActive(true)
-            ->whereRaw('YEAR(created_at) = ?', [$year])
-            ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-            ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
+            ->whereRaw('YEAR(created) = ?', [$year])
             ->get()
             ->map(fn(Media $m) => [
                 'type'  => 'Feature',
@@ -266,14 +241,14 @@ class GeoJSON
             ]);
     }
 
-    public static function getTrackFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
+    public static function getTrackFeatures(int $modulo, int $year)
     {
         return Track::with(['points'])
             ->whereActive(true)
             ->whereRaw('YEAR(`start`) = ?', [$year])
             ->whereHas('points', fn(Builder $q) => $q
-                ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-                ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
+//                ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
+//                ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
             )
             ->orderBy('start')
             ->get()
@@ -287,9 +262,9 @@ class GeoJSON
                     'km'    => $t->km,
                     'nm'    => $t->nm,
                     'points' => $t->points()
-                        ->whereRaw('stamp % ? = 0', [$modulo])
-                        ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-                        ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
+//                        ->whereRaw('stamp % ? = 0', [$modulo])
+//                        ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
+//                        ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
                         ->orderBy('datetime')
                         ->get()
                         ->map(fn (TrackPoint $p) => [
@@ -307,51 +282,16 @@ class GeoJSON
                 'geometry' => [
                     'type'  => 'LineString',
                     'coordinates'   => $t->points()
-                        ->whereRaw('stamp % ? = 0', [$modulo])
-                        ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-                        ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
+//                        ->whereRaw('stamp % ? = 0', [$modulo])
+//                        ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
+//                        ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
                         ->orderBy('datetime')
                         ->get()
                         ->map(fn (TrackPoint $p, $idx) => [(float) $p->lng, (float) $p->lat])
                 ]
             ]);
     }
-/*
-    public static function getPointFeaturesFromBound(array $southWest, array $northEast, int $modulo, int $year)
-    {
-        $data = TrackPoint::with(['track'])
-            ->whereRaw('stamp % ? = 0', [$modulo])
-            ->whereHas('track', fn(Builder $q) => $q->whereActive(true)->whereRaw('YEAR(`start`) = ?', [$year]))
-            ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-            ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
-            ->orderBy('datetime')
-            ->get()
-            ->map(fn (TrackPoint $p) => [
-                'type'  => 'Feature',
-                'properties' => [
-                    'track' => [
-                        'id'    => $p->id,
-                        'track_id'    => $p->track_id,
-                        'name'  => $p->track->name,
-                        'start' => $p->track->start->format('H:i'),
-                        'end'   => $p->track->end->format('H:i'),
-                        'nmSpeed' => $p->nmSpeed,
-                        'knmSpeed' => $p->kmSpeed,
-                        'km'    => $p->track->km,
-                        'nm'    => $p->track->nm,
-                    ],
-                    'speed'     => $p->speed,
-                    'datetime'  => $p->datetime->addHours(2),
-                ],
-                'geometry'  => [
-                    'type'  => 'Point',
-                    'coordinates'  => [(float) $p->lng,(float) $p->lat],
-                ],
-            ]);
 
-        return $data;
-    }
-*/
     public static function getBounds($year)
     {
         $minLat = (float) TrackPoint::selectRaw('MIN(lat) AS val')->whereRaw('YEAR(datetime) = ?', [$year])->first()->val;

@@ -39,6 +39,7 @@ class ApiTrackController extends ApiController
             $year       = $request->post('year', null);
             $modulo     = $this->zoomModulo[$zoom] ?? $this->limit;
 			$routeId  = $request->post('route_id', 1);
+			$trackId  = $request->post('track_id', 1);
 			$speed		= $request->post('speed', 5.0);
 			$startTime		= $request->post('speed', Carbon::now(config('app.timezone')));
 
@@ -47,7 +48,7 @@ class ApiTrackController extends ApiController
                     'error'     => 'Bitte ein Jahr auswählen',
                     'tracks'    => null,
                     'media'     => null,
-					'planners'  => null,
+					'routes'  	=> null,
                     'bounds'    => [$southWest, $northEast],
                     'maxZoom'   => $this->maxZoom,
                 ]);
@@ -57,12 +58,12 @@ class ApiTrackController extends ApiController
 
             if($this->useCache) {
                 $routeFeatures   = Cache::remember("routeFeatures{$zoom}_{$year}_($routeId)_{$speed}_{$startTime}", $this->ttl, fn() => GeoJSON::getRouteFeatures($year, $routeId, $speed, $startTime));
-                $trackFeatures   = Cache::remember("trackFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getTrackFeaturesFromBound(southWest: $southWest, northEast: $northEast, modulo: $modulo, year: $year));
-                $mediaFeatures  = Cache::remember("mediaFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getMediaFeaturesFromBound(southWest: $southWest, northEast: $northEast, year: $year));
+                $trackFeatures   = Cache::remember("trackFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getTrackFeatures(modulo: $modulo, year: $year));
+                $mediaFeatures  = Cache::remember("mediaFeatures{$zoom}_{$year}", $this->ttl, fn() => GeoJSON::getMediaFeatures(year: $year));
             } else {
 				$routeFeatures   = GeoJSON::getRouteFeatures($year, $routeId, $speed, $startTime);
-				$trackFeatures   = GeoJSON::getTrackFeaturesFromBound(southWest: $southWest, northEast: $northEast, modulo: $modulo, year: $year);
-                $mediaFeatures  = GeoJSON::getMediaFeaturesFromBound(southWest: $southWest, northEast: $northEast, year: $year);
+				$trackFeatures   = GeoJSON::getTrackFeatures(modulo: $modulo, year: $year);
+                $mediaFeatures  = GeoJSON::getMediaFeatures(year: $year);
             }
 
             $routes = [
