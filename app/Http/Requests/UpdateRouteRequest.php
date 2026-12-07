@@ -13,7 +13,8 @@ class UpdateRouteRequest extends AdminRequest
     {
         return [
 			'user_id'	=> '',
-            'name'  => 'required',
+			'route_group_id'	=> '',
+			'name'  => 'required',
             'desc'  => '',
 			'gpx'    => 'file',
         ];

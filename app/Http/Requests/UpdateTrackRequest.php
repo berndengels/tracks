@@ -20,6 +20,7 @@ class UpdateTrackRequest extends AdminRequest
     {
         return [
 			'user_id'	=> '',
+			'track_group_id'	=> '',
             'name'  => 'required',
             'active'    => 'boolean',
         ];

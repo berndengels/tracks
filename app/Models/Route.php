@@ -40,6 +40,10 @@ class Route extends Model
 		'nm'    => 'decimal:1',
 	];
 
+	protected static function booted() {
+		static::deleting(fn(self $model) => $model->points()->delete());
+	}
+
 	public function countPoints(): Attribute {
 		return Attribute::make(get: fn() => $this->points()->count());
 	}

@@ -4,13 +4,15 @@
     <x-form class="form-floating m-3" method="post" action="{{ route('admin.routes.store') }}" enctype="multipart/form-data">
         <div class="row w-full">
             <div class="col-sm-12 col-lg-6">
-                <x-form-input floating class="w-full" type="file" name="gpx" label="GPX-Daten" />
+	            <x-form-select name="route_group_id" :options="$groupOptions" placeholder="Gruppe" />
+                <x-form-input floating class="w-full mt-3" type="file" name="gpx" label="GPX-Daten" />
             </div>
             <div class="col-sm-12 col-lg-6">
                 <x-form-submit floating label="Speichern" />
             </div>
         </div>
     </x-form>
+    <div class="text-primary ms-3">Insgesamt: {{ $totalKM }} KM {{ $totalNM }} NM (Total: {{ $data->total() }})</div>
     <div class="m-3">
         @if($data->total() > 0)
             {{ $data->links() }}

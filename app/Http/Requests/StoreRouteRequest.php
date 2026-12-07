@@ -13,6 +13,7 @@ class StoreRouteRequest extends AdminRequest
     {
         return [
 			'user_id'	=> '',
+			'route_group_id'	=> '',
             'active'    => 'boolean',
 			'gpx'		=> 'file',
         ];

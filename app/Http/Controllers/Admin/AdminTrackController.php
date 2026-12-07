@@ -7,13 +7,13 @@ use App\Models\Track;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTrackRequest;
 use App\Http\Requests\UpdateTrackRequest;
+use App\Models\TrackGroup;
 use App\Models\TrackPoint;
 use App\Repositories\Gis;
 use Dunn\GpxReader\Facades\Gpx;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
-//use MatanYadaev\EloquentSpatial\Objects\Point;
 use Dunn\GpxReader\DTO\TrackPoint as GpxTrackPoint;
 
 class AdminTrackController extends Controller
@@ -28,6 +28,15 @@ class AdminTrackController extends Controller
      */
     public function index()
     {
+		$user = auth()->user();
+		$groupOptions = TrackGroup::select('id','name','year')
+			->where('user_id', '=', $user->id)
+			->orderBy('year')
+			->get()
+			->keyBy('id')
+			->map(fn (TrackGroup $group) => "{$group->name} ({$group->year})")
+			->prepend('-- Gruppe wählen --', '');
+
         $query = Track::withCount('points')
 			->orderBy('start');
         $totalKM = with(clone $query)->get('km')->pluck('km')->sum();
@@ -61,7 +70,7 @@ class AdminTrackController extends Controller
             }
         });
 
-        return view('admin.tracks.index', compact('data','totalKM', 'totalNM'));
+        return view('admin.tracks.index', compact('data','totalKM', 'totalNM','groupOptions'));
     }
 
     /**
@@ -96,6 +105,7 @@ class AdminTrackController extends Controller
                         foreach($item->segments as $segment) {
                             $track = Track::create([
 								'user_id'	=> $user->id,
+								'track_group_id' => $request->validated('track_group_id'),
                                 'name'  => $item->name,
                                 'start' => $segment->extensions->navionics_start_time,
                                 'end'   => $segment->extensions->navionics_end_time,

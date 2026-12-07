@@ -52,8 +52,8 @@ class Track extends Model
         'nm'    => 'decimal:1',
     ];
 
-	public function countPoints(): Attribute {
-		return Attribute::make(get: fn() => $this->points()->count());
+	protected static function booted() {
+		static::deleting(fn(self $model) => $model->points()->delete());
 	}
 
 	public function group() {

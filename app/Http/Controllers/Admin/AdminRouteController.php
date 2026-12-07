@@ -36,7 +36,16 @@ class AdminRouteController extends Controller
      */
     public function index()
     {
-        $query = Route::withCount('points')
+		$user = auth()->user();
+		$groupOptions = RouteGroup::select('id','name','year')
+			->where('user_id', '=', $user->id)
+			->orderBy('year')
+			->get()
+			->keyBy('id')
+			->map(fn (RouteGroup $group) => "{$group->name} ({$group->year})")
+			->prepend('-- Gruppe wählen --', '');
+
+		$query = Route::withCount('points')
 			->orderBy('created_at');
 		$totalKM = with(clone $query)->get('km')->pluck('km')->sum();
 		$totalNM = with(clone $query)->get('nm')->pluck('nm')->sum();
@@ -69,7 +78,7 @@ class AdminRouteController extends Controller
 			}
 		});
 
-        return view('admin.routes.index', compact('data','totalKM', 'totalNM'));
+        return view('admin.routes.index', compact('data','totalKM', 'totalNM','groupOptions'));
     }
 
 	public function create(Request $request) {
@@ -128,6 +137,7 @@ class AdminRouteController extends Controller
                         if($gpx->routes && count($gpx->routes) > 0) {
 							foreach ($gpx->routes as $gpxRoute) {
 								$route = Route::create([
+									'route_group_id' => $request->validated('route_group_id'),
 									'name'  => $gpxRoute->name,
 									'desc'  => $gpxRoute->desc,
 								]);

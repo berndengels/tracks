@@ -155,7 +155,7 @@ class AdminTrackGroupController extends Controller
      */
     public function destroy(TrackGroup $trackGroup)
     {
-		$trackGroup->tracks()->points()->delete();
+//		$trackGroup->tracks()->points()->delete();
 		$trackGroup->tracks()->delete();
 		$trackGroup->delete();
 
