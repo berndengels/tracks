@@ -61,8 +61,12 @@ class GeoJSON
 		return $data;
 	}
 
-    public static function getRouteFeatures($year, $speed = 5.0, $statTime = null)
+    public static function getRouteFeatures($year = null, $speed = 5.0, $statTime = null)
     {
+		if(! $year) {
+			return null;
+		}
+
 		$data = Route::select()
 			->whereRaw('YEAR(created_at) = ?', [$year])
 			->has('points')
@@ -218,8 +222,12 @@ class GeoJSON
             ]);
     }
 
-    public static function getMediaFeatures($year)
+    public static function getMediaFeatures($year = null)
     {
+		if (!$year) {
+			return null;
+		}
+
         return Media::orderBy('created')
             ->whereActive(true)
             ->whereRaw('YEAR(`created`) = ?', [$year])
@@ -241,15 +249,15 @@ class GeoJSON
             ]);
     }
 
-    public static function getTrackFeatures(int $modulo, int $year)
+    public static function getTrackFeatures(int $modulo, $year = null)
     {
-        return Track::with(['points'])
+		if(! $year) {
+			return null;
+		}
+
+		return Track::with(['points'])
             ->whereActive(true)
             ->whereRaw('YEAR(`start`) = ?', [$year])
-            ->whereHas('points', fn(Builder $q) => $q
-//                ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-//                ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
-            )
             ->orderBy('start')
             ->get()
             ->map(fn(Track $t) => [
@@ -262,9 +270,6 @@ class GeoJSON
                     'km'    => $t->km,
                     'nm'    => $t->nm,
                     'points' => $t->points()
-//                        ->whereRaw('stamp % ? = 0', [$modulo])
-//                        ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-//                        ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
                         ->orderBy('datetime')
                         ->get()
                         ->map(fn (TrackPoint $p) => [
@@ -276,15 +281,12 @@ class GeoJSON
                             'track_id'    => $t->id,
                             'nmSpeed' => $p->nmSpeed,
                             'kmSpeed' => $p->kmSpeed,
-                            'time' => $p->datetime->format('H:i')
+                            'time' => $p->datetime->format('d.m.Y H:i')
                         ])
                 ],
                 'geometry' => [
                     'type'  => 'LineString',
                     'coordinates'   => $t->points()
-//                        ->whereRaw('stamp % ? = 0', [$modulo])
-//                        ->whereBetween('lat', [$southWest['lat'], $northEast['lat']])
-//                        ->whereBetween('lng', [$southWest['lng'], $northEast['lng']])
                         ->orderBy('datetime')
                         ->get()
                         ->map(fn (TrackPoint $p, $idx) => [(float) $p->lng, (float) $p->lat])

@@ -36,16 +36,6 @@ class ApiTrackController extends ApiController
             $year       = $request->post('year', null);
 			$speed		= $request->post('speed', 5.0);
 			$modulo     = $this->limit;
-
-            if(! $year) {
-                return response()->json([
-                    'error'     => 'Bitte ein Jahr auswählen',
-                    'tracks'    => null,
-                    'media'     => null,
-					'routes'  	=> null,
-                ]);
-            }
-
             $trackName  = "Bernds Segeltörn $year";
 
             if($this->useCache) {
@@ -58,23 +48,23 @@ class ApiTrackController extends ApiController
                 $mediaFeatures  = GeoJSON::getMediaFeatures(year: $year);
             }
 
-            $routes = [
+            $routes = $routeFeatures ? [
                 'type'  => 'FeatureCollection',
                 'name'  =>  'TourPlanung',
                 'features'  => $routeFeatures,
-            ];
+            ] : null;
 
-            $tracks = [
+            $tracks = $trackFeatures ? [
                 'type'  => 'FeatureCollection',
                 'name'  =>  $trackName,
                 'features'  => $trackFeatures,
-            ];
+            ] : null;
 
-            $media = $mediaFeatures->count() > 0 ? collect([
+            $media = $mediaFeatures ? [
                 'type'  => 'FeatureCollection',
                 'name'  =>  $trackName,
                 'features'  => $mediaFeatures,
-            ]) : null;
+            ] : null;
 
             return response()->json([
                 'error'     => null,

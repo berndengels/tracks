@@ -1,20 +1,28 @@
 <template>
 	<div>
 		<div id="sailing-app" class="bg-dark text-light w-full">
-			<div v-if="featureName" class="collection-header row w-full">
+			<div class="collection-header row w-full">
 				<div class="col-9 float-start ms-0">
 					<div class="row">
 						<div class="col">
 							<div class="d-inline-block">
-								<select id="modus" v-model="selectedModus" class="form-select form-floating ms-3">
+								<select id="modus" v-model="selectedModus" class="form-select form-floating">
 									<option v-for="item in modusOptions" :key="item.val" v-html="item.label"
 									        :value="item.val"/>
+								</select>
+							</div>
+							<div class="d-inline-block ms-3 nowrap">
+								<label class="form-label d-inline-block" for="year-select">Segeljahr:</label>
+								<select id="year-select" v-model="selectedYear" class="form-select form-floating d-inline-block ms-3">
+									<option value="">-- Jahr wählen--</option>
+									<option v-for="option in yearOptions" :key="option.value" :value="option.value"
+									        v-html="option.label"/>
 								</select>
 							</div>
 						</div>
 						<div class="col">
 							<div class="d-inline-block">
-								<strong class="d-none d-md-inline">{{ featureName }}</strong>
+								<strong v-if="featureName" class="d-none d-md-inline">{{ featureName }}</strong>
 								<button id="trackSelector"
 								        class="btn btn-outline-light"
 								        type="button"
@@ -57,16 +65,17 @@
 						<VueSpinnerHourglass color="red" size="50" margin="auto"/>
 					</div>
 				</div>
-				<aside v-else>
+				<aside>
 					<div id="offcanvasTracks"
-					     class="offcanvas offcanvas-start text-bg-dark show"
+					     class="offcanvas offcanvas-start text-bg-dark"
 					     ref="myOffcanvas"
 					     :data-bs-scroll="true"
 					     :data-bs-backdrop="false"
 					     tabindex="-1"
-					     aria-labelledby="offcanvasScrollingLabel"
+					     aria-labelledby="offcanvasLabel"
 					>
 						<div class="offcanvas-header">
+							<h5 v-if="selectedModus && selectedYear" class="offcanvas-title" id="offcanvasLabel">{{ selectedYear }} ({{ selectedModus }})</h5>
 							<button type="button"
 							        class="btn-close text-light btn-close-white me-0"
 							        data-bs-dismiss="offcanvas"
@@ -75,17 +84,7 @@
 							</button>
 						</div>
 						<div offcanvas-body>
-							<div class="filter-bar">
-								<label for="year-select"><strong>Segeljahr:</strong></label>
-								<select id="year-select" v-model="selectedYear">
-									<option value="">-- Jahr wählen--</option>
-									<option v-for="option in yearOptions" :key="option.value" :value="option.value"
-									        v-html="option.label"/>
-								</select>
-							</div>
-
 							<div v-if="'track' === selectedModus">
-								<h3>Tracks {{ selectedYear }} ({{ yearlyTracks.length }})</h3>
 								<ul class="track-list">
 									<li
 										v-for="{ feature, stats } in yearlyTracks"
@@ -111,7 +110,7 @@
 							<div v-if="'route' === selectedModus"><h3>Routen {{ selectedYear }} ({{ allFeatures.length }})</h3>
 								<ul class="track-list">
 									<li
-										v-for="feature in yearlyPlanners"
+										v-for="feature in yearlyRoutes"
 										:key="feature.properties.id"
 										:class="{
 	                                        active: feature.properties.id === selectedRouteId,
@@ -143,7 +142,7 @@
 
 <script setup>
 const $ = require('jquery')
-import {ref, computed, watch, watchEffect, onMounted, onUnmounted, useTemplateRef, toRaw} from 'vue'
+import { ref, computed, watch, watchEffect, onMounted, onUnmounted, useTemplateRef, toRaw, nextTick } from 'vue'
 import axios from 'axios'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -189,7 +188,7 @@ const props = defineProps([
 	allMediaFeatures = ref([]),
 	allFeatures = ref([]),
 	totalDistanceNM = ref('0.00'),
-	modus = ref(null),
+//	modus = ref(null),
 	offcanvasEl = useTemplateRef('myOffcanvas'),
 	currentTourGeoJson = ref(null),
 	mapData = ref(null),
@@ -228,6 +227,9 @@ const fetchApi = async () => {
 		isLoading.value = true;
 
 		try {
+			removeTrackLayer()
+			removeRouteLayer()
+
 			if(geoJsonMediaLayer) {
 				geoJsonMediaLayer.remove()
 			}
@@ -237,8 +239,9 @@ const fetchApi = async () => {
 			}
 
 			const params = {
-				year: selectedYear.value ?? moment().year(),
+				year: selectedYear.value,
 			};
+
 			const resp = await axios.post(API_URL, params)
 
 			if (resp && resp.data) {
@@ -247,18 +250,12 @@ const fetchApi = async () => {
 					console.error(resp.data.error)
 				} else {
 					mapData.value = {
-						tracks: resp.data.tracks,
-						routes: resp.data.routes
+						tracks: resp.data.tracks && resp.data.tracks.features.length > 0 ? resp.data.tracks : null,
+						routes: resp.data.routes && resp.data.routes.features.length > 0 ? resp.data.routes : null,
+						media: resp.data.media && resp.data.media.features.length > 0 ? resp.data.media : null
 					}
-					if(! resp.data.media) {
-						if(geoJsonMediaLayer) {
-							geoJsonMediaLayer.remove()
-						}
-						if(markers.value) {
-							markers.value.clearLayers()
-						}
-					} else {
-						mapData.value.media = resp.data.media
+
+					if(mapData.value.media) {
 						map.createPane(mediaPaneName)
 						markers.value = new MarkerClusterGroup({
 							optios: {
@@ -268,16 +265,25 @@ const fetchApi = async () => {
 						})
 						map.getPane(mediaPaneName).style.zIndex = 10000;
 						map.getPane(mediaPaneName).style.pointerEvents = 'auto';
+					} else {
+						if(geoJsonMediaLayer) {
+							geoJsonMediaLayer.remove()
+						}
+						if(markers.value) {
+							markers.value.clearLayers()
+						}
 					}
 					setDataByModus()
 
-					if(offcanvasEl.value) {
-						const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
-						if(bsOffcanvas) {
-							bsOffcanvas.show()
-						}
-					}
+					await nextTick()
+
 					isLoading.value = false
+
+					// Bootstrap Offcanvas öffnen
+					if (selectedYear.value && selectedModus.value && offcanvasEl.value) {
+						const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+						bsOffcanvas.show()
+					}
 				}
 			} else {
 				errorMsg.value = 'Fehler: keine Daten erhalten!'
@@ -297,7 +303,7 @@ const fetchApi = async () => {
 			feature,
 			stats: getTrackStats(feature)
 		}))),
-	yearlyPlanners = computed(() => allFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
+	yearlyRoutes = computed(() => allFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
 	getTrackStats = (feature) => {
 		const props = feature.properties || {},
 			km = parseFloat(props.km) || 0,
@@ -391,10 +397,12 @@ const fetchApi = async () => {
 				if (geoJsonRoutenLayer) {
 					geoJsonRoutenLayer.remove()
 				}
-				featureName.value = mapData.value.tracks.name || ''
+				featureName.value = mapData.value.tracks ? mapData.value.tracks.name : ''
 
-				allTrackFeatures.value = Array.isArray(data.tracks.features) ? data.tracks.features : []
-				renderGeoJsonTrackLayer(allTrackFeatures.value)
+				if(data.tracks) {
+					allTrackFeatures.value = Array.isArray(data.tracks.features) ? data.tracks.features : []
+					renderGeoJsonTrackLayer(allTrackFeatures.value)
+				}
 
 				if(data.media) {
 					allMediaFeatures.value = Array.isArray(data.media.features) ? data.media.features : []
@@ -409,8 +417,10 @@ const fetchApi = async () => {
 					markers.value.clearLayers()
 				}
 
-				featureName.value = mapData.value.routes.name || ''
-				allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				featureName.value = mapData.value.routes ?  mapData.value.routes.name : ''
+				if(data.routes) {
+					allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				}
 				break
 			case 'RouteGroups':
 				if (geoJsonMediaLayer) {
@@ -429,8 +439,10 @@ const fetchApi = async () => {
 					markers.value.clearLayers()
 				}
 
-				featureName.value = mapData.value.routes.name || ''
-				allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				featureName.value = mapData.value.routes ? mapData.value.routes.name : ''
+				if(data.routes) {
+					allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+				}
 				break
 		}
 	},
@@ -500,6 +512,17 @@ const fetchApi = async () => {
 			map.removeLayer(layerGroup);
 			geoJsonRoutenLayer = null
 			layerGroup = null;
+		}
+		selectedRouteId.value = null
+		currentTourGeoJson.value = null
+	},
+	removeTrackLayer = () => {
+		if (map && geoJsonTrackLayer) {
+//			layerGroup.clearLayers();
+//			map.removeLayer(layerGroup);
+			geoJsonTrackLayer.remove()
+			geoJsonTrackLayer = null
+//			layerGroup = null;
 		}
 		selectedRouteId.value = null
 		currentTourGeoJson.value = null
@@ -626,14 +649,14 @@ const fetchApi = async () => {
 	handleEachTrackFaeture = (feature, layer) => {
 		feature.properties.points.forEach(p => {
 			let popupHtml = `
-            <div style="min-width: 195px; font-family: system-ui, sans-serif;">
+            <div class="bg-dark text-light">
                 <strong>${p.name}</strong><br>
                 <strong>Zeit: </strong>${p.time} Uhr<br>
                 <strong>Speed: </strong>${p.kmSpeed} km/h, ${p.nmSpeed} kn<br>
             </div>`;
 			const marker = L.circleMarker(p.latlng, {
-				stroke: false,
-				radius: 6,
+				stroke: true,
+				radius: 8,
 				opacity: 0,
 				fillOpacity: 0,
 				className: 'track-point',
@@ -966,14 +989,6 @@ onMounted(() => {
 		nautic: true
 	}).addTo(map);
 
-	if(geoJsonMediaLayer) {
-		geoJsonMediaLayer.remove()
-	}
-
-	if(markers.value) {
-		markers.value.clearLayers()
-	}
-
 	fetchApi()
 })
 onUnmounted(() => {
@@ -990,28 +1005,23 @@ aside {
 		max-width: 100%;
 	}
 }
-
 #offcanvasTracks {
 	margin-top: 55px;
 	padding: 10px;
 	overflow-y: scroll;
 }
-
 #modus {
 	width: 130px;
 }
-
 #tracks {
 	width: 100%;
 	height: 100%;
 }
-
 #map {
 	width: 100%;
 	height: 95%;
 	margin: 0;
 }
-
 #loader {
 	position: absolute;
 	width: 100%;
@@ -1019,52 +1029,43 @@ aside {
 	margin: auto;
 	z-index: 10000;
 	background-color: transparent;
-
 	div {
 		font-size: 1.6rem;
 		font-weight: bold;
 		color: red;
 	}
 }
-
 .leaflet-control-draw-measure {
 	background-image: url("/images/measure-control.svg");
 }
-
 #sailing-app {
 	display: block;
 	width: 100%;
 	height: 100%;
 	padding: 0;
 	font-family: system-ui, sans-serif;
-
 	.collection-header {
 		padding: 10px 10px;
-
 		strong {
 			margin-left: 10px;
 			font-size: 1.35rem;
 			color: white;
 		}
-
 		#trackSelector {
 			margin-top: -5px;
 			margin-left: 20px;
 		}
 	}
 }
-
 .error-banner {
 	background: #fee2e2;
 	padding: 10px 14px;
 	border-radius: 6px;
 	border: 1px solid #f87171;
 	text-align: center;
-
 	span {
 		color: #991b1b;
 	}
-
 	table {
 		tr {
 			td, th {
@@ -1074,7 +1075,6 @@ aside {
 		}
 	}
 }
-
 .sailing-dashboard {
 	display: flex;
 	@include media('<tablet') {
@@ -1086,20 +1086,17 @@ aside {
 	overflow: hidden;
 	background-color: transparent;
 }
-
 .filter-bar {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 16px;
 }
-
 .filter-bar select {
 	padding: 6px 10px;
 	border-radius: 4px;
 	border: 1px solid #94a3b8;
 }
-
 .track-list {
 	list-style: none;
 	padding: 0;
@@ -1108,7 +1105,6 @@ aside {
 	flex-direction: column;
 	gap: 8px;
 }
-
 .track-list li {
 	padding: 10px 12px;
 	background: #ffffff;
@@ -1117,61 +1113,51 @@ aside {
 	cursor: pointer;
 	transition: all 0.15s ease;
 }
-
 .track-list li:hover,
 .track-list li.hovered {
 	border-color: #0284c7;
 	background: #f0f9ff;
 }
-
 .track-list li.active {
 	border-color: #7c3aed;
 	background: #f5f3ff;
 	box-shadow: 0 0 0 1px #7c3aed;
 }
-
 .track-title {
 	font-weight: 600;
 	font-size: 0.95rem;
 	color: #0f172a;
-
 	span {
 		font-weight: normal;
 	}
 }
-
 .track-meta {
 	font-size: 0.82rem;
 	color: #334155;
 	margin-top: 4px;
 }
-
 .track-date {
 	font-size: 0.78rem;
 	color: #64748b;
 	margin-top: 2px;
 }
-
 .track-details-panel {
 	background: #f8fafc;
 	border: 1px solid #cbd5e1;
 	border-radius: 8px;
 	padding: 16px;
 }
-
 .details-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 12px;
 }
-
 .details-header h4 {
 	margin: 0;
 	font-size: 1.1rem;
 	color: #0f172a;
 }
-
 .close-btn {
 	background: transparent;
 	border: 1px solid #cbd5e1;
@@ -1180,13 +1166,11 @@ aside {
 	cursor: pointer;
 	font-size: 0.85rem;
 }
-
 .stats-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 	gap: 12px;
 }
-
 .stat-box {
 	background: #ffffff;
 	border: 1px solid #e2e8f0;
@@ -1195,19 +1179,16 @@ aside {
 	display: flex;
 	flex-direction: column;
 }
-
 .stat-label {
 	font-size: 0.78rem;
 	color: #64748b;
 }
-
 .stat-value {
 	font-size: 1.05rem;
 	font-weight: 600;
 	color: #0f172a;
 	margin-top: 2px;
 }
-
 /* Der äußere Rahmen des Video-Overlays */
 .media-modal-backdrop {
 	position: absolute;
@@ -1221,7 +1202,6 @@ aside {
 	align-items: center;
 	justify-content: center;
 }
-
 .media-modal-container {
 	width: 800px; /* Feste Breite */
 	max-width: 90%; /* Fallback für sehr kleine Bildschirme */
@@ -1233,7 +1213,6 @@ aside {
 	display: flex !important;
 	flex-direction: column !important; /* Zwingt Header und Video untereinander */
 	overflow: hidden;
-
 	video, img {
 		width: 100%;
 		height: 100%;
@@ -1242,7 +1221,6 @@ aside {
 		clear: both;
 	}
 }
-
 .media-modal-header {
 	width: 100%;
 	box-sizing: border-box;
@@ -1253,7 +1231,6 @@ aside {
 	padding: 10px 14px;
 	background-color: #2c2c2c;
 	border-bottom: 1px solid #444;
-
 	h5 {
 		margin: 0;
 		padding: 0;
@@ -1268,7 +1245,6 @@ aside {
 		padding-right: 12px;
 	}
 }
-
 .media-close-btn {
 	display: inline-block;
 	float: right;
@@ -1286,11 +1262,9 @@ aside {
 	flex-shrink: 0;
 	padding: 0;
 }
-
 .media-close-btn:hover {
 	color: #cc0000;
 }
-
 /* Standard-Padding entfernen, damit das Bild bündig abschließt */
 .dark-card-popup .leaflet-popup-content-wrapper {
 	min-width: 250px;
@@ -1302,18 +1276,15 @@ aside {
 	border: 1px solid #334155;
 	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
-
 .dark-card-popup .leaflet-popup-content {
 	margin: 0;
 	width: 100% !important;
 	font-family: system-ui, -apple-system, sans-serif;
 }
-
 .dark-card-popup .leaflet-popup-tip {
 	background: #0f172a;
 	border: 1px solid #334155;
 }
-
 /* Schließen-Button über dem Bild gut sichtbar machen */
 .dark-card-popup .leaflet-popup-close-button {
 	color: #ffffff;
@@ -1327,12 +1298,10 @@ aside {
 	right: 8px;
 	padding: 0;
 }
-
 .dark-card-popup .leaflet-popup-close-button:hover {
 	background: #0f172a;
 	color: #38bdf8;
 }
-
 /* Karten-Inhalt */
 .popup-card-img {
 	width: 100%;
@@ -1340,11 +1309,9 @@ aside {
 	object-fit: cover;
 	display: block;
 }
-
 .popup-card-body {
 	padding: 14px 16px;
 }
-
 .popup-badge {
 	display: inline-block;
 	background: #0284c7;
@@ -1355,17 +1322,20 @@ aside {
 	border-radius: 999px;
 	margin-bottom: 6px;
 }
-
 .popup-card-body h4 {
 	margin: 0 0 4px;
 	font-size: 16px;
 	color: #ffffff;
 }
-
 .popup-card-body p {
 	margin: 0;
 	font-size: 13px;
 	line-height: 1.4;
 	color: #94a3b8;
+}
+.leaflet-popup-content-wrapper {
+	background-color: #212529;
+	min-width: 195px;
+	font-family: system-ui, sans-serif
 }
 </style>

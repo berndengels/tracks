@@ -3,11 +3,11 @@
 @section('main')
     <x-form class="form-floatingm-3" method="post" action="{{ route('admin.media.store') }}" enctype="multipart/form-data">
         <div class="row">
-            <div class="col-sm-12 col-lg-6">
+            <div class="col-sm-12 col-lg-4">
                 <x-form-input floating type="text" name="name" label="Name" />
-                <x-form-input floating type="file" name="medium" label="Upload" />
+                <x-form-input floating type="file" class="mt-3" name="medium" label="Upload" />
             </div>
-            <div class="col-sm-12 col-lg-6">
+            <div class="col-sm-12 col-lg-8">
                 <x-form-submit floating label="Speichern" />
             </div>
         </div>

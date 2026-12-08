@@ -38,7 +38,6 @@ class StoreMediaRequest extends AdminRequest
                     $created = Gis::getVideoCreationDate($filename);
                     $this->request->set('lat', $lat);
                     $this->request->set('lng', $lng);
-//                    $this->request->set('pos', new Point($lat, $lng));
                 $this->request->set('created', $created);
                     break;
                 case 'image/jpeg':
@@ -54,7 +53,6 @@ class StoreMediaRequest extends AdminRequest
                     $lng = Gis::getLngDecimal($gps['GPSLongitude'], $gps['GPSLongitudeRef']);
                     $this->request->set('lat', $lat);
                     $this->request->set('lng', $lng);
-//                    $this->request->set('pos', new Point($lat, $lng));
                     $this->request->set('created', $created);
                     break;
             }

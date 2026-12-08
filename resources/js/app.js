@@ -1,5 +1,6 @@
 import toastr from 'toastr';
 import axios from "axios";
+import { Offcanvas, Button } from "bootstrap";
 
 window.toastr = toastr;
 
@@ -7,7 +8,7 @@ axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 axios.defaults.baseURL = process.env.MIX_API_URL;
 axios.defaults.withCredentials = true;
 window.axios = axios;
-
+/*
 try {
     //	require('bootstrap');
 //    require('bootstrap/js/dist/carousel');
@@ -25,6 +26,7 @@ try {
 } catch (e) {
     console.error(e)
 }
+*/
 
 window.$ = window.jQuery = jQuery = $ = require('jquery');
 
