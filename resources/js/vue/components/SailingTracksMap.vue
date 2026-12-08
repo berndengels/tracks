@@ -3,45 +3,37 @@
 		<div id="sailing-app" class="bg-dark text-light w-full">
 			<div class="collection-header row w-full">
 				<div class="col-9 float-start ms-0">
-					<div class="row">
-						<div class="col">
-							<div class="d-inline-block">
-								<select id="modus" v-model="selectedModus" class="form-select form-floating">
-									<option v-for="item in modusOptions" :key="item.val" v-html="item.label"
-									        :value="item.val"/>
-								</select>
-							</div>
-							<div class="d-inline-block ms-3 nowrap">
-								<label class="form-label d-inline-block" for="year-select">Segeljahr:</label>
-								<select id="year-select" v-model="selectedYear" class="form-select form-floating d-inline-block ms-3">
-									<option value="">-- Jahr wählen--</option>
-									<option v-for="option in yearOptions" :key="option.value" :value="option.value"
-									        v-html="option.label"/>
-								</select>
+					<div class="d-flex flex-row justify-content-evenly">
+						<div class="ms-2">
+							<select id="modus" v-model="selectedModus" class="form-select form-floating cursor-pointer">
+								<option v-for="item in modusOptions" :key="item.val" v-html="item.label"
+								        :value="item.val"/>
+							</select>
+						</div>
+						<div class="ms-2">
+							<label v-if="!isMobile" class="form-label" for="year-select">Jahr:</label>
+							<select id="year-select" v-model="selectedYear" class="form-select form-floating cursor-pointer" style="min-width: 100px;">
+								<option value="">--Jahr wählen--</option>
+								<option v-for="option in yearOptions" :key="option.value" :value="option.value"
+								        v-html="option.label"/>
+							</select>
+						</div>
+						<div class="ms-0 mt-1">
+							<strong v-if="featureName" class="d-none d-md-inline">{{ featureName }}</strong>
+							<button id="trackSelector"
+							        class="btn btn-outline-light cursor-pointer ms-2"
+							        type="button"
+							        data-bs-toggle="offcanvas"
+							        data-bs-target="#offcanvasTracks"
+							        aria-controls="offcanvasTracks"
+							>Menu
+							</button>
+						</div>
+						<div v-if="!isMobile" class="">
+							<div v-if="duration" class="text-end mx-0 px-0 me-3">
+								<span class="text-light align-middle fa-align-right ms-3 rem08">Duration: {{ duration }} sec</span>
 							</div>
 						</div>
-						<div class="col">
-							<div class="d-inline-block">
-								<strong v-if="featureName" class="d-none d-md-inline">{{ featureName }}</strong>
-								<button id="trackSelector"
-								        class="btn btn-outline-light"
-								        type="button"
-								        data-bs-toggle="offcanvas"
-								        data-bs-target="#offcanvasTracks"
-								        aria-controls="offcanvasTracks"
-								>Menu
-								</button>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="col-3 float-end">
-					<div class="stats-bar">
-					</div>
-					<div v-if="duration" class="text-end me-3">
-                        <span class="text-light align-middle fa-align-right ms-3 rem08">Duration: {{
-		                        duration
-	                        }} sec</span>
 					</div>
 				</div>
 			</div>
@@ -84,6 +76,7 @@
 							</button>
 						</div>
 						<div offcanvas-body>
+							<div v-if="!selectedYear"><h6>Bitte erst ein Jahr auswählen</h6></div>
 							<div v-if="'track' === selectedModus">
 								<ul class="track-list">
 									<li
@@ -194,7 +187,7 @@ const props = defineProps([
 	mapData = ref(null),
 	errorMsg = ref(null),
 	errorResponse = ref(null),
-	selectedYear = ref(null),
+	selectedYear = ref(''),
 	selectedModus = ref('track'),
 	hoveredTrackId = ref(null),
 	hoveredPlannerId = ref(null),

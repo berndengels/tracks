@@ -1,6 +1,5 @@
 import toastr from 'toastr';
 import axios from "axios";
-import { Offcanvas, Button } from "bootstrap";
 
 window.toastr = toastr;
 
