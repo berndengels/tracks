@@ -76,7 +76,7 @@
 							        aria-label="Close">
 							</button>
 						</div>
-						<div offcanvas-body>
+						<div class="offcanvas-body">
 							<div v-if="!selectedYear"><h6>Bitte erst ein Jahr auswählen</h6></div>
 							<div v-if="'track' === selectedModus">
 								<ul class="track-list">
@@ -136,7 +136,7 @@
 
 <script setup>
 const $ = require('jquery')
-import { ref, computed, watch, watchEffect, onMounted, onUnmounted, useTemplateRef, toRaw, nextTick } from 'vue'
+import { ref, computed, watch, watchEffect, onMounted, onUnmounted, useTemplateRef, toRaw } from 'vue'
 import axios from 'axios'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -182,7 +182,6 @@ const props = defineProps([
 	allMediaFeatures = ref([]),
 	allRouteFeatures = ref([]),
 	offcanvasEl = useTemplateRef('myOffcanvas'),
-	msgEl = useTemplateRef('msg'),
 	currentRouteGeoJson = ref(null),
 	mapData = ref(null),
 	errorMsg = ref(null),
@@ -192,7 +191,6 @@ const props = defineProps([
 	hoveredTrackId = ref(null),
 	hoveredPlannerId = ref(null),
 	mapContainer = ref(null),
-	averageSpeedKnots = ref(5.0),
 	year = ref(moment().year()),
 	selectedTrackId = ref(null),
 	selectedRouteId = ref(null),
@@ -209,7 +207,6 @@ let map = null,
 	geoJsonRoutenLayer = null,
 	geoJsonMediaLayer = null,
 	segments = [],
-	waypointMarkers = [],
 	layerGroup = null;
 
 // --- API-Request per Axios-POST ---
@@ -248,12 +245,7 @@ const fetchApi = async () => {
 
 					if(mapData.value.media) {
 						map.createPane(mediaPaneName)
-						markers.value = new MarkerClusterGroup({
-							optios: {
-								zIndex: 1000,
-								clusterPane: mediaPaneName,
-							}
-						})
+						markers.value = new MarkerClusterGroup()
 						map.getPane(mediaPaneName).style.zIndex = 10000;
 						map.getPane(mediaPaneName).style.pointerEvents = 'auto';
 					} else {
@@ -494,6 +486,12 @@ const fetchApi = async () => {
 		if (geoJsonRoutenLayer.getBounds().isValid()) {
 			map.fitBounds(geoJsonRoutenLayer.getBounds());
 		}
+
+		const offcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+		if(offcanvas && isMobile && currentRouteGeoJson.value) {
+			offcanvas.hide()
+		}
+
 	},
 	handleEachRouteFeature = (feature) => {
 		if (!feature?.properties?.points) return;
@@ -519,8 +517,6 @@ const fetchApi = async () => {
 				radius: isMobile ? 8 : 4,
 				opacity: 1,
 				fillOpacity: 1,
-				zIndex: 2000,
-				bubblingPointerEvents: true,
 				pane: routePointPaneName,
 			});
 			marker
@@ -558,7 +554,6 @@ const fetchApi = async () => {
 				opacity: 0,
 				fillOpacity: 0,
 				className: 'track-point',
-				bubblingPointerEvents: true,
 				pane: routePaneName,
 			})
 			marker.bindPopup(popupHtml)
@@ -577,9 +572,9 @@ const fetchApi = async () => {
 			},
 		})
 	},
-	handleEachMediaFeature = (feature, layer) => {
+	handleEachMediaFeature = (feature) => {
 		const props = feature.properties,
-			marker = L.marker(feature.geometry.coordinates, {zIndex: 10});
+			marker = L.marker(feature.geometry.coordinates);
 
 		markers.value.addLayer(marker)
 		marker.on('click', () => {
@@ -647,7 +642,12 @@ const fetchApi = async () => {
 				map.fitBounds(bounds);
 			})
 		}
+
 		if (selectedTrackId.value) {
+			const offcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+			if(isMobile) {
+				offcanvas.hide()
+			}
 			if (zoomToTrack && geoJsonTrackLayer) {
 				geoJsonTrackLayer.eachLayer((layer) => {
 					if (layer.feature?.properties?.id === id) {
@@ -750,7 +750,7 @@ const fetchApi = async () => {
 		};
 	};
 
-watch(mapData, (newVal) => {
+watch(mapData, () => {
 	if(selectedModus.value && selectedYear.value) {
 		const offcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
 
@@ -778,7 +778,7 @@ watch(mapData, (newVal) => {
 		}
 	}
 })
-watch(selectedYear, (year) => {
+watch(selectedYear, () => {
 	fetchApi()
 })
 watch(selectedModus, (newVal, oldVal) => {
@@ -841,7 +841,7 @@ onMounted(() => {
 	}).addTo(map)
 
 	const openSeaMapLayer = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
-		attribution: '&copy; <a href="http://www.openseamap.org">OpenSeaMap</a>',
+		attribution: '&copy; <a href="https://www.openseamap.org">OpenSeaMap</a>',
 		zIndex: 100
 	}).addTo(map)
 
@@ -890,7 +890,6 @@ onUnmounted(() => {
 	padding: 10px;
 	border-radius: 10px;
 	line-height: 30px;
-	margin: auto;
 	z-index: 2000;
 }
 aside {
@@ -994,66 +993,52 @@ aside {
 	border-radius: 4px;
 	border: 1px solid #94a3b8;
 }
-.track-list {
+ul.track-list {
 	list-style: none;
 	padding: 0;
 	margin: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-}
-.track-list li {
-	padding: 10px 12px;
-	background: #ffffff;
-	border: 1px solid #e2e8f0;
-	border-radius: 6px;
-	cursor: pointer;
-	transition: all 0.15s ease;
-}
-.track-list li:hover,
-.track-list li.hovered {
-	border-color: #0284c7;
-	background: #f0f9ff;
-}
-.track-list li.active {
-	border-color: #7c3aed;
-	background: #f5f3ff;
-	box-shadow: 0 0 0 1px #7c3aed;
-}
-.track-title {
-	font-weight: 600;
-	font-size: 0.95rem;
-	color: #0f172a;
-	span {
-		font-weight: normal;
+	li {
+		padding: 10px 12px;
+		background: #fff;
+		border: 1px solid #e2e8f0;
+		border-radius: 6px;
+		cursor: pointer;
+		transition: all 0.15s ease;
+		.track-title {
+			font-weight: 600;
+			font-size: 0.95rem;
+			color: #0f172a;
+			span {
+				font-weight: normal;
+			}
+		}
+		.track-meta {
+			font-size: 0.82rem;
+			color: #334155;
+			margin-top: 4px;
+		}
+		.track-date {
+			font-size: 0.78rem;
+			color: #64748b;
+			margin-top: 2px;
+		}
+		&:hover, &.hovered {
+			border-color: #c00;
+			background: #f0f9ff;
+		}
+		&.active {
+			color: #fff;
+			border-color: #c00;
+			background: #f00;
+			box-shadow: 0 0 0 1px #c00;
+			.track-title, .track-meta, .track-date {
+				color: #fff;
+			}
+		}
 	}
-}
-.track-meta {
-	font-size: 0.82rem;
-	color: #334155;
-	margin-top: 4px;
-}
-.track-date {
-	font-size: 0.78rem;
-	color: #64748b;
-	margin-top: 2px;
-}
-.track-details-panel {
-	background: #f8fafc;
-	border: 1px solid #cbd5e1;
-	border-radius: 8px;
-	padding: 16px;
-}
-.details-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 12px;
-}
-.details-header h4 {
-	margin: 0;
-	font-size: 1.1rem;
-	color: #0f172a;
 }
 .close-btn {
 	background: transparent;
