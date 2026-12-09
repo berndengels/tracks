@@ -147,7 +147,7 @@ import "leaflet.measurecontrol";
 import {VueSpinnerHourglass} from 'vue3-spinners';
 import {isMobile} from '@basitcodeenv/vue3-device-detect'
 import TourCalculationPanel from "c@/RouteCalculationPanel.vue";
-import { Offcanvas } from "bootstrap"
+import { Offcanvas, Alert } from "bootstrap"
 import moment from "moment";
 
 moment.locale('de');
@@ -179,6 +179,7 @@ const props = defineProps([
 	allMediaFeatures = ref([]),
 	allRouteFeatures = ref([]),
 	offcanvasEl = useTemplateRef('myOffcanvas'),
+	msgEl = useTemplateRef('msg'),
 	currentRouteGeoJson = ref(null),
 	mapData = ref(null),
 	errorMsg = ref(null),
@@ -193,6 +194,7 @@ const props = defineProps([
 	selectedTrackId = ref(null),
 	selectedRouteId = ref(null),
 	markers = ref(null),
+	message = ref(null),
 	mediaPaneName = 'mediaPane',
 	routePaneName = 'routePane',
 	routePointPaneName = 'routePointPane',
@@ -793,14 +795,27 @@ const fetchApi = async () => {
 		};
 	};
 
-// Wenn der Nutzer die Geschwindigkeit in Knoten ändert -> Tooltips aktualisieren
-watch(selectedYear, () => {
+watch(mapData, (newVal, oldVal) => {
+	if(selectedModus.value && selectedYear.value) {
+		if(! newVal.tracks) {
+			myMessage(`Keine Tracks für ${selectedYear.value} vorhanden!`, 'error')
+		}
+		if(! newVal.routes) {
+			myMessage(`Keine Routen für ${selectedYear.value} vorhanden!`, 'error')
+		}
+	}
+})
+watch(selectedYear, (year) => {
 	switch (selectedModus.value) {
 		case 'track':
-//			allTrackFeatures.value = []
+			if(!mapData.value.tracks) {
+				message.value = `Keine Tracks für ${year} vorhanden!`
+			}
 			break
 		case 'route':
-//			allRouteFeatures.value = []
+			if(!mapData.value.routes) {
+				message.value = `Keine Routen für ${year} vorhanden!`
+			}
 			break
 	}
 	fetchApi()
@@ -906,7 +921,7 @@ onMounted(() => {
 		imperial: false,
 		nautic: true
 	}).addTo(map);
-
+	myMessage('Bitte erst ein Jahr auswählen!')
 	fetchApi()
 })
 onUnmounted(() => {
@@ -915,6 +930,20 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
+#msg {
+	position: absolute;
+	display: block;
+	top: 80px;
+	left: 50%;
+	width: 300px;
+	margin-left: -150px !important;
+	height: auto;
+	padding: 10px;
+	border-radius: 10px;
+	line-height: 30px;
+	margin: auto;
+	z-index: 2000;
+}
 aside {
 	max-width: 400px;
 	background-color: transparent;

@@ -3,6 +3,7 @@
 @import '~@fortawesome/fontawesome-free/scss/regular';
 @import '~@fortawesome/fontawesome-free/scss/solid';
 @import '~@fortawesome/fontawesome-free/scss/brands';
+@import "toastr";
 @import "~include-media";
 @import 'variables';
 
@@ -137,4 +138,8 @@ select[multiple] {
 }
 [draggable=false] {
     cursor: not-allowed;
+}
+.toast-top-center {
+    top: 100px;
+    opacity: 1;
 }
