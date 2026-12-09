@@ -142,4 +142,7 @@ select[multiple] {
 .toast-top-center {
     top: 100px;
     opacity: 1;
+    @include media('<tablet') {
+        width: 100%;
+    }
 }

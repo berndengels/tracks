@@ -23,8 +23,10 @@
 							        class="btn btn-outline-light cursor-pointer ms-2"
 							        type="button"
 							        data-bs-toggle="offcanvas"
-							        data-bs-target="#offcanvasTracks"
-							        aria-controls="offcanvasTracks"
+							        data-bs-target="#myOffcanvas
+"
+							        aria-controls="myOffcanvas
+"
 							>Menu</button>
 						</div>
 						<div v-if="!isMobile">
@@ -55,8 +57,8 @@
 						<VueSpinnerHourglass color="red" size="50" margin="auto"/>
 					</div>
 				</div>
-				<aside>
-					<div id="offcanvasTracks"
+				<aside v-show="showAside">
+					<div id="myOffcanvas"
 					     class="offcanvas offcanvas-start text-bg-dark"
 					     ref="myOffcanvas"
 					     :data-bs-scroll="true"
@@ -69,7 +71,8 @@
 							<button type="button"
 							        class="btn-close text-light btn-close-white me-0"
 							        data-bs-dismiss="offcanvas"
-							        data-bs-target="#offcanvasTracks"
+							        data-bs-target="#myOffcanvas
+"
 							        aria-label="Close">
 							</button>
 						</div>
@@ -193,6 +196,7 @@ const props = defineProps([
 	year = ref(moment().year()),
 	selectedTrackId = ref(null),
 	selectedRouteId = ref(null),
+	showAside = ref(false),
 	markers = ref(null),
 	message = ref(null),
 	mediaPaneName = 'mediaPane',
@@ -261,16 +265,7 @@ const fetchApi = async () => {
 						}
 					}
 					setDataByModus()
-
-					await nextTick()
-
 					isLoading.value = false
-
-					// Bootstrap Offcanvas öffnen
-					if (selectedYear.value && selectedModus.value && offcanvasEl.value) {
-						const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
-						bsOffcanvas.show()
-					}
 				}
 			} else {
 				errorMsg.value = 'Fehler: keine Daten erhalten!'
@@ -333,20 +328,6 @@ const fetchApi = async () => {
 		const id = feature.properties.id,
 			isSelected = id === selectedTrackId.value,
 			isHovered = id === hoveredTrackId.value;
-
-		if (isSelected) {
-			return {color: '#f00', weight: 6, opacity: 1}
-		}
-		if (isHovered) {
-			return {color: '#f80', weight: 5, opacity: 0.9}
-		}
-
-		return {color: '#1e3a8a', weight: 5, opacity: 0.9, zIndex: 1000}
-	},
-	getRoutesStyle = (feature) => {
-		const id = feature.properties.id,
-			isSelected = id === selectedRouteId.value,
-			isHovered = id === hoveredPlannerId.value;
 
 		if (isSelected) {
 			return {color: '#f00', weight: 6, opacity: 1}
@@ -440,13 +421,6 @@ const fetchApi = async () => {
 */
 				break
 		}
-	},
-	formatLegTime = (nm) => {
-		if (!averageSpeedKnots.value || averageSpeedKnots.value <= 0) return '-';
-		const hrs = nm / averageSpeedKnots.value;
-		const h = Math.floor(hrs);
-		const m = Math.round((hrs - h) * 60);
-		return `${h}h ${String(m).padStart(2, '0')}m`;
 	},
 	getMediaStyle = () => {
 		return {opacity: 1}
@@ -648,25 +622,6 @@ const fetchApi = async () => {
 		map.addLayer(markers.value);
 	},
 	// routen
-	createSegmentLayer = (latlngs, insertIndex = null) => {
-		const segment = L.polyline(latlngs, {
-			color: '#0284c7',
-			weight: 5,       // Etwas breiter für leichteres MouseOver
-			opacity: 0.85
-		}).addTo(map);
-
-		if (insertIndex !== null) {
-			segments.splice(insertIndex, 0, segment);
-		} else {
-			segments.push(segment);
-		}
-
-		// Visuelles Feedback beim Hovern über die Linie
-		segment.on('mouseover', () => segment.setStyle({color: '#0369a1', weight: 7}));
-		segment.on('mouseout', () => segment.setStyle({color: '#0284c7', weight: 5}));
-
-		return segment;
-	},
 	updateLayerStyles = () => {
 		if (!geoJsonTrackLayer) return
 		geoJsonTrackLayer.eachLayer((layer) => {
@@ -681,7 +636,7 @@ const fetchApi = async () => {
 	},
 	selectTrack = (id, zoomToTrack = true) => {
 		selectedTrackId.value = selectedTrackId.value === id ? null : id
-		const myOffcanvas = document.getElementById('offcanvasTracks');
+		const myOffcanvas = document.getElementById('myOffcanvas');
 
 		if (myOffcanvas) {
 			myOffcanvas.addEventListener('hidden.bs.offcanvas', () => {
@@ -795,43 +750,37 @@ const fetchApi = async () => {
 		};
 	};
 
-watch(mapData, (newVal, oldVal) => {
+watch(mapData, (newVal) => {
 	if(selectedModus.value && selectedYear.value) {
-		if(! newVal.tracks) {
-			myMessage(`Keine Tracks für ${selectedYear.value} vorhanden!`, 'error')
-		}
-		if(! newVal.routes) {
-			myMessage(`Keine Routen für ${selectedYear.value} vorhanden!`, 'error')
+		const offcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
+
+		switch (selectedModus.value) {
+			case 'track':
+				if(mapData.value.tracks) {
+					showAside.value = true
+					offcanvas.show()
+				} else {
+					showAside.value = false
+					offcanvas.hide()
+					myMessage(`Keine Tracks für ${selectedYear.value} vorhanden!`, 'error')
+				}
+				break
+			case 'route':
+				if(mapData.value.routes) {
+					showAside.value = true
+					offcanvas.show()
+				} else {
+					offcanvas.hide()
+					showAside.value = false
+					myMessage(`Keine Routen für ${selectedYear.value} vorhanden!`, 'error')
+				}
+				break
 		}
 	}
 })
 watch(selectedYear, (year) => {
-	switch (selectedModus.value) {
-		case 'track':
-			if(!mapData.value.tracks) {
-				message.value = `Keine Tracks für ${year} vorhanden!`
-			}
-			break
-		case 'route':
-			if(!mapData.value.routes) {
-				message.value = `Keine Routen für ${year} vorhanden!`
-			}
-			break
-	}
 	fetchApi()
 })
-/*
-watch(selectedRouteId, () => {
-	if (selectedRouteId.value) {
-//		currentRouteGeoJson.value = mapData.value.routes.features.find(item => item.properties.id === id)
-		if (isMobile) {
-			const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
-			bsOffcanvas.hide()
-		}
-		fetchApi()
-	}
-})
-*/
 watch(selectedModus, (newVal, oldVal) => {
 	console.info(oldVal, newVal)
 	switch (oldVal) {
@@ -952,7 +901,8 @@ aside {
 		max-width: 100%;
 	}
 }
-#offcanvasTracks {
+#myOffcanvas
+ {
 	margin-top: 55px;
 	padding: 10px;
 	overflow-y: scroll;
