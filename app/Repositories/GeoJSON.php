@@ -249,7 +249,7 @@ class GeoJSON
             ]);
     }
 
-    public static function getTrackFeatures(int $modulo, $year = null)
+    public static function getTrackFeatures($year = null)
     {
 		if(! $year) {
 			return null;

@@ -44,7 +44,7 @@ class AdminTrackController extends Controller
         $data = $query->paginate($this->paginationLimit);
 
         $query->get()->each(function (Track $t) {
-            if(!$t->km || !$t->nm) {
+            if(!$t->km || 0 === $t->km || !$t->nm || 0 === !$t->nm) {
                 $points = TrackPoint::whereTrackId($t->id)
                     ->orderBy('datetime')
                     ->get();

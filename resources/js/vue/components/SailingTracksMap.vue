@@ -11,7 +11,6 @@
 							</select>
 						</div>
 						<div class="ms-2">
-							<label v-if="!isMobile" class="form-label" for="year-select">Jahr:</label>
 							<select id="year-select" v-model="selectedYear" class="form-select form-floating cursor-pointer" style="min-width: 100px;">
 								<option value="">--Jahr wählen--</option>
 								<option v-for="option in yearOptions" :key="option.value" :value="option.value"
@@ -26,10 +25,9 @@
 							        data-bs-toggle="offcanvas"
 							        data-bs-target="#offcanvasTracks"
 							        aria-controls="offcanvasTracks"
-							>Menu
-							</button>
+							>Menu</button>
 						</div>
-						<div v-if="!isMobile" class="">
+						<div v-if="!isMobile">
 							<div v-if="duration" class="text-end mx-0 px-0 me-3">
 								<span class="text-light align-middle fa-align-right ms-3 rem08">Duration: {{ duration }} sec</span>
 							</div>
@@ -100,7 +98,7 @@
 									</li>
 								</ul>
 							</div>
-							<div v-if="'route' === selectedModus"><h3>Routen {{ selectedYear }} ({{ allFeatures.length }})</h3>
+							<div v-if="'route' === selectedModus"><h3>Routen {{ selectedYear }} ({{ allRouteFeatures.length }})</h3>
 								<ul class="track-list">
 									<li
 										v-for="feature in yearlyRoutes"
@@ -126,7 +124,7 @@
 						</div>
 					</div>
 				</aside>
-				<TourCalculationPanel v-if="currentTourGeoJson && !isMobile" :geojson="currentTourGeoJson"/>
+				<TourCalculationPanel v-if="currentRouteGeoJson && !isMobile" :geojson="currentRouteGeoJson"/>
 				<div id="map" ref="mapContainer"></div>
 			</div>
 		</div>
@@ -179,30 +177,25 @@ const props = defineProps([
 	featureName = ref(null),
 	allTrackFeatures = ref([]),
 	allMediaFeatures = ref([]),
-	allFeatures = ref([]),
-	totalDistanceNM = ref('0.00'),
-//	modus = ref(null),
+	allRouteFeatures = ref([]),
 	offcanvasEl = useTemplateRef('myOffcanvas'),
-	currentTourGeoJson = ref(null),
+	currentRouteGeoJson = ref(null),
 	mapData = ref(null),
 	errorMsg = ref(null),
 	errorResponse = ref(null),
 	selectedYear = ref(''),
-	selectedModus = ref('track'),
+	selectedModus = ref('route'),
 	hoveredTrackId = ref(null),
 	hoveredPlannerId = ref(null),
 	mapContainer = ref(null),
-	geoJsonOutput = ref(null),
-	segmentCount = ref(0),
 	averageSpeedKnots = ref(5.0),
 	year = ref(moment().year()),
 	selectedTrackId = ref(null),
 	selectedRouteId = ref(null),
-	allWaypoints = ref([]),
-	routeData = ref(null),
 	markers = ref(null),
 	mediaPaneName = 'mediaPane',
-	trackPointPaneName = 'trackPointPane',
+	routePaneName = 'routePane',
+	routePointPaneName = 'routePointPane',
 	trackPaneName = 'trackPane';
 
 let map = null,
@@ -211,7 +204,6 @@ let map = null,
 	geoJsonMediaLayer = null,
 	segments = [],
 	waypointMarkers = [],
-	isAutoHealing = false,
 	layerGroup = null;
 
 // --- API-Request per Axios-POST ---
@@ -296,7 +288,7 @@ const fetchApi = async () => {
 			feature,
 			stats: getTrackStats(feature)
 		}))),
-	yearlyRoutes = computed(() => allFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
+	yearlyRoutes = computed(() => allRouteFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
 	getTrackStats = (feature) => {
 		const props = feature.properties || {},
 			km = parseFloat(props.km) || 0,
@@ -307,7 +299,8 @@ const fetchApi = async () => {
 		let avgSpeedKn = 0,
 			durationFormatted = '–';
 
-		if (startDate && endDate && endDate > startDate) {
+//		if (startDate && endDate && endDate > startDate) {
+		if (endDate > startDate) {
 			const diffMs = endDate.getTime() - startDate.getTime(),
 				diffHours = diffMs / (1000 * 60 * 60);
 
@@ -326,6 +319,8 @@ const fetchApi = async () => {
 			id: props.id,
 			km,
 			nm,
+//			start: moment(startDate).format('dd DD.MM HH:mm') || '–',
+//			end: moment(endDate).format('dd DD.MM HH:mm') || '–',
 			start: props.start || '–',
 			end: props.end || '–',
 			avgSpeedKn,
@@ -394,27 +389,30 @@ const fetchApi = async () => {
 
 				if(data.tracks) {
 					allTrackFeatures.value = Array.isArray(data.tracks.features) ? data.tracks.features : []
-					renderGeoJsonTrackLayer(allTrackFeatures.value)
+					allFeaturesGeoJsonTrackLayer(allTrackFeatures.value)
 				}
 
 				if(data.media) {
 					allMediaFeatures.value = Array.isArray(data.media.features) ? data.media.features : []
-					renderGeoJsonMediaLayer(allMediaFeatures.value)
+					allFeaturesGeoJsonMediaLayer(allMediaFeatures.value)
 				}
 				break
 			case 'route':
 				if (geoJsonTrackLayer) {
 					geoJsonTrackLayer.remove()
 				}
+
 				if(markers.value) {
 					markers.value.clearLayers()
 				}
 
 				featureName.value = mapData.value.routes ?  mapData.value.routes.name : ''
+
 				if(data.routes) {
-					allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+					allRouteFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+					console.info('allRouteFeatures', allRouteFeatures.value)
 				}
-				break
+				break;
 			case 'RouteGroups':
 				if (geoJsonMediaLayer) {
 					geoJsonMediaLayer.remove()
@@ -431,63 +429,15 @@ const fetchApi = async () => {
 				if(markers.value) {
 					markers.value.clearLayers()
 				}
-
+/*
 				featureName.value = mapData.value.routes ? mapData.value.routes.name : ''
+				
 				if(data.routes) {
-					allFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
+					allRouteFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
 				}
+*/
 				break
 		}
-	},
-	calculateNauticalMiles = (polylineLayer) => {
-		const latlngs = polylineLayer.getLatLngs();
-		let totalMeters = 0;
-
-		for (let i = 0; i < latlngs.length - 1; i++) {
-			totalMeters += latlngs[i].distanceTo(latlngs[i + 1]);
-		}
-
-		// 1 Seemeile = 1852 Meter
-		return totalMeters / 1852;
-	},
-	getSegmentNM = (latlng1, latlng2) => {
-		return latlng1.distanceTo(latlng2) / 1852;
-	},
-	rebuildWaypointMarkers = (waypoints) => {
-		if (!map) return;
-
-		// Alte Marker entfernen
-		waypointMarkers.forEach((m) => map.removeLayer(m));
-		waypointMarkers = [];
-
-		waypoints.forEach((latlng, idx) => {
-			const wpNumber = idx + 1;
-
-			// Benutzerdefiniertes Badge-Icon für den Wegpunkt
-			const icon = L.divIcon({
-				className: 'wp-badge-wrapper',
-				html: `<div class="wp-badge">WP ${wpNumber}</div>`,
-				iconSize: 10,
-				iconAnchor: [22, -8] // Leicht unterhalb des Stützpunktes positioniert, damit der Drag-Punkt frei bleibt!
-			});
-
-			const marker = L.marker(latlng, {
-				icon,
-				interactive: true, // Erlaubt Hover für Koordinaten-Anzeige
-				pmIgnore: true     // Wichtig: Geoman soll diesen Info-Marker nicht als editierbares Objekt behandeln
-			}).addTo(map);
-
-			// Dezimal-Koordinaten beim Hovern über den WP-Marker anzeigen
-			const latStr = latlng.lat.toFixed(5);
-			const lngStr = latlng.lng.toFixed(5);
-			marker.bindTooltip(`<strong>WP ${wpNumber}</strong><br/>Lat: ${latStr}°<br/>Lng: ${lngStr}°`, {
-				direction: 'bottom',
-				offset: 0,
-				className: 'nautical-hover-tooltip'
-			});
-
-			waypointMarkers.push(marker);
-		});
 	},
 	formatLegTime = (nm) => {
 		if (!averageSpeedKnots.value || averageSpeedKnots.value <= 0) return '-';
@@ -507,7 +457,7 @@ const fetchApi = async () => {
 			layerGroup = null;
 		}
 		selectedRouteId.value = null
-		currentTourGeoJson.value = null
+		currentRouteGeoJson.value = null
 	},
 	removeTrackLayer = () => {
 		if (map && geoJsonTrackLayer) {
@@ -518,35 +468,7 @@ const fetchApi = async () => {
 //			layerGroup = null;
 		}
 		selectedRouteId.value = null
-		currentTourGeoJson.value = null
-	},
-	updateSegmentTooltip = (segment, index) => {
-		const pts = segment.getLatLngs();
-		if (pts.length < 2) return;
-
-		let segMeters = 0;
-		for (let i = 0; i < pts.length - 1; i++) {
-			segMeters += pts[i].distanceTo(pts[i + 1]);
-		}
-		const nm = segMeters / 1852;
-		const course = String(getBearing(pts[0], pts[pts.length - 1])).padStart(3, '0');
-		const legTime = formatLegTime(nm);
-
-		const tooltipContent = `<div style="text-align: left; line-height: 1.4;">
-				<strong>Etappe ${index + 1}</strong> (WP ${index + 1} → WP ${index + 2})<br/>
-				Distanz: <strong>${nm.toFixed(2)} NM</strong><br/>
-				Kurs: <strong>${course}°</strong> | Zeit: <strong>~${legTime}</strong>
-			</div>`;
-
-		if (!segment.getTooltip()) {
-			segment.bindTooltip(tooltipContent, {
-				permanent: false, // Erscheint nur bei MouseOver!
-				sticky: true,     // Folgt dem Mauszeiger entlang der Linie
-				className: 'nautical-hover-tooltip'
-			});
-		} else {
-			segment.setTooltipContent(tooltipContent);
-		}
+		currentRouteGeoJson.value = null
 	},
 	toggleRouteLayer = (data) => {
 		if (!map || !data) return;
@@ -564,8 +486,11 @@ const fetchApi = async () => {
 		// 2. WECHSEL: Alten Layer + alte Marker restlos löschen
 		removeRouteLayer();
 
-		map.getPane(trackPointPaneName).style.zIndex = 600;
-		map.getPane(trackPointPaneName).style.pointerEvents = 'auto';
+		map.getPane(routePaneName).style.zIndex = 600;
+		map.getPane(routePaneName).style.pointerEvents = 'auto';
+
+		map.getPane(routePointPaneName).style.zIndex = 650;
+		map.getPane(routePointPaneName).style.pointerEvents = 'auto';
 
 		// 3. Neue Gruppe erstellen und direkt zur Karte hinzufügen
 		layerGroup = L.layerGroup().addTo(map);
@@ -576,6 +501,7 @@ const fetchApi = async () => {
 		};
 
 		geoJsonRoutenLayer = L.geoJSON(featureCollection, {
+			pane: routePaneName,
 			style: {
 				color: 'blue',
 				weight: 5, // 30 ist extrem breit, 5 ist eine gute Linienbreite
@@ -583,10 +509,11 @@ const fetchApi = async () => {
 			onEachFeature: handleEachRouteFeature
 		});
 
-		// MultiLine zur Gruppe hinzufügen
-		layerGroup.addLayer(geoJsonRoutenLayer);
 		selectedRouteId.value = clickedId
-		currentTourGeoJson.value = clickedId === selectedRouteId.value ? rawData : null
+		currentRouteGeoJson.value = clickedId === selectedRouteId.value ? rawData : null
+
+		// MultiLine zur Gruppe hinzufügen
+		layerGroup.addLayer(geoJsonRoutenLayer)
 
 		if (geoJsonRoutenLayer.getBounds().isValid()) {
 			map.fitBounds(geoJsonRoutenLayer.getBounds());
@@ -616,9 +543,9 @@ const fetchApi = async () => {
 				radius: isMobile ? 8 : 4,
 				opacity: 1,
 				fillOpacity: 1,
-				zIndex: 1000,
+				zIndex: 2000,
 				bubblingPointerEvents: true,
-				pane: trackPointPaneName,
+				pane: routePointPaneName,
 			});
 			marker
 				.bindPopup(popupHtml, {
@@ -640,11 +567,13 @@ const fetchApi = async () => {
 		})
 	},
 	handleEachTrackFaeture = (feature, layer) => {
-		feature.properties.points.forEach(p => {
+		feature.properties.points.forEach((p, idx) => {
+			const course = idx > 0 ? getBearing(feature.properties.points[idx - 1].latlng, p.latlng) : 0
 			let popupHtml = `
             <div class="bg-dark text-light">
                 <strong>${p.name}</strong><br>
                 <strong>Zeit: </strong>${p.time} Uhr<br>
+                <strong>Kurs: </strong>${course} °<br>
                 <strong>Speed: </strong>${p.kmSpeed} km/h, ${p.nmSpeed} kn<br>
             </div>`;
 			const marker = L.circleMarker(p.latlng, {
@@ -654,7 +583,7 @@ const fetchApi = async () => {
 				fillOpacity: 0,
 				className: 'track-point',
 				bubblingPointerEvents: true,
-//				pane: trackPointPaneName,
+				pane: routePaneName,
 			})
 			marker.bindPopup(popupHtml)
 			marker.addTo(map)
@@ -681,7 +610,7 @@ const fetchApi = async () => {
 			showMedia(props)
 		})
 	},
-	renderGeoJsonTrackLayer = (data) => {
+	allFeaturesGeoJsonTrackLayer = (data) => {
 		if (!map) return
 		removeRouteLayer()
 
@@ -700,7 +629,7 @@ const fetchApi = async () => {
 			map.fitBounds(geoJsonTrackLayer.getBounds())
 		}
 	},
-	renderGeoJsonMediaLayer = (data) => {
+	allFeaturesGeoJsonMediaLayer = (data) => {
 		if (!map) return
 		if (geoJsonMediaLayer) geoJsonMediaLayer.remove()
 
@@ -716,7 +645,7 @@ const fetchApi = async () => {
 
 		map.addLayer(markers.value);
 	},
-	// planner
+	// routen
 	createSegmentLayer = (latlngs, insertIndex = null) => {
 		const segment = L.polyline(latlngs, {
 			color: '#0284c7',
@@ -736,20 +665,6 @@ const fetchApi = async () => {
 
 		return segment;
 	},
-	loadFromGeoJson = (geoJson) => {
-		let coords = [];
-		if (geoJson.geometry.type === 'LineString') {
-			coords = geoJson.geometry.coordinates;
-		} else if (geoJson.geometry.type === 'MultiLineString') {
-			coords = geoJson.geometry.coordinates.flat();
-		}
-
-		for (let i = 0; i < coords.length - 1; i++) {
-			const start = L.latLng(coords[i][1], coords[i][0]);
-			const end = L.latLng(coords[i + 1][1], coords[i + 1][0]);
-			createSegmentLayer([start, end]);
-		}
-	},
 	updateLayerStyles = () => {
 		if (!geoJsonTrackLayer) return
 		geoJsonTrackLayer.eachLayer((layer) => {
@@ -757,18 +672,6 @@ const fetchApi = async () => {
 			if (feature && feature.geometry.type === 'LineString') {
 				layer.setStyle(getTrackStyle(feature))
 				if (feature.properties.id === selectedTrackId.value) {
-					layer.bringToFront()
-				}
-			}
-		})
-	},
-	updateRouteLayerStyles = () => {
-		if (!geoJsonRoutenLayer) return
-		geoJsonRoutenLayer.eachLayer((layer) => {
-			const feature = layer.feature
-			if (feature && feature.geometry.type === 'LineString') {
-				layer.setStyle(getRoutesStyle(feature))
-				if (feature.properties.id === selectedRouteId.value) {
 					layer.bringToFront()
 				}
 			}
@@ -892,11 +795,20 @@ const fetchApi = async () => {
 
 // Wenn der Nutzer die Geschwindigkeit in Knoten ändert -> Tooltips aktualisieren
 watch(selectedYear, () => {
+	switch (selectedModus.value) {
+		case 'track':
+//			allTrackFeatures.value = []
+			break
+		case 'route':
+//			allRouteFeatures.value = []
+			break
+	}
 	fetchApi()
 })
+/*
 watch(selectedRouteId, () => {
 	if (selectedRouteId.value) {
-//		currentTourGeoJson.value = mapData.value.routes.features.find(item => item.properties.id === id)
+//		currentRouteGeoJson.value = mapData.value.routes.features.find(item => item.properties.id === id)
 		if (isMobile) {
 			const bsOffcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
 			bsOffcanvas.hide()
@@ -904,10 +816,21 @@ watch(selectedRouteId, () => {
 		fetchApi()
 	}
 })
-watch(selectedModus, () => {
+*/
+watch(selectedModus, (newVal, oldVal) => {
+	console.info(oldVal, newVal)
+	switch (oldVal) {
+		case 'track':
+			allTrackFeatures.value = []
+			break
+		case 'route':
+			allRouteFeatures.value = []
+			break
+	}
+
 	selectedTrackId.value = null
 	selectedRouteId.value = null
-	currentTourGeoJson.value = null
+	currentRouteGeoJson.value = null
 	setDataByModus()
 })
 watch([selectedTrackId, hoveredTrackId], () => {
@@ -960,7 +883,9 @@ onMounted(() => {
 
 	// Z-Index höher als markerPane (600) setzen, z.B. 650 (aber unter Popups, die bei 700 liegen)
 	map.createPane(trackPaneName);
-	map.createPane(trackPointPaneName);
+	map.createPane(routePaneName);
+	map.createPane(routePointPaneName);
+	map.createPane(mediaPaneName);
 
 	L.control.layers(
 		{'OpenStreetMap': osmLayer},
@@ -1330,5 +1255,8 @@ aside {
 	background-color: #212529;
 	min-width: 195px;
 	font-family: system-ui, sans-serif
+}
+.leaflet-popup-tip {
+	background-color: #212529;
 }
 </style>

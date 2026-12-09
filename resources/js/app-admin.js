@@ -42,16 +42,13 @@ $(document).ajaxError(function( event, xhr, settings, thrownError ) {
 import { createApp } from 'vue';
 import AdminRouteEdit from "c@/AdminRouteEdit.vue";
 import AdminRouteCreate from "c@/AdminRouteCreate.vue";
-//import AdminRouteEditMap from "c@/AdminRouteEditMap.vue";
 
 const app = createApp({}),
     compAdminRouteEdit= app.component('admin-route-edit', AdminRouteEdit),
     compAdminRouteCreate= app.component('admin-route-create', AdminRouteCreate);
-//    compAdminRouteEditMap= app.component('admin-route-edit-map', AdminRouteEditMap);
 
 $(document).ready(() => {
     if($('#app').is(':visible')) {
-//        compAdminRouteEditMap.mount('#app')
         compAdminRouteCreate.mount('#app');
     }
     if($('#appAdminRouteEdit')) {

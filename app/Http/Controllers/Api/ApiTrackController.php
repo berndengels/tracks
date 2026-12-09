@@ -35,28 +35,27 @@ class ApiTrackController extends ApiController
         try {
             $year       = $request->post('year', null);
 			$speed		= $request->post('speed', 5.0);
-			$modulo     = $this->limit;
             $trackName  = "Bernds Segeltörn $year";
 
             if($this->useCache) {
                 $routeFeatures   = Cache::remember("routeFeatures{$year}_{$speed}", $this->ttl, fn() => GeoJSON::getRouteFeatures(year: $year, speed: $speed));
-                $trackFeatures   = Cache::remember("trackFeatures{$year}", $this->ttl, fn() => GeoJSON::getTrackFeatures(modulo: $modulo, year: $year));
+                $trackFeatures   = Cache::remember("trackFeatures{$year}", $this->ttl, fn() => GeoJSON::getTrackFeatures(year: $year));
                 $mediaFeatures  = Cache::remember("mediaFeatures{$year}", $this->ttl, fn() => GeoJSON::getMediaFeatures(year: $year));
             } else {
 				$routeFeatures   = GeoJSON::getRouteFeatures(year: $year, speed: $speed);
-				$trackFeatures   = GeoJSON::getTrackFeatures(modulo: $modulo, year: $year);
+				$trackFeatures   = GeoJSON::getTrackFeatures(year: $year);
                 $mediaFeatures  = GeoJSON::getMediaFeatures(year: $year);
             }
 
             $routes = $routeFeatures ? [
                 'type'  => 'FeatureCollection',
-                'name'  =>  'TourPlanung',
+                'name'  =>  $routeFeatures->first()->group->name ?? 'Tour-Planung',
                 'features'  => $routeFeatures,
             ] : null;
 
             $tracks = $trackFeatures ? [
                 'type'  => 'FeatureCollection',
-                'name'  =>  $trackName,
+                'name'  =>  $trackFeatures->first()->group->name ?? $trackName,
                 'features'  => $trackFeatures,
             ] : null;
 
