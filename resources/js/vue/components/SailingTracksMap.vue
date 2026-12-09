@@ -147,7 +147,7 @@ import "leaflet.measurecontrol";
 import {VueSpinnerHourglass} from 'vue3-spinners';
 import {isMobile} from '@basitcodeenv/vue3-device-detect'
 import TourCalculationPanel from "c@/RouteCalculationPanel.vue";
-import { Offcanvas, Alert } from "bootstrap"
+import { Offcanvas } from "bootstrap"
 import moment from "moment";
 
 moment.locale('de');
