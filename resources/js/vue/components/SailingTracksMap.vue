@@ -171,7 +171,8 @@ const props = defineProps([
 		{val: null, label: '-- Modus --'},
 		{val: 'track', label: 'Tracks'},
 		{val: 'route', label: 'Routen'},
-		{val: 'routeGroups', label: 'RouteGroups'}
+// @todo: coming soon
+//		{val: 'routeGroups', label: 'RouteGroups'}
 	],
 	// Reaktive Zustände
 	isLoading = ref(true),
