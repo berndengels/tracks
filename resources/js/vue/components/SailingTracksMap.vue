@@ -13,7 +13,7 @@
 						<div class="ms-2">
 							<select id="year-select" v-model="selectedYear" class="form-select form-floating cursor-pointer" style="min-width: 100px;">
 								<option value="">--Jahr wählen--</option>
-								<option v-for="option in yearOptions" :key="option.value" :value="option.value"
+								<option v-for="option in yearsOptions" :key="option.value" :value="option.value"
 								        v-html="option.label"/>
 							</select>
 						</div>
@@ -23,10 +23,8 @@
 							        class="btn btn-outline-light cursor-pointer ms-2"
 							        type="button"
 							        data-bs-toggle="offcanvas"
-							        data-bs-target="#myOffcanvas
-"
-							        aria-controls="myOffcanvas
-"
+							        data-bs-target="#myOffcanvas"
+							        aria-controls="myOffcanvas"
 							>Menu</button>
 						</div>
 						<div v-if="!isMobile">
@@ -160,7 +158,8 @@ const props = defineProps([
 		'northEast',
 		'southWest',
 		'center',
-		'yearOptions',
+		'routeYearOptions',
+		'trackYearOptions',
 		'zoom',
 		'maxZoom',
 		'km',
@@ -188,6 +187,7 @@ const props = defineProps([
 	errorResponse = ref(null),
 	selectedYear = ref(''),
 	selectedModus = ref('route'),
+	yearsOptions = ref(props.routeYearOptions),
 	hoveredTrackId = ref(null),
 	hoveredPlannerId = ref(null),
 	mapContainer = ref(null),
@@ -206,7 +206,6 @@ let map = null,
 	geoJsonTrackLayer = null,
 	geoJsonRoutenLayer = null,
 	geoJsonMediaLayer = null,
-	segments = [],
 	layerGroup = null;
 
 // --- API-Request per Axios-POST ---
@@ -750,6 +749,16 @@ const fetchApi = async () => {
 		};
 	};
 
+watch(selectedModus, (val) => {
+	switch (val) {
+		case 'track':
+			yearsOptions.value = props.trackYearOptions
+			break
+		case 'route':
+			yearsOptions.value = props.routeYearOptions
+			break
+	}
+})
 watch(mapData, () => {
 	if(selectedModus.value && selectedYear.value) {
 		const offcanvas = Offcanvas.getOrCreateInstance(offcanvasEl.value)
@@ -778,16 +787,18 @@ watch(mapData, () => {
 		}
 	}
 })
-watch(selectedYear, () => {
+watch(selectedYear, (val) => {
 	fetchApi()
 })
 watch(selectedModus, (newVal, oldVal) => {
 	console.info(oldVal, newVal)
-	switch (oldVal) {
+	switch (newVal) {
 		case 'track':
+			yearsOptions.value = props.trackYearOptions
 			allTrackFeatures.value = []
 			break
 		case 'route':
+			yearsOptions.value = props.routeYearOptions
 			allRouteFeatures.value = []
 			break
 	}
@@ -871,6 +882,8 @@ onMounted(() => {
 		nautic: true
 	}).addTo(map);
 	myMessage('Bitte erst ein Jahr auswählen!')
+
+	console.info('yearsOptions', yearsOptions.value)
 	fetchApi()
 })
 onUnmounted(() => {

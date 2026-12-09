@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Route;
 use App\Models\Track;
 use App\Models\TrackPoint;
 use App\Repositories\GeoJSON;
@@ -35,21 +36,18 @@ class TrackController extends Controller
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
 
-		$trackYears = Track::selectRaw('DISTINCT YEAR(`start`) as year')
+		$trackYearOptions = Track::selectRaw('DISTINCT YEAR(`start`) as year')
 			->orderBy('start', 'asc')
 			->get()
-			->pluck('year');
+			->pluck('year')
+			->map(fn($y) => ['value' => $y, 'label' => $y])
+			->toJson();
 
-		$routeYears = Track::selectRaw('DISTINCT YEAR(`created_at`) as year')
+		$routeYearOptions = Route::selectRaw('DISTINCT YEAR(`created_at`) as year')
 			->orderBy('created_at', 'asc')
 			->get()
-			->pluck('year');
-
-		$yearOptions = $trackYears
-			->merge($routeYears)
-			->unique()
-			->keyBy(fn($y) => $y)
-			->map(fn($y, $k) => ['value' => $k, 'label' => $y])
+			->pluck('year')
+			->map(fn($y) => ['value' => $y, 'label' => $y])
 			->toJson();
 
         if($this->useCache) {
@@ -67,6 +65,6 @@ class TrackController extends Controller
         $km = (int) $distances->km;
         $nm = (int) $distances->nm;
 
-        return view('tracks.index', compact('northEast','southWest', 'km','nm','maxZoom','yearOptions','center','zoom'));
+        return view('tracks.index', compact('northEast','southWest', 'km','nm','maxZoom','routeYearOptions','trackYearOptions','center','zoom'));
     }
 }
