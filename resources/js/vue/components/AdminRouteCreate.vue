@@ -33,7 +33,7 @@
 </template>
 
 <script setup>
-import {ref, computed, onMounted, watch} from 'vue';
+import {ref, computed, onMounted, watch, onUnmounted} from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css'
 import '@geoman-io/leaflet-geoman-free';
@@ -200,7 +200,13 @@ onMounted(() => {
 	map = L.map(mapContainer.value, {
 		center: bounds.getCenter(),
 		zoom: props.zoom,
-		maxZoom: props.maxZoom
+		maxZoom: props.maxZoom,
+		zoomControl: true,       // + / - Buttons bleiben aktiv (Standard)
+		scrollWheelZoom: false,  // Mausrad & Touchpad-Scrollen deaktiviert
+		touchZoom: false,        // Touch- & Trackpad-Pinch deaktiviert
+		doubleClickZoom: false,  // Zoom per Doppelklick deaktiviert
+		boxZoom: false,          // Zoom per Shift + Maus-Ziehen deaktiviert
+		keyboard: false
 	})
 	map.fitBounds(bounds)
 
@@ -271,6 +277,18 @@ onMounted(() => {
 		});
 	});
 });
+onUnmounted(() => {
+	if(map) {
+		map.off()
+		map.remove()
+		// Listener sauber entfernen
+		map.off('pm:drawstart', onDrawStart)
+		map.off('pm:drawend', onDrawEnd)
+		map.off('pm:globaleditmodetoggled', onEditToggle)
+		map.off('pm:globalremovalmodetoggled', onRemovalToggle)
+	}
+})
+
 </script>
 
 <style lang="scss">
@@ -291,7 +309,7 @@ onMounted(() => {
 	}
 }
 .leaflet-control-draw-measure {
-	background-image: url("images/measure-control.svg");
+	background-image: url("/images/measure-control.svg");
 	background-repeat: no-repeat;
 	background-size: cover;
 }

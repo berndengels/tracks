@@ -849,6 +849,12 @@ onMounted(() => {
 		zoom: props.zoom,
 		maxZoom: props.maxZoom,
 		center: props.center,
+		zoomControl: true,       // + / - Buttons bleiben aktiv (Standard)
+		scrollWheelZoom: false,  // Mausrad & Touchpad-Scrollen deaktiviert
+		touchZoom: false,        // Touch- & Trackpad-Pinch deaktiviert
+		doubleClickZoom: false,  // Zoom per Doppelklick deaktiviert
+		boxZoom: false,          // Zoom per Shift + Maus-Ziehen deaktiviert
+		keyboard: false
 	});
 	map.on('click', ({latlng}) => console.info('latlng', latlng))
 
@@ -951,7 +957,7 @@ aside {
 	}
 }
 .leaflet-control-draw-measure {
-	background-image: url("images/measure-control.svg");
+	background-image: url("/images/measure-control.svg");
 	background-repeat: no-repeat;
 	background-size: cover;
 }
