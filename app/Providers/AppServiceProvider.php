@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
         Paginator::useBootstrapFive();
         EloquentSpatial::setDefaultSrid(Srid::WGS84);
-		config('tracks.use_debugbar') ? Debugbar::enable() : Debugbar::disable();
+		config('map.use_debugbar') ? Debugbar::enable() : Debugbar::disable();
 		$agent = new Agent();
 		$isMobile = true === $agent->isPhone() || true === $agent->isTablet();
 

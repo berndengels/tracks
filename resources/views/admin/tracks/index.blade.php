@@ -1,7 +1,7 @@
 @extends('layouts.default')
 
 @section('main')
-    <x-form class="form-floating m-3" method="post" action="{{ route('admin.tracks.store') }}" enctype="multipart/form-data">
+    <x-form class="form-floating m-3" method="post" action="{{ route('admin.map.store') }}" enctype="multipart/form-data">
         <div class="row w-full">
             <div class="col-sm-12 col-lg-6">
 	            <x-form-select name="track_group_id" :options="$groupOptions" placeholder="Gruppe" />
@@ -48,7 +48,7 @@
 @push('inline-scripts')
     <script>
         $(document).ready(() => {
-            Edit.toggle("/admin/tracks/toggle", "active", true);
+            Edit.toggle("/admin/map/toggle", "active", true);
         });
     </script>
 @endpush

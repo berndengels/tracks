@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
@@ -42,10 +42,6 @@ class Route extends Model
 
 	protected static function booted() {
 		static::deleting(fn(self $model) => $model->points()->delete());
-	}
-
-	public function countPoints(): Attribute {
-		return Attribute::make(get: fn() => $this->points()->count());
 	}
 
 	public function points()

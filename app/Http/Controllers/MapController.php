@@ -6,11 +6,10 @@ use App\Models\Route;
 use App\Models\Track;
 use App\Models\TrackPoint;
 use App\Repositories\GeoJSON;
-use Database\Seeders\TrackSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
-class TrackController extends Controller
+class MapController extends Controller
 {
     private $ttl = 3600 * 24 * 364;
     private $maxZoom = 16;
@@ -65,6 +64,6 @@ class TrackController extends Controller
         $km = (int) $distances->km;
         $nm = (int) $distances->nm;
 
-        return view('tracks.index', compact('northEast','southWest', 'km','nm','maxZoom','routeYearOptions','trackYearOptions','center','zoom'));
+        return view('map.index', compact('northEast','southWest', 'km','nm','maxZoom','routeYearOptions','trackYearOptions','center','zoom'));
     }
 }

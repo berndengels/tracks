@@ -165,7 +165,7 @@ const props = defineProps([
 		'km',
 		'nm',
 	]),
-	API_URL = '/api/tracks',
+	API_URL = '/api/map',
 	startTime = moment(),
 	modusOptions = [
 		{val: null, label: '-- Modus --'},
@@ -277,7 +277,9 @@ const fetchApi = async () => {
 			feature,
 			stats: getTrackStats(feature)
 		}))),
-	yearlyRoutes = computed(() => allRouteFeatures.value.filter((f) => f.geometry?.type === 'LineString')),
+	yearlyRoutes = computed(() => allRouteFeatures.value
+		.filter((f) => f.geometry?.type === 'LineString')
+		.map(feature => feature)),
 	getTrackStats = (feature) => {
 		const props = feature.properties || {},
 			km = parseFloat(props.km) || 0,
@@ -385,7 +387,6 @@ const fetchApi = async () => {
 
 				if(data.routes) {
 					allRouteFeatures.value = Array.isArray(data.routes.features) ? data.routes.features : []
-					console.info('allRouteFeatures', allRouteFeatures.value)
 				}
 				break;
 			case 'RouteGroups':
@@ -442,8 +443,8 @@ const fetchApi = async () => {
 		if (!map || !data) return;
 
 		const rawData = toRaw(data),
-			// ID ggf. anpassen, z. B. rawData.id oder rawData.properties.id
-			clickedId = rawData.id ?? rawData.properties?.id;
+			clickedId = rawData.id ?? rawData.properties?.id,
+			featureType = rawData.type;
 
 		// 1. TOGGLE: Bei erneutem Klick auf denselben Link -> ausblenden
 		if (selectedRouteId.value === clickedId && layerGroup) {
@@ -464,9 +465,11 @@ const fetchApi = async () => {
 		layerGroup = L.layerGroup().addTo(map);
 
 		const featureCollection = {
-			type: 'FeatureCollection',
+			type: featureType,
 			features: Array.isArray(rawData) ? rawData : [rawData]
 		};
+
+		console.info('featureCollection', featureCollection)
 
 		geoJsonRoutenLayer = L.geoJSON(featureCollection, {
 			pane: routePaneName,
@@ -491,7 +494,6 @@ const fetchApi = async () => {
 		if(offcanvas && isMobile && currentRouteGeoJson.value) {
 			offcanvas.hide()
 		}
-
 	},
 	handleEachRouteFeature = (feature) => {
 		if (!feature?.properties?.points) return;
@@ -895,7 +897,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 #msg {
 	position: absolute;
 	display: block;

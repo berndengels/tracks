@@ -86,12 +86,12 @@
 
 		// Beide Listen für Drag & Drop verbinden
 		new Sortable(assignedList, {
-			group: 'tracks-group',
+			group: 'map-group',
 			animation: 150
 		});
 
 		new Sortable(availableList, {
-			group: 'tracks-group',
+			group: 'map-group',
 			animation: 150
 		});
 

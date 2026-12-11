@@ -1,8 +1,8 @@
 @extends('layouts.default')
 
 @section('main')
-    <div id="app">
-        <sailing-tracks-map
+    <div id="publicMap">
+        <public-map
             :north-east='{!! $northEast !!}'
             :south-west='{!! $southWest !!}'
             :center='{!! $center !!}'
@@ -12,6 +12,6 @@
             :max-zoom='{!! $maxZoom !!}'
             :km='{!! $km !!}'
             :nm='{!! $nm !!}'
-        ></sailing-tracks-map>
+        ></public-map>
     </div>
 @endsection

@@ -15,7 +15,7 @@ class ApiRoutePointController extends ApiController
 {
 	public function __construct()
 	{
-		$this->useCache = config('tracks.use_cache');
+		$this->useCache = config('map.use_cache');
 		$this->year = Carbon::today(config('app.timezone'))->year;
 	}
 

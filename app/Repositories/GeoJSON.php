@@ -51,7 +51,7 @@ class GeoJSON
 					])
 			],
 			'geometry' => [
-				'type'  => 'LineString',
+				'type'  => 'MultiLineString',
 				'coordinates'   => $route->pointsSorted()
 					->orderBy('id')
 					->get()

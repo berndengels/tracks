@@ -7,14 +7,14 @@ use App\Repositories\GeoJSON;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
-class ApiTrackController extends ApiController
+class ApiMapController extends ApiController
 {
     private $ttl = 3600 * 24 * 364;
     private $year;
 
     public function __construct()
     {
-        $this->useCache = config('tracks.use_cache');
+        $this->useCache = config('map.use_cache');
         $this->year = Carbon::today(config('app.timezone'))->year;
     }
 
@@ -55,7 +55,7 @@ class ApiTrackController extends ApiController
             return response()->json([
                 'error'     => null,
 				'media'     => $media,
-                'tracks'    => $tracks,
+                'map'    => $tracks,
                 'routes' 	=> $routes,
             ]);
 

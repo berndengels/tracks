@@ -17,7 +17,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/admin/tracks';
+    public const HOME = '/admin';
     private const DIGIT_KEYS = [
         'id',
         'year',

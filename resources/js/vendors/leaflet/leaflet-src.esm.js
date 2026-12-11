@@ -13726,7 +13726,7 @@ Map.mergeOptions({
 
 	// TODO refactor, move to CRS
 	// @option worldCopyJump: Boolean = false
-	// With this option enabled, the map tracks when you pan to another "copy"
+	// With this option enabled, the map map when you pan to another "copy"
 	// of the world and seamlessly jumps to the original one so that all overlays
 	// like markers and vector layers are still visible.
 	worldCopyJump: false,

@@ -49,8 +49,8 @@ class AdminTrackGroupController extends Controller
     {
 		$trackGroup = TrackGroup::create($request->validated());
 
-		if($request->validated('tracks')) {
-			$trackGroup->routes()->sync($request->validated('tracks'));
+		if($request->validated('map')) {
+			$trackGroup->routes()->sync($request->validated('map'));
 		}
 
 		return response()->redirectToRoute('admin.track-groups.index');
@@ -62,7 +62,7 @@ class AdminTrackGroupController extends Controller
     public function edit(TrackGroup $trackGroup)
     {
 		$user = auth()->user();
-		$trackGroup->load('tracks');
+		$trackGroup->load('map');
 		$trackOptions = Track::select('id','name','start')
 			->whereRaw('YEAR(start) = ?', [$trackGroup->year])
 //			->where('track_group_id', '!=', $trackGroup->id)
@@ -88,12 +88,12 @@ class AdminTrackGroupController extends Controller
 			$trackGroup->update($request->validated());
 			$trackGroup->refresh();
 
-			if($request->validated('truncate') && $trackGroup->has('tracks')) {
+			if($request->validated('truncate') && $trackGroup->has('map')) {
 				$trackGroup->tracks()->delete();
 			}
 
-			if($request->validated('tracks')) {
-				$trackGroup->tracks()->sync($request->validated('tracks'));
+			if($request->validated('map')) {
+				$trackGroup->tracks()->sync($request->validated('map'));
 			}
 
 			/**
@@ -103,7 +103,7 @@ class AdminTrackGroupController extends Controller
 			$user = auth()->getUser();
 
 			if($file) {
-				$modulo = config('tracks.track.import.modulo');
+				$modulo = config('map.track.import.modulo');
 				$content = trim($file->getContent());
 				$gpx = Gpx::parseFromString($content);
 
@@ -155,7 +155,7 @@ class AdminTrackGroupController extends Controller
      */
     public function destroy(TrackGroup $trackGroup)
     {
-//		$trackGroup->tracks()->points()->delete();
+//		$trackGroup->map()->points()->delete();
 		$trackGroup->tracks()->delete();
 		$trackGroup->delete();
 
@@ -165,11 +165,11 @@ class AdminTrackGroupController extends Controller
 	public function syncItems(Request $request, TrackGroup $trackGroup)
 	{
 		$validated = $request->validate([
-			'tracks'   => 'present|array',
-			'tracks.*' => 'exists:tracks,id',
+			'map'   => 'present|array',
+			'map.*' => 'exists:map,id',
 		]);
 
-		foreach ($validated['tracks'] as $index => $id) {
+		foreach ($validated['map'] as $index => $id) {
 			Track::find($id)->update([
 				'track_group_id'	=> $trackGroup->id,
 				'sequence' => $index + 1

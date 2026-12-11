@@ -21,7 +21,7 @@ class StoreTrackRequest extends AdminRequest
 			'track_group_id'	=> '',
             'gpx'    => 'file',
             'active'    => 'boolean',
-			'tracks'	=> [],
+			'map'	=> [],
         ];
     }
 }

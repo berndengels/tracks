@@ -7,6 +7,8 @@ axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 axios.defaults.baseURL = process.env.MIX_API_URL;
 axios.defaults.withCredentials = true;
 window.axios = axios;
+import 'bootstrap';
+
 /*
 try {
     //	require('bootstrap');
@@ -80,16 +82,19 @@ $(document).ajaxError(function( event, xhr, settings, thrownError ) {
 
 // init Vue Components
 import { createApp } from "vue";
-import SailingTracksMap from "c@/SailingTracksMap";
-const app = createApp({}),
-    compSailingTracksMap = app.component('sailing-tracks-map', SailingTracksMap);
-
-$(document).ready(() => {
-    // erst nach dem Laden der Seite und nur wenn iD app vorhanden unf geladen
-    if($('#app').is(':visible')) {
-        compSailingTracksMap.mount('#app');
+import PublicMap from "c@/PublicMap.vue";
+const app = createApp({});
+app.component('public-map', PublicMap);
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('publicMap')) {
+        app.mount('#publicMap');
     }
 
+    $(".delSoft,.delsoft").click(() => {
+        return confirm("Daten wirklich löschen");
+    });
+});
+$(document).ready(() => {
     $(".delSoft,.delsoft").click(()=> {
         return confirm("Daten wirklich löschen");
     });

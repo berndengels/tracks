@@ -2,7 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ApiTrackController;
+use App\Http\Controllers\Api\ApiMapController;
 use App\Http\Controllers\Api\ApiRouteController;
 use App\Http\Controllers\Api\ApiRoutePointController;
 use App\Http\Controllers\Api\ApiUploadController;
@@ -37,4 +37,4 @@ Route::post('routes/{route}', [ApiRouteController::class, 'get']);
 Route::put('upload/{model}/{name?}/{modulo?}', [ApiUploadController::class, 'upload']);
 
 //Route::get('route-planner-data/{routePlanner}', [ApiRoutePointController::class, 'index']);
-Route::post('tracks', [ApiTrackController::class, 'index']);
+Route::post('map', [ApiMapController::class, 'index']);

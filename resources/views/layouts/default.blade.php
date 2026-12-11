@@ -12,9 +12,6 @@
     <meta name="robots" content="index, follow" />
     <meta name="description" content="Sailing Tracks" />
     <meta name="keywords" content="Sailing, Segeln, Segel-Törn Tracks, sailing trip tracks, sailing trip map" />
-    <meta http-equiv="Content-Security-Policy"
-          content="default-src * data: blob: 'self' 'unsafe-inline';script-src * data: blob: 'self' 'inline' 'unsafe-inline' 'unsafe-eval';img-src * 'self' data:"/>
-
     <title>{{ config('app.name', 'Laravel') }}</title>
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -22,6 +19,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <link rel="preload" as="font">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}?{{ time() }}">
+    <link rel="stylesheet" href="{{ mix('css/tracks.css') }}?{{ time() }}">
     @stack('styles')
     @auth()
         <script src="{{ mix('js/app-admin.js') }}?{{ time() }}"></script>
@@ -46,7 +44,7 @@
                                 <a class="nav-link media @active('admin.track-groups.*')" data-bs-toggle="pill" href="{{ route('admin.track-groups.index') }}">Track-Gruppen</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @active('admin.tracks.*')" data-bs-toggle="pill" href="{{ route('admin.tracks.index') }}">Tracks</a>
+                                <a class="nav-link @active('admin.map.*')" data-bs-toggle="pill" href="{{ route('admin.map.index') }}">Tracks</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @active('admin.media.*')" data-bs-toggle="pill" href="{{ route('admin.media.index') }}">Media</a>
