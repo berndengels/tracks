@@ -883,7 +883,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 #map {
     width: 100%;
     height: 100vh;
@@ -907,7 +907,9 @@ onUnmounted(() => {
     }
 }
 .leaflet-control-draw-measure {
-    background-image: url("/images/measure-control.svg");
+    background-image: url("images/measure-control.svg");
+	background-repeat: no-repeat;
+	background-size: cover;
 }
 #sailing-app {
     display: block;

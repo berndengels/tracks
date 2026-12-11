@@ -897,7 +897,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 #msg {
 	position: absolute;
 	display: block;
@@ -951,7 +951,9 @@ aside {
 	}
 }
 .leaflet-control-draw-measure {
-	background-image: url("/images/measure-control.svg");
+	background-image: url("images/measure-control.svg");
+	background-repeat: no-repeat;
+	background-size: cover;
 }
 #sailing-app {
 	display: block;
