@@ -19,6 +19,7 @@ WITH RouteLegs AS (
     SELECT
         id,
         route_id,
+        sequence,
         name,
         `desc`,
         lat,
@@ -31,15 +32,15 @@ WITH RouteLegs AS (
                 ),
                 0
         ) AS leg_meters
-    FROM
-        route_points
-    WHERE
-            route_id = p_route_id
+    FROM route_points
+    WHERE route_id = p_route_id
+    ORDER BY sequence
 ),
      RouteTotals AS (
          SELECT
              id,
              route_id,
+	         sequence,
              name,
              `desc`,
              lat,
@@ -49,10 +50,12 @@ WITH RouteLegs AS (
              SUM(leg_meters) OVER (ORDER BY id ASC) AS total_meters
          FROM
              RouteLegs
+	     ORDER BY sequence
      )
 SELECT
     id,
     route_id,
+	sequence,
     name,
     `desc`,
     lat,
@@ -75,7 +78,7 @@ SELECT
 FROM
     RouteTotals
 ORDER BY
-    id ASC;
+    sequence ASC;
 END //
 
 DELIMITER ;

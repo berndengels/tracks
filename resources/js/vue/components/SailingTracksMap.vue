@@ -791,6 +791,9 @@ watch(mapData, () => {
 watch(selectedYear, (val) => {
 	fetchApi()
 })
+watch(selectedRouteId, (id) => {
+	console.info('route points', mapData.value.routes.features.find(f => f.properties.id === id))
+})
 watch(selectedModus, (newVal, oldVal) => {
 	console.info(oldVal, newVal)
 	switch (newVal) {

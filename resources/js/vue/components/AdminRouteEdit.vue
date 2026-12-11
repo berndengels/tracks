@@ -1,10 +1,10 @@
 <template>
     <div>
         <div id="sailing-app" class="bg-dark text-light w-full">
-            <div v-if="featureCollectionName" class="collection-header row w-full">
+            <div v-if="featureName" class="collection-header row w-full">
                 <div class="col-7 float-start ms-0">
                     <div class="d-inline-block">
-                        <strong>{{ featureCollectionName }} ({{ allWaypoints.length }} Wegpunkte)</strong>
+                        <strong>{{ featureName }} ({{ allWaypoints.length }} Wegpunkte)</strong>
                     </div>
 	                <button class="btn btn-primary ms-5" type="button"
 	                        data-bs-toggle="offcanvas"
@@ -105,22 +105,17 @@ const props = defineProps([
         'center',
         'zoom',
         'maxZoom',
-		'groups'
+		'groups',
+		'userId'
     ]),
     API_URL = '/api/routes/' + props.route.id,
 	API_POINT_URL = '/api/route-points/',
     startTime = moment(),
     // Reaktive Zustände
-	form = ref({
-		name: props.route.name,
-		desc: props.route.desc,
-		route_id: props.route.route_id,
-		gpx: File,
-	}),
 	offcanvasEl = useTemplateRef('myOffcanvas'),
     duration = ref(null),
-    featureCollectionName = ref(''),
-    routeFeatures = ref([]),
+    featureName = ref(''),
+    routeFeature = ref(null),
 	geoJsonType = ref(null),
     isLoading = ref(true),
     totalDistanceNM = ref('0.00'),
@@ -137,6 +132,11 @@ const props = defineProps([
 	isSaving = ref(false),
 	// Verlauf für die Undo-Funktion (speichert Arrays von [lat, lng]-Paaren)
 	history = ref([]),
+	form = ref({
+		name: props.route.name,
+		desc: props.route.desc,
+		gpx: File,
+	}),
 	canUndo = computed(() => history.value.length > 1),
     paneName = 'trackPointPane';
 
@@ -173,22 +173,16 @@ const apiDelete = async (ID) => {
         errorMsg.value = null
 
         try {
-            const resp = await axios.post(API_URL, {
-                southWest: {lat: props.southWest[0], lng: props.southWest[1]},
-	            northEast: {lat: props.northEast[0], lng: props.northEast[1]},
-                zoom: map.getZoom(),
-            })
+            const resp = await axios.get(API_URL)
             if(resp && resp.data) {
                 if(resp.data.error) {
                     errorResponse.value = resp.data.error
                     console.error(resp.data.error)
                 } else {
                     mapData.value = resp.data
-					form.value.group_id = mapData.value.properties.group_id
-
-                    featureCollectionName.value = mapData.value.properties.group_name
+					form.value.group_id = mapData.value.properties.group?.id ?? null
+                    featureName.value = mapData.value.properties.name
 	                geoJsonType.value = mapData.value.type
-	                console.info('type', geoJsonType.value)
                     setData()
                     isLoading.value = false
                 }
@@ -243,8 +237,9 @@ const apiDelete = async (ID) => {
 	        lat = latlngs[0].lat,
 		    lng = latlngs[0].lng;
 
-//		segment.data = mapData.value.features.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng)
-	    segment.data = mapData.value.features.find(feature => feature.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng))
+//		segment.data = mapData.value.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng)
+//	    segment.data = mapData.value.find(feature => feature.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng))
+	    segment.data = mapData.value
 		segment.addTo(map)
 	    segments.push(segment);
 
@@ -312,7 +307,7 @@ const apiDelete = async (ID) => {
 			    opacity: 0.85
 		    });
 
-	    segment.data = mapData.value.features.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng)
+	    segment.data = mapData.value.properties.points.find(p => p.latlng.lat === lat && p.latlng.lng === lng)
         segment.addTo(map);
 
         if (insertIndex !== null) {
@@ -409,8 +404,8 @@ const apiDelete = async (ID) => {
     setData = () => {
         const data = mapData.value;
 
-	    routeFeatures.value = data.features
-        renderRouteLayer(routeFeatures.value)
+	    routeFeature.value = data
+        renderRouteLayer(routeFeature.value)
 
         // Event-Listener für Änderungen an der bestehenden Linie
         routeLayer.on('pm:edit', (mode) => {
@@ -425,8 +420,8 @@ const apiDelete = async (ID) => {
             layer.pm.enable();
         });
 
-        createSegmentsFromGeoJson(routeFeatures.value)
-//        loadFromGoeJson(routeFeatures.value);
+        createSegmentsFromGeoJson(routeFeature.value)
+//        loadFromGoeJson(routeFeature.value);
 
         if (segments.length > 0) {
             const group = L.featureGroup(segments);
@@ -434,10 +429,9 @@ const apiDelete = async (ID) => {
         }
         // Event-Listener für gelöschte Linien
         map.on('pm:remove', updateRouteData)
-//                map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
 
         // Initialen Stand einmal erfassen
-//        updateRouteData()
+        updateRouteData()
     },
     bindLayerEvents = (layer) => {
         layer.on('pm:edit', (mode) => {
@@ -524,7 +518,7 @@ const apiDelete = async (ID) => {
         return `${h}h ${String(m).padStart(2, '0')}m`;
     },
     storeWaypointData = async () => {
-		const id = mapData.value.features?.properties?.id,
+		const id = mapData.value?.properties?.id,
              resp = await axios.post(API_POINT_URL + id, {
                 route_id: id,
                 waypoints: allWaypoints.value
@@ -538,24 +532,26 @@ const apiDelete = async (ID) => {
         let totalNM = 0;
         const allWaypointsLatLng = [],
             allWaypointsGeoJson = [],
-//            parent_id = routeFeatures.value.properties.id;
-		    parent_id = null;
+            route_id = routeFeature.value.properties.id;
 
         allWaypoints.value = []
 
-        segments.forEach((seg, index) => {
+	    segments.forEach((seg, index) => {
             updateSegmentTooltip(seg, index);
 
             const pts = seg.getLatLngs();
+
             for (let i = 0; i < pts.length - 1; i++) {
                 totalNM += getSegmentNM(pts[i], pts[i + 1]);
             }
-
             pts.forEach((pt, ptIdx) => {
-                if (index > 0 && ptIdx === 0) return;
+                if (index > 0 && ptIdx === 0) {
+					return
+                }
                 allWaypointsLatLng.push(pt)
+
                 allWaypoints.value.push({
-                    route_id: parent_id,
+                    route_id: route_id,
                     lat: pt.lat.toFixed(6),
                     lng: pt.lng.toFixed(6),
                 })
@@ -563,8 +559,19 @@ const apiDelete = async (ID) => {
                     Number(pt.lng.toFixed(6)),
                     Number(pt.lat.toFixed(6))
                 ])
+	            sequence++
             })
+		    let sequence = 1
+
+		    allWaypoints.value = allWaypoints.value.map( (wp, idx) => {
+				return {
+					name: 'WP-' + idx,
+					sequence: idx,
+					...wp,
+				}
+		    })
         })
+
         totalDistanceNM.value = Number(totalNM.toFixed(2));
         segmentCount.value = segments.length;
         rebuildWaypointMarkers(allWaypointsLatLng);
@@ -710,17 +717,39 @@ const apiDelete = async (ID) => {
 		console.info('file', e)
 	},
 	save = async (e) => {
+		isLoading.value = true
 		const formData = new FormData()
-		formData.append(`group_id`, form.value.group_id)
+		formData.append(`route_group_id`, form.value.group_id)
+		formData.append(`user_id`, props.userId)
 		formData.append(`name`, form.value.name)
 		formData.append(`desc`, form.value.desc)
-		formData.append(`gpx`, form.value.gpx)
-
-		await fetch('/api/admin/routes', {
+		formData.append(`gpx`, form.value.gpx ?? null)
+		formData.append(`points`, allWaypoints.value)
+/*
+		const resp = await fetch('/api/routes/' + mapData.value.properties.id, {
 			method: 'PUT',
 			body: formData
 			// Do NOT set Content-Type header manually; fetch sets the multipart boundary automatically
 		}, formData)
+*/
+		const params = {
+			route_group_id: mapData.value.group,
+			user_id: props.userId,
+			points: allWaypoints.value,
+			...form.value,
+		}
+		const resp = await axios.put('/api/routes/' + mapData.value.properties.id, params);
+
+		if(resp.data) {
+			mapData.value = resp.data
+			form.value.group_id = mapData.value.properties.group?.id ?? null
+			featureName.value = mapData.value.properties.name
+			geoJsonType.value = mapData.value.type
+			setData()
+			isLoading.value = false
+		}
+
+		console.info('resp', resp.data)
 	};
 
 // Wenn der Nutzer die Geschwindigkeit in Knoten ändert -> Tooltips aktualisieren

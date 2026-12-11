@@ -9,21 +9,8 @@ use Illuminate\Support\Facades\Cache;
 
 class ApiTrackController extends ApiController
 {
-    private $limit = 1;
     private $ttl = 3600 * 24 * 364;
     private $year;
-    private $maxZoom = 16;
-    private $zoomModulo = [
-        8 => 60,
-        9 => 60,
-        10 => 30,
-        11 => 30,
-        12 => 3,
-        13 => 3,
-        14 => 3,
-        15 => 3,
-        16 => 1,
-    ];
 
     public function __construct()
     {
@@ -38,11 +25,11 @@ class ApiTrackController extends ApiController
             $trackName  = "Bernds Segeltörn $year";
 
             if($this->useCache) {
-                $routeFeatures   = Cache::remember("routeFeatures{$year}_{$speed}", $this->ttl, fn() => GeoJSON::getRouteFeatures(year: $year, speed: $speed));
+                $routeFeatures   = Cache::remember("routeFeatures{$year}_{$speed}", $this->ttl, fn() => GeoJSON::getRouteFeaturesByYear(year: $year, speed: $speed));
                 $trackFeatures   = Cache::remember("trackFeatures{$year}", $this->ttl, fn() => GeoJSON::getTrackFeatures(year: $year));
                 $mediaFeatures  = Cache::remember("mediaFeatures{$year}", $this->ttl, fn() => GeoJSON::getMediaFeatures(year: $year));
             } else {
-				$routeFeatures   = GeoJSON::getRouteFeatures(year: $year, speed: $speed);
+				$routeFeatures   = GeoJSON::getRouteFeaturesByYear(year: $year, speed: $speed);
 				$trackFeatures   = GeoJSON::getTrackFeatures(year: $year);
                 $mediaFeatures  = GeoJSON::getMediaFeatures(year: $year);
             }

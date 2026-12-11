@@ -8,30 +8,30 @@ use App\Models\RouteGroup;
 use App\Models\RoutePoint;
 use App\Models\Track;
 use App\Models\TrackPoint;
-use AppEngine\GeoJson\Objects\Feature;
-use AppEngine\GeoJson\Objects\MultiPoint;
-use AppEngine\GeoJson\Objects\Point as GeoJsonPoint;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use AppEngine\GeoJson\Enums\GeoJsonType;
-use AppEngine\GeoJson\Objects\Factory;
 
 class GeoJSON
 {
 	private static function getRoutePoints(int $routeId, $speed = 5.0, $statTime = null) {
-		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routeId, $speed, $statTime]));
+		return collect(DB::select('CALL get_route_calculations(?,?,?)', [$routeId, $speed, $statTime]))
+			->sortBy(fn($p) => $p->sequence);
 	}
 
 	public static function getRoute(Route $route, $speed = 5.0, $statTime = null)
 	{
+		$route->load(['group']);
 		$data = [
 			'type'  => 'Feature',
+			'name'	=> $route->name,
 			'properties' => [
 				'id'    => $route->id,
 				'name'  => $route->name,
 				'desc'  => $route->desc,
+				'group'	=> $route->group->first(),
 				'points' => self::getRoutePoints($route->id, $speed, $statTime)
+					->sortBy(fn($p) => $p->sequence)
 					->map(fn (\stdClass $p) => [
 						'latlng'    => [
 							'lat'   => $p->lat,
@@ -39,6 +39,7 @@ class GeoJSON
 						],
 						'id'  => $p->id,
 						'route_id'  => $route->id,
+						'sequence'	=> $p->sequence,
 						'name'  => $p->name,
 						'desc'  => $p->desc,
 						'distance' => $p->leg_nm,
@@ -51,7 +52,7 @@ class GeoJSON
 			],
 			'geometry' => [
 				'type'  => 'LineString',
-				'coordinates'   => $route->points()
+				'coordinates'   => $route->pointsSorted()
 					->orderBy('id')
 					->get()
 					->map(fn (RoutePoint $p) => [(float) $p->lng,(float) $p->lat])
@@ -61,7 +62,7 @@ class GeoJSON
 		return $data;
 	}
 
-    public static function getRouteFeatures($year = null, $speed = 5.0, $statTime = null)
+    public static function getRouteFeaturesByYear($year = null, $speed = 5.0, $statTime = null)
     {
 		if(! $year) {
 			return null;
@@ -86,6 +87,7 @@ class GeoJSON
 							],
 							'id'  => $p->id,
 							'route_id'  => $p->route_id,
+							'sequence'	=> $p->sequence,
 							'name'  => $p->name,
 							'desc'  => $p->desc,
 							'distance' => $p->leg_nm,

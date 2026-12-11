@@ -53,6 +53,11 @@ class Route extends Model
         return $this->hasMany(RoutePoint::class,'route_id', 'id');
     }
 
+	public function pointsSorted()
+	{
+		return $this->points()->orderBy('sequence');
+	}
+
 	public function group()
 	{
 		return $this->belongsToMany(
@@ -64,6 +69,7 @@ class Route extends Model
 			->orderByPivot('sequence')
 			->withPivot(['sequence']);
 	}
+
 	public function recalculateDistance(): void
 	{
 		DB::update("

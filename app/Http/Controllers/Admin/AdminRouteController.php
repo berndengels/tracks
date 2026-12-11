@@ -36,9 +36,9 @@ class AdminRouteController extends Controller
      */
     public function index()
     {
-		$user = auth()->user();
+		$user_id = auth()->user()->id;
 		$groupOptions = RouteGroup::select('id','name')
-			->where('user_id', '=', $user->id)
+			->where('user_id', '=', $user_id)
 //			->orderBy('name')
 			->get()
 			->keyBy('id')
@@ -78,10 +78,11 @@ class AdminRouteController extends Controller
 			}
 		});
 
-        return view('admin.routes.index', compact('data','totalKM', 'totalNM','groupOptions'));
+        return view('admin.routes.index', compact('data','totalKM', 'totalNM','groupOptions','user_id'));
     }
 
-	public function create(Request $request) {
+	public function create() {
+		$user_id = auth()->user()->id ?? null;
 		$maxZoom = $this->maxZoom;
 		$zoom = $this->zoom;
 		$southWest  = GeoJSON::getSouthWest($this->year);
@@ -101,7 +102,7 @@ class AdminRouteController extends Controller
 			])
 			->toJson();
 
-		return view('admin.routes.create', compact('northEast','southWest','maxZoom','zoom','groups'));
+		return view('admin.routes.create', compact('northEast','southWest','maxZoom','zoom','groups','user_id'));
 	}
 
     /**
@@ -110,6 +111,7 @@ class AdminRouteController extends Controller
     public function store(StoreRouteRequest $request)
     {
 		set_time_limit(0);
+		$user_id = auth()->user()->id ?? null;
         try {
             /**
              * @var $file UploadedFile
@@ -128,23 +130,25 @@ class AdminRouteController extends Controller
 				}
 
                 $gpx = Gpx::parseFromString($content);
-
 //				dump(count($gpx->routes));
-//				dd($gpx->routes[0]);
+//				dd(collect($gpx->routes[0]->points)->map->name);
 
                 if($gpx) {
                     if('Navionics Boating App' === $gpx->creator) {
                         if($gpx->routes && count($gpx->routes) > 0) {
 							foreach ($gpx->routes as $gpxRoute) {
 								$route = Route::create([
+									'user_id'	=> $user_id,
 									'route_group_id' => $request->validated('route_group_id'),
 									'name'  => $gpxRoute->name,
 									'desc'  => $gpxRoute->desc,
 								]);
+
 								if($gpxRoute->points && count($gpxRoute->points) > 0) {
 									$points = collect($gpxRoute->points)->map(fn($p) => [
 										'route_id'  => $route->id,
 										'name'  => $p->name,
+										'sequence'  => (int) preg_replace('/WP([^\-]+)\-([\d]+)/i','$2', $p->name),
 										'lat'   => $p->latitude,
 										'lng'   => $p->longitude,
 									])->toArray();
@@ -189,6 +193,7 @@ class AdminRouteController extends Controller
      */
     public function edit(Route $route)
     {
+		$user_id = auth()->user()->id ?? null;
 		$route->load(['points']);
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
@@ -197,7 +202,7 @@ class AdminRouteController extends Controller
         $center     = $route->points()->selectRaw('AVG(lat) lat, AVG(lng) lng')->first();
 		$routeResourse = new RouteResourse($route);
 		$groups = RouteGroup::select('id','name')
-			->whereHas('user', fn(Builder $q) => $q->whereUserId(auth()->getUser()->id))
+			->whereHas('user', fn(Builder $q) => $q->whereUserId($user_id))
 			->get()
 			->map(fn(RouteGroup $g) => [
 				'id'	=> $g->id,
@@ -213,7 +218,7 @@ class AdminRouteController extends Controller
 		$center = $center->toJson();
 		$routeResourse = $routeResourse->toJson();
 
-		return view('admin.routes.edit', compact('route','routeResourse','northEast','southWest','maxZoom','center','zoom','groups'));
+		return view('admin.routes.edit', compact('route','routeResourse','northEast','southWest','maxZoom','center','zoom','groups','user_id'));
     }
 
     /**

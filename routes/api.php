@@ -31,6 +31,7 @@ Route::group([
 */
 Route::resource('routes', ApiRouteController::class);
 Route::resource('route-points', ApiRoutePointController::class);
+
 Route::post('route-points/{route}', [ApiRoutePointController::class, 'storePoints']);
 Route::post('routes/{route}', [ApiRouteController::class, 'get']);
 Route::put('upload/{model}/{name?}/{modulo?}', [ApiUploadController::class, 'upload']);

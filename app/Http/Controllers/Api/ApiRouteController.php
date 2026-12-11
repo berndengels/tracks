@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Requests\UpdateRouteRequest;
 use App\Models\RoutePoint;
 use Dunn\GpxReader\Facades\Gpx;
 use Illuminate\Http\UploadedFile;
@@ -13,10 +14,16 @@ use App\Http\Controllers\Controller;
 
 class ApiRouteController extends Controller
 {
-	public function get(Request $request, Route $route) {
-		$geoJson = GeoJSON::getFeatureCollectionByRoutGroupe($route->group->first());
+	public function get(Route $route) {
+		$routeFeatures = GeoJSON::getRoute($route);
 
-		return response()->json($geoJson);
+		$routes = $routeFeatures ? [
+			'type'  => 'FeatureCollection',
+			'name'  =>  $routeFeatures->properties->name ?? 'Tour-Planung',
+			'features'  => $routeFeatures,
+		] : null;
+
+		return response()->json($routes);
 	}
 
     /**
@@ -30,9 +37,10 @@ class ApiRouteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Route $routePlanner)
+    public function show(Route $route)
     {
-        //
+		$routeFeatures = GeoJSON::getRoute($route);
+		return response()->json($routeFeatures);
     }
 
     /**
@@ -122,16 +130,26 @@ class ApiRouteController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Route $routePlanner)
+    public function update(UpdateRouteRequest $request, Route $route)
     {
-        //
+		$validated = $request->validated();
+		$route->update($validated);
+
+		if($validated['points']) {
+			$route->points()->delete();
+			$route->points()->insertOrIgnore($validated['points']);
+		}
+		$route->refresh();
+
+		return $this->show($route);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Route $routePlanner)
+    public function destroy(Route $route)
     {
-
+		$route->points()->delete();
+		$route->delete();
     }
 }

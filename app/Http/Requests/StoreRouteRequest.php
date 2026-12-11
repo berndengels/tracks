@@ -4,6 +4,11 @@ namespace App\Http\Requests;
 
 class StoreRouteRequest extends AdminRequest
 {
+	public function authorize(): bool
+	{
+		return true;
+	}
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -14,7 +19,8 @@ class StoreRouteRequest extends AdminRequest
         return [
 			'user_id'	=> '',
 			'route_group_id'	=> '',
-            'active'    => 'boolean',
+			'name'  => '',
+			'desc'  => '',
 			'gpx'		=> 'file',
         ];
     }

@@ -22,6 +22,7 @@
 		@else
 			<div id="appAdminRouteEdit" class="mt-2">
 				<admin-route-edit
+						:user-id = '{!! $user_id !!}'
 						:route = '{!! $routeResourse !!}'
 						:north-east='{!! $northEast !!}'
 						:south-west='{!! $southWest !!}'
