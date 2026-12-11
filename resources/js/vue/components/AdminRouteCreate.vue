@@ -290,6 +290,11 @@ onMounted(() => {
 		}
 	}
 }
+.leaflet-control-draw-measure {
+	background-image: url("images/measure-control.svg");
+	background-repeat: no-repeat;
+	background-size: cover;
+}
 /* Wichtig: Nicht 'scoped', da Leaflet DivIcons außerhalb des Vue-Scopes im DOM einhängt */
 .nautical-leg-label div {
 	position: relative;
