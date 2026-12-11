@@ -138,7 +138,7 @@ class AdminTrackController extends Controller
                 }
             }
 
-            return redirect()->route('admin.map.index')->with('success', 'Daten erfolgreich angelegt!');
+            return redirect()->route('admin.tracks.index')->with('success', 'Daten erfolgreich angelegt!');
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
@@ -154,7 +154,7 @@ class AdminTrackController extends Controller
         $track->update($request->validated());
         Cache::clear();
 
-        return redirect()->route('admin.map.index')->with('success', 'Daten erfolgreich bearbeitet!');
+        return redirect()->route('admin.tracks.index')->with('success', 'Daten erfolgreich bearbeitet!');
     }
 
     /**
@@ -166,7 +166,7 @@ class AdminTrackController extends Controller
         $track->delete();
         Cache::clear();
 
-        return redirect()->route('admin.map.index')->with('success', 'Daten erfolgreich gelöscht!');
+        return redirect()->route('admin.tracks.index')->with('success', 'Daten erfolgreich gelöscht!');
     }
 
     public function toggle(Request $request, Track $track)

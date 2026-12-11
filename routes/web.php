@@ -5,10 +5,10 @@ use App\Http\Controllers\ProfileController;
 //use App\Http\Controllers\TrackController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\MapController;
-use App\Http\Controllers\Admin\AdminTrackController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminRouteController;
 use App\Http\Controllers\Admin\AdminRouteGroupController;
+use App\Http\Controllers\Admin\AdminTrackController;
 use App\Http\Controllers\Admin\AdminTrackGroupController;
 
 require __DIR__.'/auth.php';
@@ -25,6 +25,7 @@ Route::group([
     Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::resource('routes', AdminRouteController::class)->except(['show']);
+	Route::resource('tracks', AdminTrackController::class)->except(['show']);
     Route::resource('media', AdminMediaController::class)->except(['show','create']);
 	Route::resource('route-groups', AdminRouteGroupController::class)->except(['show']);
 	Route::resource('track-groups', AdminTrackGroupController::class)->except(['show']);
@@ -34,7 +35,7 @@ Route::group([
 	Route::post('/track-groups/{trackGroup}/sync-map', [AdminTrackGroupController::class, 'syncItems'])->name('track-groups.sync-items');
 
 	// toggles
-    Route::post('map/toggle/{track}', [AdminTrackController::class, 'toggle'])->name('map.toggle');
+    Route::post('tracks/toggle/{track}', [AdminTrackController::class, 'toggle'])->name('tracks.toggle');
     Route::post('media/toggle/{medium}', [AdminMediaController::class, 'toggle'])->name('media.toggle');
 });
 

@@ -130,6 +130,7 @@ class AdminRouteController extends Controller
 				}
 
                 $gpx = Gpx::parseFromString($content);
+
 //				dump(count($gpx->routes));
 //				dd(collect($gpx->routes[0]->points)->map->name);
 
@@ -149,8 +150,8 @@ class AdminRouteController extends Controller
 										'route_id'  => $route->id,
 										'name'  => $p->name,
 										'sequence'  => (int) preg_replace('/WP([^\-]+)\-([\d]+)/i','$2', $p->name),
-										'lat'   => $p->latitude,
-										'lng'   => $p->longitude,
+										'lat'   => (float) $p->latitude,
+										'lng'   => (float) $p->longitude,
 									])->toArray();
 									$route->points()->insertOrIgnore($points);
 								}
@@ -164,15 +165,15 @@ class AdminRouteController extends Controller
 
                         if($route) {
                             foreach ($gpx->waypoints as $item) {
-                                $lat = round($item->latitude, 6);
-                                $lng = round($item->longitude, 6);
+                                $lat = $item->latitude;
+                                $lng = $item->longitude;
 
                                 $data = [
                                     'route_id'  => $route->id,
                                     'name'  => $item->name,
                                     'desc'  => $item->desc,
-                                    'lat'   => $lat,
-                                    'lng'   => $lng,
+                                    'lat'   => (float) $lat,
+                                    'lng'   => (float) $lng,
                                 ];
                                 RoutePoint::create($data);
                             }

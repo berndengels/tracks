@@ -2,10 +2,10 @@
 
 @section('main')
 	<div class="container-fluid w-100 m-3">
-		<x-btn-back route="{{ route('admin.map.index') }}" />
+		<x-btn-back route="{{ route('admin.tracks.index') }}" />
 		<div class="row">
 			<div class="col-sm-12 col-lg-6">
-				<x-form method="post" class="d-inline-flex" :action="route('admin.map.update', $track)" class="w-100 mt-3">
+				<x-form method="post" class="d-inline-flex" :action="route('admin.tracks.update', $track)" class="w-100 mt-3">
 					@method('put')
 					@bind($track)
 					<x-form-input floating name="name" label="Name" />

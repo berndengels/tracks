@@ -44,12 +44,12 @@
                                 <a class="nav-link media @active('admin.track-groups.*')" data-bs-toggle="pill" href="{{ route('admin.track-groups.index') }}">Track-Gruppen</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @active('admin.map.*')" data-bs-toggle="pill" href="{{ route('admin.map.index') }}">Tracks</a>
+                                <a class="nav-link @active('admin.tracks.*')" data-bs-toggle="pill" href="{{ route('admin.tracks.index') }}">Tracks</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @active('admin.media.*')" data-bs-toggle="pill" href="{{ route('admin.media.index') }}">Media</a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-iteadmin.mapm">
                                 <a class="nav-link media @active('admin.route-groups.*')" data-bs-toggle="pill" href="{{ route('admin.route-groups.index') }}">Route-Gruppen</a>
                             </li>
                             <li class="nav-item">

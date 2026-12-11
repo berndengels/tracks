@@ -51,11 +51,11 @@ class GeoJSON
 					])
 			],
 			'geometry' => [
-				'type'  => 'MultiLineString',
-				'coordinates'   => $route->pointsSorted()
-					->orderBy('id')
+				'type'  => 'LineString',
+				'coordinates'   => $route
+					->pointsSorted()
 					->get()
-					->map(fn (RoutePoint $p) => [(float) $p->lng,(float) $p->lat])
+					->map(fn (RoutePoint $p) => [$p->lng, $p->lat])
 			]
 		];
 
@@ -103,7 +103,7 @@ class GeoJSON
 					'coordinates'   => $t->points()
 						->orderBy('id')
 						->get()
-						->map(fn (RoutePoint $p) => [(float) $p->lng,(float) $p->lat])
+						->map(fn (RoutePoint $p) => [$p->lng, $p->lat])
 				]
 			]);
 

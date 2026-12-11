@@ -40,6 +40,10 @@ class ApiMapController extends ApiController
                 'features'  => $routeFeatures,
             ] : null;
 
+
+//			$dump = collect($routeFeatures)->filter(fn($p) => 27 === $p['properties']['id'])->toJson();
+//			file_put_contents(storage_path('logs/geojaon.json'), $dump);
+
             $tracks = $trackFeatures ? [
                 'type'  => 'FeatureCollection',
                 'name'  =>  $trackFeatures->first()->group->name ?? $trackName,

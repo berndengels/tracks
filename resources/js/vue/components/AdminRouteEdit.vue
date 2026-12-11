@@ -405,6 +405,7 @@ const apiDelete = async (ID) => {
         const data = mapData.value;
 
 	    routeFeature.value = data
+
         renderRouteLayer(routeFeature.value)
 
         // Event-Listener für Änderungen an der bestehenden Linie
@@ -649,20 +650,37 @@ const apiDelete = async (ID) => {
 	},
 	renderRouteLayer = (data) => {
 		if (!map) return
+		const rawData = toRaw(data)
 
 		map.getPane(paneName).style.zIndex = 600;
 		map.getPane(paneName).style.pointerEvents = 'auto';
 
 		let featureCollection = null
 
-		if('FeatureCollection' === geoJsonType) {
-			featureCollection = data
-		} else {
-			featureCollection = {
-				type: 'FeatureCollection',
-				features: Array.isArray(data) ? toRaw(data) : [toRaw(data)]
-			}
+		switch (geoJsonType.value) {
+			case 'FeatureCollection':
+				featureCollection = rawData
+				break
+			case 'Feature':
+				rawData.geometry.coordinates.pop()
+
+				featureCollection = rawData
+/*
+					{
+					"type": "Feature",
+					"properties": {
+						...rawData.properties
+					},
+					"geometry": {
+						"type": "Point",
+						"coordinates": rawData.geometry.coordinates
+					}
+				}
+ */
+				break
 		}
+
+		if(! featureCollection) return;
 
 		layerGroup = L.layerGroup()
 		routeLayer = L.geoJSON(toRaw(featureCollection), {
@@ -673,6 +691,10 @@ const apiDelete = async (ID) => {
 			},
 			pane: paneName,
 		})
+		console.info('featureCollection', featureCollection)
+		return;
+
+
 		layerGroup.addLayer(routeLayer);
 //		routeLayer.addTo(map)
 
