@@ -16,6 +16,7 @@ class CreateTrackPointsTable extends Migration
         Schema::create('track_points', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('track_id')->index('track_id');
+			$table->unsignedInteger('sequence')->index('sequence');
             $table->unsignedDecimal('lat', 10, 6);
             $table->unsignedDecimal('lng', 10, 6);
             $table->dateTime('datetime')->nullable()->index('datetime');

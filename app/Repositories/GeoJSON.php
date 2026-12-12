@@ -291,7 +291,7 @@ class GeoJSON
                     'coordinates'   => $t->points()
                         ->orderBy('datetime')
                         ->get()
-                        ->map(fn (TrackPoint $p, $idx) => [(float) $p->lng, (float) $p->lat])
+                        ->map(fn (TrackPoint $p, $idx) => [$p->lng, $p->lat])
                 ]
             ]);
     }

@@ -50,7 +50,7 @@ class ApiMapController extends ApiController
                 'features'  => $trackFeatures,
             ] : null;
 
-            $media = $mediaFeatures ? [
+			$media = $mediaFeatures ? [
                 'type'  => 'FeatureCollection',
                 'name'  =>  $trackName,
                 'features'  => $mediaFeatures,
@@ -59,7 +59,7 @@ class ApiMapController extends ApiController
             return response()->json([
                 'error'     => null,
 				'media'     => $media,
-                'map'    => $tracks,
+                'tracks'    => $tracks,
                 'routes' 	=> $routes,
             ]);
 
