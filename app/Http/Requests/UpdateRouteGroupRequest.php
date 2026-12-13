@@ -15,6 +15,7 @@ class UpdateRouteGroupRequest extends AdminRequest
 			'user_id'	=> '',
 			'name'	=> 'required',
 			'desc'	=> '',
+			'year'	=> 'required|regex:/^[\d]{4}$/i',
 			'routes'	=> [],
         ];
     }

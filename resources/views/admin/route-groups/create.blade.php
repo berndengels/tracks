@@ -7,6 +7,7 @@
 			<div class="col-sm-12 col-lg-6">
 				<x-form method="post" class="d-inline-flex" :action="route('admin.route-groups.store')" class="w-100 mt-3">
 					@method('post')
+					<x-form-input type="number" min="2000" max="2100" step="1" floating class="mt-3" name="year" label="Jahr" />
 					<x-form-input floating class="mt-3" name="name" label="Name" />
 					<x-form-textarea floating class="mt-3" name="desc" label="Beschreibung" />
 					<x-form-select floating class="flexy mt-3" name="routes[]" label="Routen" :options="$routeOptions" many-relation multiple />

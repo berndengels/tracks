@@ -15,6 +15,7 @@ class StoreRouteGroupRequest extends AdminRequest
 			'user_id'	=> '',
             'name'	=> 'required|unique:route_groups,name',
 			'desc'	=> '',
+			'year'	=> 'required|regex:/^[\d]{4}$/i',
 			'routes'	=> [],
         ];
     }

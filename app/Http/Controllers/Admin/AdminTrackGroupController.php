@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTrackGroupRequest;
 use App\Http\Requests\UpdateTrackGroupRequest;
+use App\Libs\MyGpx;
 use App\Models\Track;
 use App\Models\TrackGroup;
 use Dunn\GpxReader\DTO\TrackPoint as GpxTrackPoint;
@@ -49,8 +50,8 @@ class AdminTrackGroupController extends Controller
     {
 		$trackGroup = TrackGroup::create($request->validated());
 
-		if($request->validated('map')) {
-			$trackGroup->routes()->sync($request->validated('map'));
+		if($request->validated('tracks')) {
+			$trackGroup->routes()->sync($request->validated('tracks'));
 		}
 
 		return response()->redirectToRoute('admin.track-groups.index');
@@ -62,7 +63,7 @@ class AdminTrackGroupController extends Controller
     public function edit(TrackGroup $trackGroup)
     {
 		$user = auth()->user();
-		$trackGroup->load('map');
+		$trackGroup->load('tracks');
 		$trackOptions = Track::select('id','name','start')
 			->whereRaw('YEAR(start) = ?', [$trackGroup->year])
 //			->where('track_group_id', '!=', $trackGroup->id)
@@ -88,7 +89,7 @@ class AdminTrackGroupController extends Controller
 			$trackGroup->update($request->validated());
 			$trackGroup->refresh();
 
-			if($request->validated('truncate') && $trackGroup->has('map')) {
+			if($request->validated('truncate') && $trackGroup->has('tracks')) {
 				$trackGroup->tracks()->delete();
 			}
 
@@ -103,8 +104,17 @@ class AdminTrackGroupController extends Controller
 			$user = auth()->getUser();
 
 			if($file) {
-				$modulo = config('map.track.import.modulo');
+				$modulo = config('tracks.track.import.modulo');
 				$content = trim($file->getContent());
+
+				$validation = MyGpx::validate($content);
+				if(true !== $validation && $validation->count() > 0) {
+					$validation->each(function ($err) {
+						echo "$err<br>";
+					});
+					return;
+				}
+
 				$gpx = Gpx::parseFromString($content);
 
 				if($gpx->tracks) {
@@ -155,7 +165,6 @@ class AdminTrackGroupController extends Controller
      */
     public function destroy(TrackGroup $trackGroup)
     {
-//		$trackGroup->map()->points()->delete();
 		$trackGroup->tracks()->delete();
 		$trackGroup->delete();
 
@@ -165,11 +174,11 @@ class AdminTrackGroupController extends Controller
 	public function syncItems(Request $request, TrackGroup $trackGroup)
 	{
 		$validated = $request->validate([
-			'map'   => 'present|array',
-			'map.*' => 'exists:map,id',
+			'tracks'   => 'present|array',
+			'tracks.*' => 'exists:tracks,id',
 		]);
 
-		foreach ($validated['map'] as $index => $id) {
+		foreach ($validated['tracks'] as $index => $id) {
 			Track::find($id)->update([
 				'track_group_id'	=> $trackGroup->id,
 				'sequence' => $index + 1

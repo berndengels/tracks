@@ -34,6 +34,7 @@
 				<x-form method="post" class="d-inline-flex" :action="route('admin.route-groups.update', $routeGroup)" class="w-100 mt-3">
 					@method('put')
 					@bind($routeGroup)
+					<x-form-input type="number" min="2000" max="2100" step="1" floating class="mt-3" name="year" label="Jahr" />
 					<x-form-input floating class="mt-3" name="name" label="Name" />
 					<x-form-textarea floating class="mt-3" name="desc" label="Beschreibung" />
 					@endbind

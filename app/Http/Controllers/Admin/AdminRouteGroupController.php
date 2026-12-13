@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreRouteGroupRequest;
-use App\Http\Requests\UpdateRouteGroupRequest;
 use App\Models\Route;
 use App\Models\RouteGroup;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreRouteGroupRequest;
+use App\Http\Requests\UpdateRouteGroupRequest;
 
 class AdminRouteGroupController extends Controller
 {
@@ -94,7 +93,6 @@ class AdminRouteGroupController extends Controller
      */
     public function destroy(RouteGroup $routeGroup)
     {
-		$routeGroup->routes()->points()->delete();
 		$routeGroup->routes()->delete();
 		$routeGroup->delete();
 

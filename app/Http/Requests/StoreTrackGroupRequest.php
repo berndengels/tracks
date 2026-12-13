@@ -17,6 +17,7 @@ class StoreTrackGroupRequest extends AdminRequest
 			'desc'	=> '',
 			'year'	=> 'required|regex:/^[\d]{4}$/i',
 			'gpx'	=> 'file',
+			'tracks'	=> [],
         ];
     }
 }

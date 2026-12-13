@@ -70,8 +70,7 @@ class StoreMediaRequest extends AdminRequest
     {
         return [
 			'user_id'	=> '',
-            'name'  => 'required|unique:media,name',
-//            'filename'  => 'file|unique:media,filename',
+            'name'  => 'required',
             'filename'  => '',
             'type'  => '',
             'created' => '',

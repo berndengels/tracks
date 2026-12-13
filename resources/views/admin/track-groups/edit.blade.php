@@ -40,7 +40,7 @@
 					@method('put')
 					@bind($trackGroup)
 					<x-form-input floating class="mt-3" name="name" label="Name" />
-					<x-form-input floating type="number" min="2016" :max="\Illuminate\Support\Carbon::now()->year" step="1" class="mt-3" name="year" label="Jahr" />
+					<x-form-input floating type="number" min="2000" :max="\Illuminate\Support\Carbon::now()->year" step="1" class="mt-3" name="year" label="Jahr" />
 					<x-form-textarea floating class="mt-3" name="desc" label="Beschreibung" />
 					<div class="mt-3">
 						<x-form-checkbox floating name="truncate" label="Track-Daten löschen" />

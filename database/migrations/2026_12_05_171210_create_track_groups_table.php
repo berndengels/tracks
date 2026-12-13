@@ -15,10 +15,10 @@ class CreateTrackGroupsTable extends Migration
     {
         Schema::create('track_groups', function (Blueprint $table) {
             $table->increments('id');
-            $table->integer('user_id')->nullable();
+            $table->integer('user_id')->nullable()->index();
             $table->string('name', 100);
             $table->text('desc')->nullable();
-            $table->year('year', 4);
+            $table->year('year', 4)->nullable()->index();
             $table->timestamps();
         });
     }

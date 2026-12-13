@@ -15,9 +15,10 @@ class CreateRouteGroupsTable extends Migration
     {
         Schema::create('route_groups', function (Blueprint $table) {
             $table->increments('id');
-            $table->unsignedInteger('user_id')->nullable();
+            $table->unsignedInteger('user_id')->nullable()->index();
             $table->string('name', 50);
             $table->text('desc')->nullable();
+			$table->year('year', 4)->nullable()->index();
             $table->timestamps();
         });
     }
