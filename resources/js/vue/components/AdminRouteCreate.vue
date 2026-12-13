@@ -45,6 +45,7 @@ import "leaflet.measurecontrol";
 //import 'leaflet.measurecontrol/images/measure-control.png'
 import { calculateLegData } from '@/utils/nautical';
 import axios from 'axios';
+import { isMobile } from "@basitcodeenv/vue3-device-detect";
 
 let map = null,
 	allLatLngs = [],
@@ -196,18 +197,29 @@ const props = defineProps([
 	};
 
 onMounted(() => {
-	const bounds = L.latLngBounds(props.northEast, props.southWest)
-	map = L.map(mapContainer.value, {
-		center: bounds.getCenter(),
-		zoom: props.zoom,
-		maxZoom: props.maxZoom,
-		zoomControl: true,       // + / - Buttons bleiben aktiv (Standard)
-		scrollWheelZoom: false,  // Mausrad & Touchpad-Scrollen deaktiviert
-		touchZoom: false,        // Touch- & Trackpad-Pinch deaktiviert
-		doubleClickZoom: false,  // Zoom per Doppelklick deaktiviert
-		boxZoom: false,          // Zoom per Shift + Maus-Ziehen deaktiviert
-		keyboard: false
-	})
+	const bounds = L.latLngBounds(props.northEast, props.southWest);
+	let config = {
+			center: bounds.getCenter(),
+			zoom: props.zoom,
+			maxZoom: props.maxZoom,
+			zoomControl: true,
+		},
+		extend = {
+			scrollWheelZoom: false,  // Mausrad & Touchpad-Scrollen deaktiviert
+			touchZoom: false,        // Touch- & Trackpad-Pinch deaktiviert
+			doubleClickZoom: false,  // Zoom per Doppelklick deaktiviert
+			boxZoom: false,          // Zoom per Shift + Maus-Ziehen deaktiviert
+			keyboard: false
+		};
+
+	if(! isMobile) {
+		config = {
+			...config,
+			...extend
+		};
+	}
+
+	map = L.map(mapContainer.value, config)
 	map.fitBounds(bounds)
 
 	const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
