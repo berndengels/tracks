@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Route;
+use App\Models\RouteGroup;
 use App\Models\Track;
+use App\Models\TrackGroup;
 use App\Models\TrackPoint;
 use App\Repositories\GeoJSON;
 use Illuminate\Support\Carbon;
@@ -35,15 +37,17 @@ class MapController extends Controller
         $maxZoom = $this->maxZoom;
         $zoom = $this->zoom;
 
-		$trackYearOptions = Track::selectRaw('DISTINCT YEAR(`start`) as year')
-			->orderBy('start', 'asc')
+		$trackYearOptions = TrackGroup::selectRaw('DISTINCT year')
+			->has('tracks')
+			->orderBy('year')
 			->get()
 			->pluck('year')
 			->map(fn($y) => ['value' => $y, 'label' => $y])
 			->toJson();
 
-		$routeYearOptions = Route::selectRaw('DISTINCT YEAR(`created_at`) as year')
-			->orderBy('created_at', 'asc')
+		$routeYearOptions = RouteGroup::selectRaw('DISTINCT year')
+			->has('routes')
+			->orderBy('year', 'asc')
 			->get()
 			->pluck('year')
 			->map(fn($y) => ['value' => $y, 'label' => $y])

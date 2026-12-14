@@ -48,8 +48,8 @@
 		        <div class="offcanvas-body">
 			        <form enctype="multipart/form-data" @submit.prevent="save">
 				        <div>
-					        <label class="form-label" for="group_id">Route Gruppe</label>
-					        <select class="form-control" v-model="form.group_id" id="group_id">
+					        <label class="form-label" for="route_group_id">Route Gruppe</label>
+					        <select class="form-control" v-model="form.route_group_id" id="route_group_id">
 						        <option v-for="item in groups" :key="item.id" :value="item.id" v-html="item.name" />
 					        </select>
 				        </div>
@@ -135,6 +135,7 @@ const props = defineProps([
 	// Verlauf für die Undo-Funktion (speichert Arrays von [lat, lng]-Paaren)
 	history = ref([]),
 	form = ref({
+		route_group_id: props.route.route_group_id,
 		name: props.route.name,
 		desc: props.route.desc,
 		gpx: File,
@@ -182,7 +183,7 @@ const apiDelete = async (ID) => {
                     console.error(resp.data.error)
                 } else {
                     mapData.value = resp.data
-					form.value.group_id = mapData.value.properties.group?.id ?? null
+					form.value.route_group_id = mapData.value.properties.group?.id ?? null
                     featureName.value = mapData.value.properties.name
 	                geoJsonType.value = mapData.value.type
                     setData()
@@ -742,22 +743,8 @@ const apiDelete = async (ID) => {
 	},
 	save = async (e) => {
 		isLoading.value = true
-		const formData = new FormData()
-		formData.append(`route_group_id`, form.value.group_id)
-		formData.append(`user_id`, props.userId)
-		formData.append(`name`, form.value.name)
-		formData.append(`desc`, form.value.desc)
-		formData.append(`gpx`, form.value.gpx ?? null)
-		formData.append(`points`, allWaypoints.value)
-/*
-		const resp = await fetch('/api/routes/' + mapData.value.properties.id, {
-			method: 'PUT',
-			body: formData
-			// Do NOT set Content-Type header manually; fetch sets the multipart boundary automatically
-		}, formData)
-*/
 		const params = {
-			route_group_id: mapData.value.group,
+//			route_group_id: mapData.value.group,
 			user_id: props.userId,
 			points: allWaypoints.value,
 			...form.value,
@@ -766,7 +753,7 @@ const apiDelete = async (ID) => {
 
 		if(resp.data) {
 			mapData.value = resp.data
-			form.value.group_id = mapData.value.properties.group?.id ?? null
+			form.value.route_group_id = mapData.value.properties.group?.id ?? null
 			featureName.value = mapData.value.properties.name
 			geoJsonType.value = mapData.value.type
 			setData()

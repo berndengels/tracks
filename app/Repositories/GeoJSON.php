@@ -68,10 +68,19 @@ class GeoJSON
 			return null;
 		}
 
-		$data = Route::select()
-			->whereRaw('YEAR(created_at) = ?', [$year])
+		$data = Route::with(['points'])
+			->select('routes.id','routes.name','routes.desc')
+
+/*
+			->whereHas('group', fn(Builder $q) => $q
+				->where('route_groups.id','=','routes.route_group_id')
+				->whereYear('year','=',$year)
+			)
+*/
+			->join('route_groups', 'route_groups.id', '=', 'routes.route_group_id')
 			->has('points')
-			->orderBy('created_at')
+			->whereYear('route_groups.year','=',$year)
+			->orderBy('route_groups.year')
 			->get()
 			->map(fn(Route $t) => [
 				'type'  => 'Feature',
