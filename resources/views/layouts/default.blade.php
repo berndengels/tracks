@@ -55,9 +55,11 @@
                             <li class="nav-item">
                                 <a class="nav-link media @active('admin.routes.*')" data-bs-toggle="pill" href="{{ route('admin.routes.index') }}">Routen</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="ms-3 btn btn-outline-primary @active('admin.routes.create')" data-bs-toggle="pill" href="{{ route('admin.routes.create') }}"><i class="fa-regular fa-square-plus me-2"></i>Neue Route</a>
-                            </li>
+                            @if($isNotMobile)
+                                <li class="nav-item">
+                                    <a class="ms-3 btn btn-outline-primary @active('admin.routes.create')" data-bs-toggle="pill" href="{{ route('admin.routes.create') }}"><i class="fa-regular fa-square-plus me-2"></i>Neue Route</a>
+                                </li>
+                            @endif
                         </ul>
                     </div>
                     <div class="float-end m-3">
