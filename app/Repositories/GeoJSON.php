@@ -70,10 +70,8 @@ class GeoJSON
 
 		$data = Route::with(['points'])
 			->select('routes.id','routes.name','routes.desc')
-
 /*
 			->whereHas('group', fn(Builder $q) => $q
-				->where('route_groups.id','=','routes.route_group_id')
 				->whereYear('year','=',$year)
 			)
 */
