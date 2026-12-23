@@ -28,7 +28,7 @@ class MapController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(string $year = null)
+    public function index(?string $year = null)
     {
         if(! $year) {
             $year = $this->year;
